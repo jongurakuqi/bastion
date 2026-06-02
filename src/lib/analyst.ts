@@ -1,0 +1,336 @@
+import Anthropic from "@anthropic-ai/sdk";
+import type { CountrySnapshot } from "./worldbank";
+import type { PolicyRates } from "./policyrates";
+
+export type Outlook = "EXPANSION" | "STABLE" | "SLOWDOWN" | "STRESS";
+
+export type Analysis = {
+  headline: string;
+  outlook: Outlook;
+  riskScore: number; // 0-100, higher = more risk
+  economy: string;
+  drivers: string[];
+  risks: string[];
+  tradeAndExternal: string;
+  costOfLiving: string;
+  investmentClimate: string;
+  studentAdvice: string;
+  recommendedFields: string[];
+  plainExplanation: string;
+  source: "anthropic" | "heuristic";
+};
+
+const blocAuthority: Record<string, string> = {
+  FED: "the U.S. Federal Reserve",
+  ECB: "the European Central Bank",
+  BOE: "the Bank of England",
+  BOJ: "the Bank of Japan",
+  PBOC: "the People's Bank of China",
+  OTHER: "the national central bank",
+};
+
+const fmt = (v: number | null, suffix = "") =>
+  v === null ? "n/a" : `${v.toFixed(1)}${suffix}`;
+const money = (v: number | null) =>
+  v === null ? "n/a" : `$${Math.round(v).toLocaleString()}`;
+const cap = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
+const tidy = (s: string) => s.replace(/\s{2,}/g, " ").trim();
+
+// --- seeded RNG so each country reads uniquely but deterministically ---
+function seedFrom(snap: CountrySnapshot): number {
+  let h = 2166136261;
+  const basis =
+    snap.iso3 +
+    Object.values(snap.latest)
+      .map((v) => (v === null ? "x" : Math.round(v).toString()))
+      .join(",");
+  for (let i = 0; i < basis.length; i++) {
+    h ^= basis.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function mulberry32(a: number) {
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// Choose a phrasing not yet used in this dossier (variety guarantee).
+function makePicker(rng: () => number) {
+  const used = new Set<string>();
+  return (options: string[]): string => {
+    const fresh = options.filter((o) => !used.has(o));
+    const pool = fresh.length ? fresh : options;
+    const choice = pool[Math.floor(rng() * pool.length)];
+    used.add(choice);
+    return choice;
+  };
+}
+
+export function heuristicAnalysis(
+  snap: CountrySnapshot,
+  bloc: string,
+  rates: PolicyRates
+): Analysis {
+  const L = snap.latest;
+  const growth = L.gdpGrowth;
+  const inflation = L.inflation;
+  const unemployment = L.unemployment;
+  const debt = L.govDebt;
+  const cab = L.currentAccount;
+  const exports = L.exports;
+  const fdi = L.fdi;
+  const realRate = L.realInterest;
+  const perCapita = L.gdpPerCapita;
+  const life = L.lifeExpectancy;
+  const name = snap.countryName;
+
+  const rng = mulberry32(seedFrom(snap));
+  const pick = makePicker(rng);
+
+  // --- risk + outlook ---
+  let risk = 30;
+  if (growth !== null) risk += growth < 0 ? 25 : growth < 1.5 ? 12 : growth > 4 ? -8 : 0;
+  if (inflation !== null) risk += inflation > 8 ? 22 : inflation > 4 ? 11 : inflation < 0 ? 8 : 0;
+  if (unemployment !== null) risk += unemployment > 10 ? 15 : unemployment > 6 ? 6 : 0;
+  if (debt !== null) risk += debt > 100 ? 12 : debt > 70 ? 5 : 0;
+  if (cab !== null) risk += cab < -5 ? 8 : cab < -2 ? 3 : 0;
+  risk = Math.max(2, Math.min(98, Math.round(risk)));
+
+  let outlook: Outlook = "STABLE";
+  if (risk >= 70) outlook = "STRESS";
+  else if (risk >= 50) outlook = "SLOWDOWN";
+  else if (growth !== null && growth >= 3 && risk < 40) outlook = "EXPANSION";
+
+  const authority = blocAuthority[bloc] ?? blocAuthority.OTHER;
+  const anchor =
+    bloc === "FED"
+      ? { label: "the Fed funds rate", value: rates.fedFunds?.value ?? null }
+      : bloc === "ECB"
+      ? { label: "the ECB main refinancing rate", value: rates.ecbMainRefi?.value ?? null }
+      : { label: "the global cost of money", value: rates.fedFunds?.value ?? null };
+
+  // --- economy (overall) ---
+  const tempo = pick(
+    growth === null
+      ? ["holding broadly steady", "treading water on the latest reading", "in a data-thin patch"]
+      : growth < 0
+      ? ["contracting outright", "shrinking on the year", "in reverse gear", "losing altitude"]
+      : growth < 1.5
+      ? ["grinding forward slowly", "barely advancing", "stuck in low gear", "creeping along"]
+      : growth < 3
+      ? ["expanding at a measured clip", "growing moderately", "advancing steadily", "ticking along"]
+      : ["powering ahead", "running hot", "expanding briskly", "firing on most cylinders"]
+  );
+  const priceFrag = pick(
+    inflation === null
+      ? ["price data is incomplete", "inflation readings are murky"]
+      : inflation > 8
+      ? [`prices are climbing sharply (${fmt(inflation, "%")})`, `inflation is biting hard at ${fmt(inflation, "%")}`]
+      : inflation > 4
+      ? [`inflation is still warm at ${fmt(inflation, "%")}`, `price pressures linger near ${fmt(inflation, "%")}`]
+      : inflation < 0
+      ? [`prices are slipping (${fmt(inflation, "%")})`, `mild deflation of ${fmt(inflation, "%")} has set in`]
+      : [`inflation is tame near ${fmt(inflation, "%")}`, `prices stay well-anchored around ${fmt(inflation, "%")}`]
+  );
+  const laborFrag = pick(
+    unemployment === null
+      ? ["labor data is patchy"]
+      : unemployment > 10
+      ? [`joblessness is elevated at ${fmt(unemployment, "%")}`, `the labor market is strained (${fmt(unemployment, "%")} unemployed)`]
+      : unemployment > 6
+      ? [`unemployment is middling at ${fmt(unemployment, "%")}`, `the jobs picture is soft (${fmt(unemployment, "%")})`]
+      : [`the labor market is tight (${fmt(unemployment, "%")} unemployed)`, `hiring is healthy at ${fmt(unemployment, "%")} unemployment`]
+  );
+  const economy =
+    `${name}'s economy is ${tempo}; ${priceFrag}, and ${laborFrag}. ` +
+    cap(
+      pick([
+        `policy is anchored by ${authority}, where ${anchor.label} sits near ${fmt(anchor.value, "%")} — the key dial for borrowing, the currency, and hiring this year.`,
+        `much hinges on ${authority}: with ${anchor.label} around ${fmt(anchor.value, "%")}, the cost of money will shape credit and jobs over the next twelve months.`,
+        `${authority} holds the steering wheel, and ${anchor.label} near ${fmt(anchor.value, "%")} sets the tone for loans, the exchange rate, and the labor market ahead.`,
+      ])
+    );
+
+  // --- drivers / risks ---
+  const drivers: string[] = [];
+  if (growth !== null && growth > 2.5) drivers.push(pick(["Output running above trend, pulling jobs and incomes up", "Robust growth widening the tax base and demand", "Strong activity giving the economy genuine momentum"]));
+  if (inflation !== null && inflation >= 1 && inflation <= 4) drivers.push(pick(["Inflation close to target, handing policymakers room to maneuver", "Well-behaved prices preserving household purchasing power"]));
+  if (unemployment !== null && unemployment < 5) drivers.push(pick(["A tight jobs market tilting bargaining power toward workers", "Low unemployment underpinning consumer spending"]));
+  if (exports !== null && exports > 35) drivers.push(pick([`A trade-heavy economy (exports ${fmt(exports, "% of GDP")}) plugged into global demand`, `Deep export linkages (${fmt(exports, "% of GDP")}) supplying hard currency`]));
+  if (fdi !== null && fdi > 3) drivers.push(pick([`Healthy foreign investment inflows (${fmt(fdi, "% of GDP")})`, `Capital flowing in from abroad (FDI ${fmt(fdi, "% of GDP")})`]));
+  if (drivers.length === 0) drivers.push(pick(["Domestic demand and steady policy are the main stabilizers", "Internal consumption is carrying the load for now"]));
+
+  const risks: string[] = [];
+  if (inflation !== null && inflation > 5) risks.push(pick([`Hot inflation (${fmt(inflation, "%")}) eating into real wages`, `Sticky price pressure (${fmt(inflation, "%")}) keeping rate cuts at bay`]));
+  if (growth !== null && growth < 1) risks.push(pick(["Stalling growth lifting recession odds", "Anemic output leaving little buffer against shocks"]));
+  if (unemployment !== null && unemployment > 8) risks.push(pick([`Soft labor market (${fmt(unemployment, "%")}) dragging on demand`, `Persistent joblessness (${fmt(unemployment, "%")}) sapping confidence`]));
+  if (debt !== null && debt > 90) risks.push(pick([`Heavy public debt (${fmt(debt, "% of GDP")}) crimping fiscal room`, `Elevated debt load (${fmt(debt, "% of GDP")}) raising financing risk`]));
+  if (cab !== null && cab < -4) risks.push(pick([`A wide current-account gap (${fmt(cab, "% of GDP")}) leaving reliance on foreign capital`, `External deficit (${fmt(cab, "% of GDP")}) exposing the currency`]));
+  if (risks.length === 0) risks.push(pick(["External shocks and tighter global financial conditions", "A turn in the global cycle or commodity prices"]));
+
+  // --- trade & external ---
+  const tradeAndExternal = pick([
+    `On the external front, exports run ${fmt(exports, "% of GDP")} and the current account sits at ${fmt(cab, "% of GDP")}${fdi !== null ? `, with FDI inflows of ${fmt(fdi, "% of GDP")}` : ""}. ${cab !== null && cab < -3 ? "That deficit means the country leans on foreign financing — a vulnerability if global money tightens." : cab !== null && cab > 2 ? "A surplus here is a cushion, building reserves and supporting the currency." : "The external books look broadly balanced."}`,
+    `Trade ties are ${exports !== null && exports > 40 ? "deep" : exports !== null && exports > 20 ? "moderate" : "relatively shallow"} (exports ${fmt(exports, "% of GDP")}), and the current-account balance of ${fmt(cab, "% of GDP")} ${cab !== null && cab < -3 ? "signals dependence on inflows from abroad" : cab !== null && cab > 2 ? "reflects a healthy external surplus" : "is roughly in equilibrium"}.${fdi !== null ? ` Foreign direct investment adds ${fmt(fdi, "% of GDP")}.` : ""}`,
+  ]);
+
+  // --- cost of living ---
+  const costOfLiving = pick([
+    `For everyday wallets, inflation of ${fmt(inflation, "%")} sets the pace at which prices rise, while average income (GDP per capita ${money(perCapita)}) frames purchasing power. ${inflation !== null && inflation > 5 ? "Rising costs are outrunning comfort levels — budgets feel squeezed." : inflation !== null && inflation < 0 ? "Falling prices ease bills but can signal weak demand." : "Cost pressures look manageable for most households."}`,
+    `Living costs hinge on ${fmt(inflation, "%")} inflation against roughly ${money(perCapita)} of output per person. ${realRate !== null ? `With real interest near ${fmt(realRate, "%")}, savers ${realRate > 0 ? "are being rewarded" : "are losing ground to prices"}.` : ""} ${inflation !== null && inflation > 6 ? "The squeeze on real incomes is the headline household story." : "Households face a fairly steady price environment."}`,
+  ]);
+
+  // --- investment climate ---
+  const investmentClimate = pick([
+    `For investors, the read is ${outlook === "EXPANSION" ? "constructive" : outlook === "STABLE" ? "cautiously favorable" : outlook === "SLOWDOWN" ? "defensive" : "high-risk"}: a risk index of ${risk}/100, ${fdi !== null ? `FDI of ${fmt(fdi, "% of GDP")},` : ""} and ${realRate !== null ? `real rates near ${fmt(realRate, "%")}` : "an unclear real-rate backdrop"}. ${debt !== null && debt > 90 ? "Fiscal fragility argues for selectivity." : "Fundamentals support measured exposure."}`,
+    `Capital allocators face a ${risk >= 60 ? "demanding" : risk >= 40 ? "mixed" : "supportive"} setup — risk scored ${risk}/100${fdi !== null ? `, foreign investment at ${fmt(fdi, "% of GDP")}` : ""}. ${outlook === "STRESS" ? "Capital preservation should trump yield-chasing here." : outlook === "EXPANSION" ? "Growth-linked assets look best positioned." : "A balanced, quality-tilted stance fits the picture."}`,
+  ]);
+
+  // --- student advice (varied) ---
+  const expansionFields = ["Software & AI Engineering", "Data Science & Analytics", "Renewable Energy & Grid Tech", "Financial Engineering", "Robotics & Automation"];
+  const defensiveFields = ["Healthcare & Biotech", "Public Policy & Economics", "Supply Chain & Logistics", "Cybersecurity", "Actuarial & Risk Science"];
+  const tradeFields = ["International Trade & Logistics", "Maritime & Port Management", "Foreign Languages & Diplomacy"];
+  let recommendedFields = outlook === "EXPANSION" || outlook === "STABLE" ? [...expansionFields] : [...defensiveFields];
+  if (exports !== null && exports > 40) recommendedFields = [...new Set([...recommendedFields, ...tradeFields])];
+  recommendedFields = recommendedFields.slice(0, 5);
+
+  const studentAdvice = pick([
+    `If you're a student in ${name}, the cycle ${outlook === "EXPANSION" || outlook === "STABLE" ? "rewards ambition" : "rewards prudence"}: lean into ${recommendedFields.slice(0, 2).join(" and ")}. ${inflation !== null && inflation > 3 ? `With prices rising ${fmt(inflation, "%")} a year, idle cash quietly loses value — invest in skills and assets instead.` : "Build durable, in-demand skills and start compounding early."}`,
+    `For students here, ${outlook === "STRESS" || outlook === "SLOWDOWN" ? `play defense — unemployment near ${fmt(unemployment, "%")} means resilient fields like ${recommendedFields.slice(0, 2).join(" and ")} pay off, and a cash buffer matters.` : `the wind is at your back — internships in ${recommendedFields.slice(0, 2).join(" and ")} should convert into real opportunities.`} Treat remote and cross-border work as a hedge against the local cycle.`,
+    `A student in ${name} should map studies to where demand is heading: ${recommendedFields.slice(0, 3).join(", ")}. ${realRate !== null && realRate > 1 ? "Positive real rates make even modest savings grow — start a small portfolio now." : "Prioritize earning power and skills over parking money in low-yield savings."}`,
+  ]);
+
+  // --- plain-language (no economics background) ---
+  const growthLine = pick(
+    growth === null
+      ? ["The overall size of the economy is roughly flat."]
+      : growth < 0
+      ? ["The country is making a bit less than last year — things are shrinking slightly.", "The economy got a little smaller than the year before."]
+      : growth < 1.5
+      ? ["The economy is barely growing — like a car idling at a stoplight.", "Things are moving, but very slowly."]
+      : ["The economy is growing nicely — more is being made and sold than last year.", "Business is good: the country is producing more than before."]
+  );
+  const priceLine = pick(
+    inflation === null
+      ? ["We don't have a clear read on prices right now."]
+      : inflation > 4
+      ? [`Prices are climbing fast (about ${fmt(inflation, "%")} a year), so the same money buys less each month.`, `Everything's getting pricier (~${fmt(inflation, "%")} a year), which stretches paychecks thin.`]
+      : inflation < 0
+      ? ["Prices are actually dropping, which sounds nice but often means people aren't spending."]
+      : [`Prices are rising gently (about ${fmt(inflation, "%")} a year), which is healthy.`, `Costs are creeping up slowly (~${fmt(inflation, "%")}), nothing alarming.`]
+  );
+  const jobsLine = pick(
+    unemployment === null
+      ? ["Job numbers aren't clear at the moment."]
+      : unemployment > 8
+      ? [`Finding work is hard — about ${fmt(unemployment, "%")} of people who want a job can't get one.`, `Jobs are scarce: roughly ${fmt(unemployment, "%")} are looking without luck.`]
+      : [`Jobs are fairly easy to find — only about ${fmt(unemployment, "%")} who want work are without it.`, `The job market is decent; just ${fmt(unemployment, "%")} are searching.`]
+  );
+  const rateLine = pick(
+    anchor.value === null
+      ? ["The central bank decides how expensive loans are for everyone."]
+      : [`The central bank set borrowing costs near ${fmt(anchor.value, "%")} — higher makes loans, mortgages and credit cards pricier; lower makes them cheaper.`, `Loans cost roughly ${fmt(anchor.value, "%")} to the banks right now, which trickles down to everyone's mortgages and cards.`]
+  );
+  const verdict = pick(
+    outlook === "EXPANSION"
+      ? ["Bottom line: things look good and getting better."]
+      : outlook === "STABLE"
+      ? ["Bottom line: steady and okay — no fireworks, no fires."]
+      : outlook === "SLOWDOWN"
+      ? ["Bottom line: a little shaky — be careful with money."]
+      : ["Bottom line: under stress — protect your savings and avoid big risks."]
+  );
+  const lifeBit = life !== null ? pick([` People here live about ${Math.round(life)} years on average.`, ` Average life expectancy is around ${Math.round(life)} years.`]) : "";
+  const plainExplanation = `Here's the simple version for ${name}. ${growthLine} ${priceLine} ${jobsLine} ${rateLine}${lifeBit} ${verdict}`;
+
+  const headWord = pick(
+    outlook === "EXPANSION"
+      ? ["accelerating", "on the front foot", "firing up"]
+      : outlook === "STABLE"
+      ? ["holding firm", "steady", "on an even keel"]
+      : outlook === "SLOWDOWN"
+      ? ["losing steam", "downshifting", "under pressure"]
+      : ["in the danger zone", "strained", "on thin ice"]
+  );
+
+  return {
+    headline: `${name} — ${headWord}, risk ${risk}/100`,
+    outlook,
+    riskScore: risk,
+    economy: tidy(economy),
+    drivers: drivers.map(tidy),
+    risks: risks.map(tidy),
+    tradeAndExternal: tidy(tradeAndExternal),
+    costOfLiving: tidy(costOfLiving),
+    investmentClimate: tidy(investmentClimate),
+    studentAdvice: tidy(studentAdvice),
+    recommendedFields,
+    plainExplanation: tidy(plainExplanation),
+    source: "heuristic",
+  };
+}
+
+export async function llmAnalysis(
+  snap: CountrySnapshot,
+  bloc: string,
+  rates: PolicyRates
+): Promise<Analysis> {
+  const apiKey = process.env.ANTHROPIC_API_KEY;
+  if (!apiKey) return heuristicAnalysis(snap, bloc, rates);
+
+  const model = process.env.ANTHROPIC_MODEL || "claude-sonnet-4-5";
+  const client = new Anthropic({ apiKey });
+
+  const facts = {
+    country: snap.countryName,
+    monetaryAuthority: blocAuthority[bloc] ?? blocAuthority.OTHER,
+    worldBankLatest: snap.latest,
+    federalReserve: { fedFundsRate: rates.fedFunds?.value ?? null, us10yYield: rates.us10y?.value ?? null },
+    europeanCentralBank: {
+      mainRefinancingRate: rates.ecbMainRefi?.value ?? null,
+      depositFacilityRate: rates.ecbDeposit?.value ?? null,
+    },
+  };
+
+  const prompt =
+    `You are a sovereign macroeconomic analyst writing a fresh dossier on ${snap.countryName}. ` +
+    `Use ONLY the data below (World Bank, U.S. Federal Reserve, European Central Bank).\n\n` +
+    `STYLE RULES — follow strictly:\n` +
+    `- Use vivid, varied, original language. NEVER reuse the same sentence stems, metaphors, or phrasing twice within the response.\n` +
+    `- Write differently than you would for any other country — make it feel bespoke to ${snap.countryName}.\n` +
+    `- Be concrete and cite the numbers.\n\n` +
+    `DATA:\n${JSON.stringify(facts, null, 2)}\n\n` +
+    `Respond with STRICT JSON (no prose outside it) matching:\n` +
+    `{ "headline": string, "outlook": "EXPANSION"|"STABLE"|"SLOWDOWN"|"STRESS", "riskScore": number (0-100), ` +
+    `"economy": string (3-4 sentences), "drivers": string[] (2-4), "risks": string[] (2-4), ` +
+    `"tradeAndExternal": string (2-3 sentences on trade, current account, FDI), ` +
+    `"costOfLiving": string (2-3 sentences on prices and household purchasing power), ` +
+    `"investmentClimate": string (2-3 sentences for investors), ` +
+    `"studentAdvice": string (3-4 sentences, concrete), "recommendedFields": string[] (3-5 fields of study), ` +
+    `"plainExplanation": string (3-5 short sentences in everyday words, no jargon, for someone with no economics education) }`;
+
+  try {
+    const msg = await client.messages.create({
+      model,
+      max_tokens: 2000,
+      temperature: 1,
+      messages: [{ role: "user", content: prompt }],
+    });
+    const text = msg.content
+      .filter((b): b is Anthropic.TextBlock => b.type === "text")
+      .map((b) => b.text)
+      .join("");
+    const jsonStr = text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1);
+    const parsed = JSON.parse(jsonStr) as Omit<Analysis, "source">;
+    return { ...parsed, source: "anthropic" };
+  } catch {
+    return heuristicAnalysis(snap, bloc, rates);
+  }
+}
