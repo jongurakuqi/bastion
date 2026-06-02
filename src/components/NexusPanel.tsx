@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  CELESTRAK_GROUP_LABELS,
-  CELESTRAK_GROUPS,
-  type CelesTrakGroup,
-  type SatellitePosition,
-} from "@/lib/satellites";
+import type { SatellitePosition } from "@/lib/satellites";
 import {
   DEFAULT_UI_API_COUNT,
   INSTALLED_API_COUNT,
@@ -14,8 +9,6 @@ import {
 
 export type NexusState = {
   showSatellites: boolean;
-  showOrbits: boolean;
-  group: CelesTrakGroup;
 };
 
 type Props = {
@@ -95,46 +88,12 @@ export default function NexusPanel({
       <div className="flex flex-col gap-1 p-3">
         <NexusToggle
           label="Satellites"
-          sub="CelesTrak · SGP4 live propagation"
+          sub="CelesTrak · live SGP4 positions"
           active={state.showSatellites}
           stat={loading ? "…" : String(satelliteCount)}
           accent="#a78bfa"
           onToggle={() => onChange({ showSatellites: !state.showSatellites })}
         />
-        <NexusToggle
-          label="Orbit Trails"
-          sub="Trajectory overlay on click / all"
-          active={state.showOrbits}
-          disabled={!state.showSatellites}
-          accent="#c4b5fd"
-          onToggle={() => onChange({ showOrbits: !state.showOrbits })}
-        />
-      </div>
-
-      <div className="border-t border-[var(--border)] px-3 py-3">
-        <div className="hud-label mb-2">CelesTrak Group</div>
-        <div className="flex flex-col gap-1">
-          {CELESTRAK_GROUPS.map((g) => (
-            <button
-              key={g}
-              type="button"
-              disabled={!state.showSatellites}
-              onClick={() => onChange({ group: g })}
-              className={`rounded-md border px-2.5 py-2 text-left transition-colors ${
-                !state.showSatellites ? "opacity-40" : ""
-              } ${
-                state.group === g
-                  ? "border-[rgba(167,139,250,0.55)] bg-[rgba(167,139,250,0.1)]"
-                  : "border-[var(--border)] hover:border-[var(--border-strong)]"
-              }`}
-            >
-              <span className="block font-mono text-[10px] text-[var(--foreground)]">
-                {CELESTRAK_GROUP_LABELS[g]}
-              </span>
-              <span className="hud-label text-[8px]">{g}</span>
-            </button>
-          ))}
-        </div>
       </div>
 
       {selectedSatellite && (
@@ -170,7 +129,7 @@ export default function NexusPanel({
               />
             </div>
             <div className="mt-2 hud-label text-[8px] opacity-70">
-              Live telemetry · updates every 1s · click globe object
+              Live position · updates every 1s · click object on globe
             </div>
           </div>
         </div>

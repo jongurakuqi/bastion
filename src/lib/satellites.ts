@@ -157,6 +157,69 @@ async function loadGroupRecords(
   return out;
 }
 
+export async function getAllSatellites(): Promise<SatelliteSnapshot> {
+  const groupResults = await Promise.all(CELESTRAK_GROUPS.map(loadGroupRecords));
+  const seen = new Set<number>();
+  const records: { rec: SatRec; name: string; norad: number; omm: OmmRecord; group: CelesTrakGroup }[] = [];
+
+  for (let i = 0; i < CELESTRAK_GROUPS.length; i++) {
+    const group = CELESTRAK_GROUPS[i];
+    for (const row of groupResults[i]) {
+      if (seen.has(row.norad)) continue;
+      seen.add(row.norad);
+      records.push({ ...row, group });
+    }
+  }
+
+  records.sort((a, b) => {
+    const aIss = a.name.includes("ISS") ? 0 : 1;
+    const bIss = b.name.includes("ISS") ? 0 : 1;
+    return aIss - bIss || a.name.localeCompare(b.name);
+  });
+
+  const now = new Date();
+  const satellites: SatellitePosition[] = [];
+  for (const { rec, name, norad, group } of records) {
+    const pos = positionAt(rec, name, now);
+    if (pos) {
+      pos.group = group;
+      satellites.push(pos);
+    }
+  }
+
+  const catalog: SatelliteCatalogEntry[] = records.map(({ name, norad, omm, group }) => ({
+    noradId: norad,
+    name,
+    group,
+    omm,
+  }));
+
+  return {
+    satellites,
+    orbits: [],
+    catalog,
+    group: "all",
+    count: satellites.length,
+    source: "CelesTrak",
+    generatedAt: new Date().toISOString(),
+  };
+}
+
+export async function findSatelliteByNorad(
+  noradId: number
+): Promise<{ satellite: SatellitePosition; group: CelesTrakGroup } | null> {
+  for (const group of CELESTRAK_GROUPS) {
+    const records = await loadGroupRecords(group);
+    const match = records.find((r) => r.norad === noradId);
+    if (!match) continue;
+    const satellite = positionAt(match.rec, match.name, new Date());
+    if (!satellite) continue;
+    satellite.group = group;
+    return { satellite, group };
+  }
+  return null;
+}
+
 export async function getSatellites(
   group: CelesTrakGroup = "stations",
   maxOrbits = 0

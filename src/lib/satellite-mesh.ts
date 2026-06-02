@@ -109,7 +109,9 @@ export function buildSatelliteMesh(kind: MeshKey = "comms"): Group {
     if (kind === "selected") tintEmissive(group, 0xc4b5fd, 0.65);
   }
 
-  group.scale.setScalar(kind === "selected" || kind === "iss" ? 0.58 : 0.5);
+  group.scale.setScalar(
+    kind === "selected" ? 1.85 : kind === "iss" ? 1.65 : kind === "station" ? 1.35 : 1.2
+  );
   meshCache.set(kind, group);
   return group.clone();
 }

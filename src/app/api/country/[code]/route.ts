@@ -10,6 +10,7 @@ import { getNaturalResources } from "@/lib/natural-resources";
 import { llmAnalysis } from "@/lib/analyst";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 // Allow time for parallel World Bank / Fed / ECB fetches + the AI analyst call.
 export const maxDuration = 60;
 
@@ -51,7 +52,10 @@ export async function GET(
       getTradeProfile(country.iso3),
       getNaturalResources(country.iso3),
     ]);
-    const analysis = await llmAnalysis(snapshot, country.bloc, rates);
+    const variationSalt =
+      Number(searchParams.get("v")) ||
+      (Date.now() ^ country.iso3.split("").reduce((a, c) => a + c.charCodeAt(0), 0));
+    const analysis = await llmAnalysis(snapshot, country.bloc, rates, variationSalt);
     return NextResponse.json({
       country,
       snapshot,

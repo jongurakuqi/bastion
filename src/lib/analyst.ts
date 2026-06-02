@@ -36,8 +36,100 @@ const money = (v: number | null) =>
 const cap = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 const tidy = (s: string) => s.replace(/\s{2,}/g, " ").trim();
 
-// --- seeded RNG so each country reads uniquely but deterministically ---
-function seedFrom(snap: CountrySnapshot): number {
+function tokenize(text: string): Set<string> {
+  return new Set(
+    text
+      .toLowerCase()
+      .replace(/[^\w\s]/g, " ")
+      .split(/\s+/)
+      .filter((w) => w.length > 3)
+  );
+}
+
+function overlapRatio(a: string, b: string): number {
+  const A = tokenize(a);
+  const B = tokenize(b);
+  if (A.size === 0 || B.size === 0) return 0;
+  let inter = 0;
+  for (const w of A) if (B.has(w)) inter++;
+  return inter / Math.min(A.size, B.size);
+}
+
+function splitSentences(text: string): string[] {
+  return text
+    .split(/(?<=[.!?])\s+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+/** Strip repeated sentences/bullets so each section reads once, in order. */
+export function dedupeAnalysis(analysis: Analysis): Analysis {
+  const seen = new Set<string>();
+  const norm = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim();
+
+  const isDup = (text: string): boolean => {
+    const n = norm(text);
+    if (n.length < 10) return false;
+    if (seen.has(n)) return true;
+    for (const prev of seen) {
+      if (overlapRatio(text, prev) > 0.62) return true;
+    }
+    return false;
+  };
+
+  const mark = (text: string) => {
+    const n = norm(text);
+    if (n.length >= 10) seen.add(n);
+  };
+
+  const uniqueParagraph = (text: string, minSentences = 1): string => {
+    const kept = splitSentences(text).filter((s) => {
+      if (isDup(s)) return false;
+      mark(s);
+      return true;
+    });
+    if (kept.length >= minSentences) return kept.join(" ");
+    const first = splitSentences(text)[0];
+    if (first && !isDup(first)) {
+      mark(first);
+      return first;
+    }
+    return kept.join(" ") || text;
+  };
+
+  const uniqueBullets = (items: string[]): string[] =>
+    items.filter((item) => {
+      if (isDup(item)) return false;
+      mark(item);
+      return true;
+    });
+
+  const economy = uniqueParagraph(analysis.economy, 1);
+  const drivers = uniqueBullets(analysis.drivers);
+  const risks = uniqueBullets(analysis.risks);
+  const tradeAndExternal = uniqueParagraph(analysis.tradeAndExternal, 1);
+  const costOfLiving = uniqueParagraph(analysis.costOfLiving, 1);
+  const investmentClimate = uniqueParagraph(analysis.investmentClimate, 1);
+  const studentAdvice = uniqueParagraph(analysis.studentAdvice, 1);
+
+  let plainExplanation = uniqueParagraph(analysis.plainExplanation, 1);
+  if (overlapRatio(plainExplanation, economy) > 0.42) plainExplanation = "";
+
+  return {
+    ...analysis,
+    economy: tidy(economy),
+    drivers: drivers.map(tidy),
+    risks: risks.map(tidy),
+    tradeAndExternal: tidy(tradeAndExternal),
+    costOfLiving: tidy(costOfLiving),
+    investmentClimate: tidy(investmentClimate),
+    studentAdvice: tidy(studentAdvice),
+    plainExplanation: tidy(plainExplanation),
+  };
+}
+
+// --- seeded RNG: country-specific base + per-request salt for fresh phrasing ---
+function seedFrom(snap: CountrySnapshot, variationSalt = 0): number {
   let h = 2166136261;
   const basis =
     snap.iso3 +
@@ -48,7 +140,7 @@ function seedFrom(snap: CountrySnapshot): number {
     h ^= basis.charCodeAt(i);
     h = Math.imul(h, 16777619);
   }
-  return h >>> 0;
+  return (h ^ variationSalt) >>> 0;
 }
 
 function mulberry32(a: number) {
@@ -76,7 +168,8 @@ function makePicker(rng: () => number) {
 export function heuristicAnalysis(
   snap: CountrySnapshot,
   bloc: string,
-  rates: PolicyRates
+  rates: PolicyRates,
+  variationSalt = 0
 ): Analysis {
   const L = snap.latest;
   const growth = L.gdpGrowth;
@@ -91,7 +184,7 @@ export function heuristicAnalysis(
   const life = L.lifeExpectancy;
   const name = snap.countryName;
 
-  const rng = mulberry32(seedFrom(snap));
+  const rng = mulberry32(seedFrom(snap, variationSalt));
   const pick = makePicker(rng);
 
   // --- risk + outlook ---
@@ -207,48 +300,19 @@ export function heuristicAnalysis(
     `A student in ${name} should map studies to where demand is heading: ${recommendedFields.slice(0, 3).join(", ")}. ${realRate !== null && realRate > 1 ? "Positive real rates make even modest savings grow — start a small portfolio now." : "Prioritize earning power and skills over parking money in low-yield savings."}`,
   ]);
 
-  // --- plain-language (no economics background) ---
-  const growthLine = pick(
-    growth === null
-      ? ["The overall size of the economy is roughly flat."]
-      : growth < 0
-      ? ["The country is making a bit less than last year — things are shrinking slightly.", "The economy got a little smaller than the year before."]
-      : growth < 1.5
-      ? ["The economy is barely growing — like a car idling at a stoplight.", "Things are moving, but very slowly."]
-      : ["The economy is growing nicely — more is being made and sold than last year.", "Business is good: the country is producing more than before."]
-  );
-  const priceLine = pick(
-    inflation === null
-      ? ["We don't have a clear read on prices right now."]
-      : inflation > 4
-      ? [`Prices are climbing fast (about ${fmt(inflation, "%")} a year), so the same money buys less each month.`, `Everything's getting pricier (~${fmt(inflation, "%")} a year), which stretches paychecks thin.`]
-      : inflation < 0
-      ? ["Prices are actually dropping, which sounds nice but often means people aren't spending."]
-      : [`Prices are rising gently (about ${fmt(inflation, "%")} a year), which is healthy.`, `Costs are creeping up slowly (~${fmt(inflation, "%")}), nothing alarming.`]
-  );
-  const jobsLine = pick(
-    unemployment === null
-      ? ["Job numbers aren't clear at the moment."]
-      : unemployment > 8
-      ? [`Finding work is hard — about ${fmt(unemployment, "%")} of people who want a job can't get one.`, `Jobs are scarce: roughly ${fmt(unemployment, "%")} are looking without luck.`]
-      : [`Jobs are fairly easy to find — only about ${fmt(unemployment, "%")} who want work are without it.`, `The job market is decent; just ${fmt(unemployment, "%")} are searching.`]
-  );
-  const rateLine = pick(
-    anchor.value === null
-      ? ["The central bank decides how expensive loans are for everyone."]
-      : [`The central bank set borrowing costs near ${fmt(anchor.value, "%")} — higher makes loans, mortgages and credit cards pricier; lower makes them cheaper.`, `Loans cost roughly ${fmt(anchor.value, "%")} to the banks right now, which trickles down to everyone's mortgages and cards.`]
-  );
-  const verdict = pick(
-    outlook === "EXPANSION"
-      ? ["Bottom line: things look good and getting better."]
-      : outlook === "STABLE"
-      ? ["Bottom line: steady and okay — no fireworks, no fires."]
-      : outlook === "SLOWDOWN"
-      ? ["Bottom line: a little shaky — be careful with money."]
-      : ["Bottom line: under stress — protect your savings and avoid big risks."]
-  );
-  const lifeBit = life !== null ? pick([` People here live about ${Math.round(life)} years on average.`, ` Average life expectancy is around ${Math.round(life)} years.`]) : "";
-  const plainExplanation = `Here's the simple version for ${name}. ${growthLine} ${priceLine} ${jobsLine} ${rateLine}${lifeBit} ${verdict}`;
+  // --- plain-language: everyday angle, not a mirror of the macro paragraph above ---
+  const lifeBit =
+    life !== null
+      ? pick([
+          `Life expectancy runs about ${Math.round(life)} years.`,
+          `People here typically live to around ${Math.round(life)}.`,
+        ])
+      : "";
+  const plainExplanation = pick([
+    `Picture daily life in ${name}: shop receipts ${inflation !== null && inflation > 5 ? "keep climbing" : inflation !== null && inflation < 0 ? "actually shrink a little" : "feel mostly predictable"}, the job market ${unemployment !== null && unemployment > 8 ? "is a grind for many" : unemployment !== null ? "is workable for most who try" : "is hard to read"}, and borrowing ${anchor.value !== null ? `costs roughly ${fmt(anchor.value, "%")} at the bank — so mortgages and cards follow that mood` : "depends on what the central bank decides next"}. ${lifeBit} ${outlook === "EXPANSION" ? "Overall, the vibe is upbeat." : outlook === "STABLE" ? "Nothing dramatic — steady as she goes." : outlook === "SLOWDOWN" ? "Worth keeping some savings handy." : "Tighten the belt and avoid big bets."}`,
+    `If you lived in ${name}, you'd mostly notice ${inflation !== null && inflation > 4 ? "prices nudging up faster than you'd like" : "prices behaving"}, ${growth !== null && growth < 0 ? "business feeling quieter than last year" : growth !== null && growth > 2.5 ? "plenty of activity on the streets" : "a slow-but-steady rhythm"}, and ${unemployment !== null && unemployment > 8 ? "friends struggling to land work" : "jobs not impossible to find"}. ${lifeBit} ${verdictPlain(outlook, pick)}`,
+    `${name} in plain terms: ${outlook === "EXPANSION" ? "momentum is on its side" : outlook === "STABLE" ? "it's muddling through fine" : outlook === "SLOWDOWN" ? "the mood is cautious" : "times feel strained"}. ${pick(["Rent and groceries", "Bills and wages", "What you pay at the store"])} ${inflation !== null && inflation > 4 ? "are stretching budgets" : "aren't the main worry right now"}, and ${pick(["loan rates", "mortgage costs", "credit"])} ${anchor.value !== null ? `hover near ${fmt(anchor.value, "%")}` : "depend on the central bank"}. ${lifeBit}`,
+  ]);
 
   const headWord = pick(
     outlook === "EXPANSION"
@@ -260,7 +324,7 @@ export function heuristicAnalysis(
       : ["in the danger zone", "strained", "on thin ice"]
   );
 
-  return {
+  return dedupeAnalysis({
     headline: `${name} — ${headWord}, risk ${risk}/100`,
     outlook,
     riskScore: risk,
@@ -274,16 +338,32 @@ export function heuristicAnalysis(
     recommendedFields,
     plainExplanation: tidy(plainExplanation),
     source: "heuristic",
-  };
+  });
+}
+
+function verdictPlain(
+  outlook: Outlook,
+  pick: (options: string[]) => string
+): string {
+  return pick(
+    outlook === "EXPANSION"
+      ? ["On balance, prospects look bright.", "The big picture feels positive."]
+      : outlook === "STABLE"
+      ? ["Overall, it's a wait-and-see kind of year.", "Nothing wild — just steady."]
+      : outlook === "SLOWDOWN"
+      ? ["Keep a cushion — it's a cautious moment.", "Play it safe with big purchases."]
+      : ["Protect what you have — stress is real.", "This is a survival-mode phase."]
+  );
 }
 
 export async function llmAnalysis(
   snap: CountrySnapshot,
   bloc: string,
-  rates: PolicyRates
+  rates: PolicyRates,
+  variationSalt = 0
 ): Promise<Analysis> {
   const apiKey = process.env.ANTHROPIC_API_KEY;
-  if (!apiKey) return heuristicAnalysis(snap, bloc, rates);
+  if (!apiKey) return heuristicAnalysis(snap, bloc, rates, variationSalt);
 
   const model = process.env.ANTHROPIC_MODEL || "claude-sonnet-4-5";
   const client = new Anthropic({ apiKey });
@@ -304,6 +384,11 @@ export async function llmAnalysis(
     `Use ONLY the data below (World Bank, U.S. Federal Reserve, European Central Bank).\n\n` +
     `STYLE RULES — follow strictly:\n` +
     `- Use vivid, varied, original language. NEVER reuse the same sentence stems, metaphors, or phrasing twice within the response.\n` +
+    `- Each JSON field must cover a DISTINCT topic — no sentence may appear in more than one field.\n` +
+    `- "economy" = macro snapshot (growth, inflation, jobs, central bank). Do NOT repeat trade, student, or layman content here.\n` +
+    `- "tradeAndExternal" = exports, current account, FDI only. "costOfLiving" = household prices only. "investmentClimate" = investors only.\n` +
+    `- "plainExplanation" = everyday words for a non-economist — different angle and vocabulary from "economy", no copy-paste.\n` +
+    `- Variation token ${variationSalt}: write fresh prose unlike any prior run.\n` +
     `- Write differently than you would for any other country — make it feel bespoke to ${snap.countryName}.\n` +
     `- Be concrete and cite the numbers.\n\n` +
     `DATA:\n${JSON.stringify(facts, null, 2)}\n\n` +
@@ -329,8 +414,8 @@ export async function llmAnalysis(
       .join("");
     const jsonStr = text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1);
     const parsed = JSON.parse(jsonStr) as Omit<Analysis, "source">;
-    return { ...parsed, source: "anthropic" };
+    return dedupeAnalysis({ ...parsed, source: "anthropic" });
   } catch {
-    return heuristicAnalysis(snap, bloc, rates);
+    return heuristicAnalysis(snap, bloc, rates, variationSalt);
   }
 }

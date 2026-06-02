@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import type { GlobeMethods } from "react-globe.gl";
 import { NODES, countryByIso, type MapNode, type Bloc } from "@/lib/countries";
-import type { CelesTrakGroup, OrbitPath, SatelliteCatalogEntry, SatellitePosition } from "@/lib/satellites";
+import type { SatelliteCatalogEntry, SatellitePosition } from "@/lib/satellites";
 import { clearSatRecCache, propagateCatalog } from "@/lib/satellite-client";
 import { satelliteMeshFor } from "@/lib/satellite-mesh";
 import { shipMeshFor } from "@/lib/ship-mesh";
@@ -63,7 +63,7 @@ type CorridorPath = {
   points: { lat: number; lng: number; alt: number }[];
 };
 
-type GlobePath = (OrbitPath & { pathKind: "orbit"; isSelected: boolean }) | CorridorPath;
+type GlobePath = CorridorPath;
 
 type ArcDatum = {
   startLat: number;
@@ -192,8 +192,6 @@ export default function GlobeView({
   const [hover, setHover] = useState<Feature | null>(null);
   const [tradePartners, setTradePartners] = useState<TradePartner[]>([]);
   const [satellites, setSatellites] = useState<SatellitePosition[]>([]);
-  const [orbitPaths, setOrbitPaths] = useState<OrbitPath[]>([]);
-  const [selectedOrbit, setSelectedOrbit] = useState<OrbitPath | null>(null);
 
   const stopRotation = useCallback(() => {
     const g = globeRef.current;
@@ -210,7 +208,6 @@ export default function GlobeView({
   const loadSatellites = useCallback(async () => {
     if (!nexus.showSatellites) {
       setSatellites([]);
-      setOrbitPaths([]);
       catalogRef.current = [];
       clearSatRecCache();
       setCatalogVersion(0);
@@ -219,29 +216,25 @@ export default function GlobeView({
     }
     onSatelliteLoading(true);
     try {
-      const orbitsQ = nexus.showOrbits ? "all" : "0";
-      const res = await fetch(`/api/satellites?group=${nexus.group}&orbits=${orbitsQ}`);
+      const res = await fetch("/api/satellites?group=all");
       if (!res.ok) throw new Error("satellites fetch failed");
       const data = (await res.json()) as {
         satellites: SatellitePosition[];
-        orbits: OrbitPath[];
         catalog: SatelliteCatalogEntry[];
       };
       catalogRef.current = data.catalog || [];
       clearSatRecCache();
       setSatellites(propagateCatalog(catalogRef.current));
-      setOrbitPaths(data.orbits || []);
       setCatalogVersion((v) => v + 1);
       onSatelliteCount(catalogRef.current.length || data.satellites?.length || 0);
     } catch {
       setSatellites([]);
-      setOrbitPaths([]);
       catalogRef.current = [];
       onSatelliteCount(0);
     } finally {
       onSatelliteLoading(false);
     }
-  }, [nexus.showSatellites, nexus.showOrbits, nexus.group, onSatelliteCount, onSatelliteLoading]);
+  }, [nexus.showSatellites, onSatelliteCount, onSatelliteLoading]);
 
   useEffect(() => {
     selectedNoradRef.current = selectedSatellite?.noradId ?? null;
@@ -261,7 +254,7 @@ export default function GlobeView({
     tick();
     const id = setInterval(tick, 1000);
     return () => clearInterval(id);
-  }, [nexus.showSatellites, nexus.group, catalogVersion, onSatelliteLiveUpdate]);
+  }, [nexus.showSatellites, catalogVersion, onSatelliteLiveUpdate]);
 
   useEffect(() => {
     loadSatellites();
@@ -269,24 +262,6 @@ export default function GlobeView({
     const id = setInterval(loadSatellites, 30 * 60 * 1000);
     return () => clearInterval(id);
   }, [loadSatellites, nexus.showSatellites]);
-
-  useEffect(() => {
-    if (!selectedSatellite) {
-      setSelectedOrbit(null);
-      return;
-    }
-    let cancelled = false;
-    const group = (selectedSatellite.group || nexus.group) as CelesTrakGroup;
-    fetch(`/api/satellites?group=${group}&norad=${selectedSatellite.noradId}`)
-      .then((r) => r.json())
-      .then((j) => {
-        if (!cancelled && j.orbit) setSelectedOrbit(j.orbit as OrbitPath);
-      })
-      .catch(() => !cancelled && setSelectedOrbit(null));
-    return () => {
-      cancelled = true;
-    };
-  }, [selectedSatellite, nexus.group]);
 
   useEffect(() => {
     const el = wrapRef.current;
@@ -476,12 +451,10 @@ export default function GlobeView({
   }, [selected, tradePartners, features]);
 
   const pathsData = useMemo((): GlobePath[] => {
-    const paths: GlobePath[] = [];
-
-    for (const cp of chokeBoard?.chokepoints ?? []) {
+    return (chokeBoard?.chokepoints ?? []).map((cp) => {
       const isSel = cp.id === selectedChokepointId;
-      paths.push({
-        pathKind: "corridor",
+      return {
+        pathKind: "corridor" as const,
         id: cp.id,
         status: cp.status,
         isSelected: isSel,
@@ -489,34 +462,9 @@ export default function GlobeView({
           ...p,
           alt: isSel ? 0.05 : cp.status === "ALERT" ? 0.04 : 0.028,
         })),
-      });
-    }
-
-    if (!nexus.showSatellites) return paths;
-    const seen = new Set<number>();
-
-    if (selectedOrbit) {
-      paths.push({ ...selectedOrbit, pathKind: "orbit", isSelected: true });
-      seen.add(selectedOrbit.noradId);
-    }
-
-    if (nexus.showOrbits) {
-      for (const p of orbitPaths) {
-        if (seen.has(p.noradId)) continue;
-        paths.push({ ...p, pathKind: "orbit", isSelected: false });
-        seen.add(p.noradId);
-      }
-    }
-
-    return paths;
-  }, [
-    chokeBoard,
-    selectedChokepointId,
-    nexus.showSatellites,
-    nexus.showOrbits,
-    orbitPaths,
-    selectedOrbit,
-  ]);
+      };
+    });
+  }, [chokeBoard, selectedChokepointId]);
 
   const chokeArcs = useMemo((): ArcDatum[] => {
     if (!selectedChokepointId || !chokeBoard) return [];
@@ -596,7 +544,7 @@ export default function GlobeView({
       lng: o.lng,
       altKm: o.altKm,
       velocityKmS: o.velocityKmS,
-      group: o.group || nexus.group,
+      group: o.group,
     });
   };
 
@@ -677,28 +625,18 @@ export default function GlobeView({
         pathPointAlt="alt"
         pathColor={(d: object) => {
           const p = d as GlobePath;
-          if (p.pathKind === "corridor") {
-            return corridorColor(p.status, p.isSelected);
-          }
-          return p.isSelected
-            ? ["rgba(167,139,250,0.05)", "rgba(196,181,253,0.95)", "rgba(167,139,250,0.05)"]
-            : ["rgba(120,140,180,0.02)", "rgba(150,170,200,0.35)", "rgba(120,140,180,0.02)"];
+          return corridorColor(p.status, p.isSelected);
         }}
         pathStroke={(d: object) => {
           const p = d as GlobePath;
-          if (p.pathKind === "corridor") {
-            if (p.isSelected) return 1.45;
-            if (p.status === "ALERT") return 1.15;
-            if (p.status === "WATCH") return 0.85;
-            return 0.35;
-          }
-          return p.isSelected ? 1.1 : 0.35;
+          if (p.isSelected) return 1.45;
+          if (p.status === "ALERT") return 1.15;
+          if (p.status === "WATCH") return 0.85;
+          return 0.35;
         }}
         pathDashLength={0.55}
         pathDashGap={0.12}
-        pathDashAnimateTime={(d: object) =>
-          (d as GlobePath).pathKind === "corridor" ? 6000 : 12000
-        }
+        pathDashAnimateTime={6000}
         arcsData={arcsData}
         arcStartLat="startLat"
         arcStartLng="startLng"
@@ -741,7 +679,7 @@ export default function GlobeView({
             const h = o.heading ?? o.course ?? 0;
             return { y: h, z: 4 };
           }
-          return { y: (o.noradId * 37) % 360, x: 12 };
+          return { y: (o.noradId * 37) % 360, x: 18, z: 6 };
         }}
         objectThreeObject={objectThreeObject}
         objectLabel={(d) => {
@@ -754,10 +692,11 @@ export default function GlobeView({
               <span style="color:${color};font-weight:600;letter-spacing:0.04em">${label}</span>
             </div>`;
           }
-          return `<div style="font-family:monospace;background:rgba(8,6,18,0.94);border:1px solid rgba(167,139,250,0.45);padding:5px 9px;color:#d8d0e8;font-size:11px;border-radius:2px;max-width:220px">
+          return `<div style="font-family:monospace;background:rgba(8,6,18,0.94);border:1px solid rgba(167,139,250,0.45);padding:5px 9px;color:#d8d0e8;font-size:11px;border-radius:2px;max-width:240px">
             <div style="color:#c4b5fd;font-weight:600">${o.name}</div>
-            <div style="opacity:0.75;margin-top:2px">NORAD ${o.noradId} · ${Math.round(o.altKm)} km</div>
-            <div style="opacity:0.5;font-size:10px;margin-top:2px">click for full trajectory</div>
+            <div style="opacity:0.75;margin-top:2px">NORAD ${o.noradId} · ${Math.round(o.altKm)} km alt</div>
+            <div style="opacity:0.65;margin-top:2px;font-size:10px">${Math.abs(o.lat).toFixed(2)}°${o.lat >= 0 ? "N" : "S"}, ${Math.abs(o.lng).toFixed(2)}°${o.lng >= 0 ? "E" : "W"}</div>
+            <div style="opacity:0.5;font-size:10px;margin-top:2px">click for live telemetry</div>
           </div>`;
         }}
         onObjectClick={handleObjectClick}

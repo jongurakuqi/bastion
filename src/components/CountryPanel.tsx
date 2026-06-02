@@ -157,8 +157,9 @@ export default function CountryPanel({
       name: node.countryName,
       bloc: node.bloc,
       region: node.region,
+      v: String(Date.now()),
     }).toString();
-    fetch(`/api/country/${node.iso3}?${qs}`)
+    fetch(`/api/country/${node.iso3}?${qs}`, { cache: "no-store" })
       .then((r) => r.json())
       .then((json) => {
         if (cancelled) return;
@@ -519,7 +520,9 @@ function AssessmentView({ data }: { data: Payload }) {
         </p>
       </Section>
 
+      {(data.analysis.drivers.length > 0 || data.analysis.risks.length > 0) && (
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        {data.analysis.drivers.length > 0 && (
         <Section title="Drivers">
           <ul className="space-y-1.5">
             {data.analysis.drivers.map((d, i) => (
@@ -530,6 +533,8 @@ function AssessmentView({ data }: { data: Payload }) {
             ))}
           </ul>
         </Section>
+        )}
+        {data.analysis.risks.length > 0 && (
         <Section title="Risks">
           <ul className="space-y-1.5">
             {data.analysis.risks.map((d, i) => (
@@ -540,23 +545,31 @@ function AssessmentView({ data }: { data: Payload }) {
             ))}
           </ul>
         </Section>
+        )}
       </div>
+      )}
 
+      {data.analysis.tradeAndExternal.trim().length > 0 && (
       <Section title="Trade & External">
         <p className="text-sm leading-relaxed text-[var(--foreground)]/90">
           {data.analysis.tradeAndExternal}
         </p>
       </Section>
+      )}
+      {data.analysis.costOfLiving.trim().length > 0 && (
       <Section title="Cost of Living">
         <p className="text-sm leading-relaxed text-[var(--foreground)]/90">
           {data.analysis.costOfLiving}
         </p>
       </Section>
+      )}
+      {data.analysis.investmentClimate.trim().length > 0 && (
       <Section title="Investment Climate">
         <p className="text-sm leading-relaxed text-[var(--foreground)]/90">
           {data.analysis.investmentClimate}
         </p>
       </Section>
+      )}
 
       <Section title="Political Environment">
         <div className="space-y-2.5">
@@ -596,6 +609,7 @@ function AssessmentView({ data }: { data: Payload }) {
         </div>
       </Section>
 
+      {data.analysis.plainExplanation.trim().length > 0 && (
       <Section title="Explained Simply" accent>
         <p className="text-sm leading-relaxed text-[var(--foreground)]/90">
           {data.analysis.plainExplanation}
@@ -604,6 +618,7 @@ function AssessmentView({ data }: { data: Payload }) {
           No economics background needed
         </div>
       </Section>
+      )}
 
       <div className="hud-label pt-1 text-[var(--accent-dim)]">
         Analyst: {data.analysis.source === "anthropic" ? "Claude (Anthropic)" : "Heuristic engine (no API key)"} · Sources: World Bank · UN Comtrade · World Bank WGI · Federal Reserve · ECB · EIA · Resource Rents

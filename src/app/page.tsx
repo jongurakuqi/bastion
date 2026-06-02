@@ -20,8 +20,6 @@ const CITY_COUNT = NODES.filter((n) => n.kind === "city").length;
 
 const DEFAULT_NEXUS: NexusState = {
   showSatellites: false,
-  showOrbits: false,
-  group: "stations",
 };
 
 export default function Home() {
@@ -118,7 +116,7 @@ export default function Home() {
   const patchNexus = (patch: Partial<NexusState>) => {
     setNexus((prev) => {
       const next = { ...prev, ...patch };
-      if (patch.showSatellites === false || (patch.group && patch.group !== prev.group)) {
+      if (patch.showSatellites === false) {
         setSelectedSatellite(null);
       }
       return next;
@@ -262,7 +260,7 @@ export default function Home() {
             <span className="h-2 w-2 rounded-full" style={{ background: "#4a8fc9" }} /> Nation node
           </div>
           <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full" style={{ background: "#a78bfa" }} /> 3D satellite · CelesTrak
+            <span className="h-2 w-2 rounded-full" style={{ background: "#a78bfa" }} /> Real satellite · CelesTrak
           </div>
           <div className="flex items-center gap-2">
             <span className="h-2 w-2 rounded-full" style={{ background: "#93c5fd" }} /> Selected
