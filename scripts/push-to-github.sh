@@ -4,11 +4,11 @@ set -euo pipefail
 # Push Sovereign Oracle to GitHub (works without Xcode CLT via dugite).
 #
 # 1. Create empty repo: https://github.com/new
-#    Name: Sovereign-Oracle-Supply-Chain-ChokePoints
+#    Name: Sovereign-Oracle-Platform
 # 2. Authenticate once: gh auth login   OR   git credential / SSH key
 # 3. Run: ./scripts/push-to-github.sh
 
-REPO_URL="${1:-https://github.com/JonGurakuqi/Sovereign-Oracle-Supply-Chain-ChokePoints.git}"
+REPO_URL="${1:-https://github.com/JonGurakuqi/Sovereign-Oracle-Platform.git}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
