@@ -1,15 +1,27 @@
-// Maritime chokepoint status — deviation from 30-day baselines using Brent
-// (Yahoo Finance), RSS disruption signals, and adsb.lol corridor traffic proxies.
+// Maritime chokepoint status — deviation from 30-day baselines using Brent,
+// RSS disruption signals, and adsb.lol corridor traffic proxies.
 
-import { getAdsbCountAt } from "@/lib/adsb";
+import { aisConfigured, type ZoneVesselSnapshot } from "@/lib/ais-fleet";
+import type { MaritimeContext } from "@/lib/maritime-snapshot";
 import {
-  getFleetNearChokepoints,
-  aisConfigured,
-  type ChokepointVesselSnapshot,
-} from "@/lib/ais-fleet";
+  evaluateMaritimeZone,
+  fetchNewsHits,
+  statusColor,
+  type MaritimeStatus,
+} from "@/lib/maritime-eval";
+import { MOCK_DRAFT_RESTRICTION } from "@/lib/climate";
 
-export type ChokepointStatus = "NORMAL" | "WATCH" | "ALERT";
-export type ChokepointId = "hormuz" | "malacca" | "suez" | "panama" | "bab";
+export type ChokepointStatus = MaritimeStatus;
+export type ChokepointId =
+  | "hormuz"
+  | "malacca"
+  | "suez"
+  | "panama"
+  | "bab"
+  | "danish"
+  | "good_hope"
+  | "gibraltar"
+  | "turkish";
 
 export type ChokepointReading = {
   id: ChokepointId;
@@ -30,7 +42,6 @@ export type ChokepointReading = {
     newsMentions72h: number;
     criticalNews: boolean;
     matchedHeadlines: string[];
-    /** MarineTraffic AIS within 50 km (when configured). */
     vessels: {
       count: number;
       anchoredCount: number;
@@ -41,6 +52,8 @@ export type ChokepointReading = {
   };
   vesselBaseline: { mean: number; std: number };
   corridor: { lat: number; lng: number }[];
+  /** Canal draft / gauge restriction 0–100 — mock until authority feeds. */
+  draftRestrictionPct?: number;
 };
 
 export type ChokepointBoard = {
@@ -59,9 +72,9 @@ export type ChokepointDef = {
   keywords: string[];
   criticalKeywords: string[];
   trafficBaseline: { mean: number; std: number };
-  /** Typical ship count in 50 km (MarineTraffic AIS). */
   vesselBaseline: { mean: number; std: number };
   weights: { oil: number; news: number; traffic: number };
+  draftRestrictionPct?: number;
 };
 
 export const CHOKEPOINT_DEFS: ChokepointDef[] = [
@@ -82,6 +95,7 @@ export const CHOKEPOINT_DEFS: ChokepointDef[] = [
     trafficBaseline: { mean: 12, std: 4 },
     vesselBaseline: { mean: 32, std: 10 },
     weights: { oil: 0.45, news: 0.35, traffic: 0.2 },
+    draftRestrictionPct: MOCK_DRAFT_RESTRICTION.hormuz,
   },
   {
     id: "malacca",
@@ -100,6 +114,7 @@ export const CHOKEPOINT_DEFS: ChokepointDef[] = [
     trafficBaseline: { mean: 28, std: 8 },
     vesselBaseline: { mean: 95, std: 25 },
     weights: { oil: 0.15, news: 0.35, traffic: 0.5 },
+    draftRestrictionPct: MOCK_DRAFT_RESTRICTION.malacca,
   },
   {
     id: "suez",
@@ -118,6 +133,7 @@ export const CHOKEPOINT_DEFS: ChokepointDef[] = [
     trafficBaseline: { mean: 10, std: 3 },
     vesselBaseline: { mean: 28, std: 8 },
     weights: { oil: 0.3, news: 0.4, traffic: 0.3 },
+    draftRestrictionPct: MOCK_DRAFT_RESTRICTION.suez,
   },
   {
     id: "panama",
@@ -136,6 +152,7 @@ export const CHOKEPOINT_DEFS: ChokepointDef[] = [
     trafficBaseline: { mean: 6, std: 2 },
     vesselBaseline: { mean: 18, std: 6 },
     weights: { oil: 0.1, news: 0.45, traffic: 0.45 },
+    draftRestrictionPct: MOCK_DRAFT_RESTRICTION.panama,
   },
   {
     id: "bab",
@@ -154,248 +171,138 @@ export const CHOKEPOINT_DEFS: ChokepointDef[] = [
     trafficBaseline: { mean: 8, std: 3 },
     vesselBaseline: { mean: 22, std: 7 },
     weights: { oil: 0.35, news: 0.45, traffic: 0.2 },
+    draftRestrictionPct: MOCK_DRAFT_RESTRICTION.bab,
+  },
+  {
+    id: "danish",
+    name: "Danish Straits",
+    lat: 55.45,
+    lng: 11.05,
+    corridor: [
+      { lat: 57.2, lng: 10.5 },
+      { lat: 56.4, lng: 10.8 },
+      { lat: 55.45, lng: 11.05 },
+      { lat: 54.9, lng: 11.8 },
+      { lat: 54.5, lng: 12.6 },
+    ],
+    keywords: ["danish straits", "great belt", "oresund", "kattegat", "belt transit"],
+    criticalKeywords: ["block", "closure", "collision", "grounded", "strike", "congestion"],
+    trafficBaseline: { mean: 16, std: 5 },
+    vesselBaseline: { mean: 48, std: 14 },
+    weights: { oil: 0.12, news: 0.38, traffic: 0.5 },
+  },
+  {
+    id: "good_hope",
+    name: "Cape of Good Hope",
+    lat: -34.36,
+    lng: 18.47,
+    corridor: [
+      { lat: -33.2, lng: 17.8 },
+      { lat: -33.8, lng: 18.1 },
+      { lat: -34.36, lng: 18.47 },
+      { lat: -35.0, lng: 18.9 },
+      { lat: -35.8, lng: 19.6 },
+    ],
+    keywords: ["cape of good hope", "good hope route", "cape route", "southern africa shipping"],
+    criticalKeywords: ["storm", "collision", "piracy", "grounded", "block", "weather"],
+    trafficBaseline: { mean: 14, std: 5 },
+    vesselBaseline: { mean: 42, std: 12 },
+    weights: { oil: 0.2, news: 0.35, traffic: 0.45 },
+  },
+  {
+    id: "gibraltar",
+    name: "Gibraltar",
+    lat: 35.97,
+    lng: -5.5,
+    corridor: [
+      { lat: 36.3, lng: -5.9 },
+      { lat: 36.1, lng: -5.65 },
+      { lat: 35.97, lng: -5.5 },
+      { lat: 35.8, lng: -5.35 },
+      { lat: 35.6, lng: -5.2 },
+    ],
+    keywords: ["strait of gibraltar", "gibraltar strait", "gibraltar transit", "alboran"],
+    criticalKeywords: ["collision", "block", "closure", "grounded", "strike", "congestion"],
+    trafficBaseline: { mean: 20, std: 6 },
+    vesselBaseline: { mean: 72, std: 20 },
+    weights: { oil: 0.18, news: 0.32, traffic: 0.5 },
+  },
+  {
+    id: "turkish",
+    name: "Turkish Straits",
+    lat: 41.12,
+    lng: 29.05,
+    corridor: [
+      { lat: 41.45, lng: 29.0 },
+      { lat: 41.25, lng: 29.04 },
+      { lat: 41.12, lng: 29.05 },
+      { lat: 40.75, lng: 28.95 },
+      { lat: 40.2, lng: 26.45 },
+    ],
+    keywords: ["turkish straits", "bosphorus", "dardanelles", "istanbul strait", "marmara"],
+    criticalKeywords: ["block", "collision", "closure", "grounded", "transit delay", "strike"],
+    trafficBaseline: { mean: 11, std: 4 },
+    vesselBaseline: { mean: 38, std: 11 },
+    weights: { oil: 0.22, news: 0.38, traffic: 0.4 },
+    draftRestrictionPct: MOCK_DRAFT_RESTRICTION.turkish,
   },
 ];
 
-const RSS_FEEDS = [
-  "https://feeds.bbci.co.uk/news/world/rss.xml",
-  "https://feeds.reuters.com/reuters/worldNews",
-  "https://www.theguardian.com/world/rss",
-];
-
-const cacheOpts = { next: { revalidate: 60 * 15 } } as const;
-
-function zScore(today: number, history: number[]): number {
-  if (history.length < 5) return 0;
-  const mean = history.reduce((a, b) => a + b, 0) / history.length;
-  const variance =
-    history.reduce((a, b) => a + (b - mean) ** 2, 0) / history.length;
-  const std = Math.sqrt(variance) || 1;
-  return (today - mean) / std;
-}
-
-function trafficStressZ(z: number): number {
-  if (z < 0) return Math.abs(z);
-  return z * 0.55;
-}
-
-function classifyStatus(stress: number, criticalNews: boolean): ChokepointStatus {
-  if (criticalNews || stress >= 1.65) return "ALERT";
-  if (stress >= 0.85) return "WATCH";
-  return "NORMAL";
-}
-
-async function fetchBrent30d(): Promise<{
-  today: number | null;
-  history: number[];
-  baseline: number | null;
-}> {
-  const url =
-    "https://query1.finance.yahoo.com/v8/finance/chart/BZ%3DF?interval=1d&range=1mo";
-  try {
-    const res = await fetch(url, {
-      headers: { "User-Agent": "Mozilla/5.0 (compatible; SovereignOracle/1.0)" },
-      ...cacheOpts,
-      signal: AbortSignal.timeout(10000),
-    });
-    if (!res.ok) return { today: null, history: [], baseline: null };
-    const json = (await res.json()) as {
-      chart?: {
-        result?: {
-          indicators?: { quote?: { close?: (number | null)[] }[] };
-        }[];
-      };
-    };
-    const closes = json?.chart?.result?.[0]?.indicators?.quote?.[0]?.close ?? [];
-    const values = closes.filter(
-      (v): v is number => typeof v === "number" && Number.isFinite(v)
-    );
-    if (!values.length) return { today: null, history: [], baseline: null };
-    const today = values[values.length - 1];
-    const history = values.slice(0, -1).slice(-30);
-    const baseline =
-      history.length > 0
-        ? history.reduce((a, b) => a + b, 0) / history.length
-        : null;
-    return { today, history, baseline };
-  } catch {
-    return { today: null, history: [], baseline: null };
-  }
-}
-
-type NewsHit = { text: string; title: string; hoursAgo: number };
-
-async function fetchNewsHits(): Promise<NewsHit[]> {
-  const hits: NewsHit[] = [];
-  const now = Date.now();
-
-  await Promise.all(
-    RSS_FEEDS.map(async (feedUrl) => {
-      try {
-        const res = await fetch(feedUrl, {
-          ...cacheOpts,
-          signal: AbortSignal.timeout(8000),
-        });
-        if (!res.ok) return;
-        const xml = await res.text();
-        const items = xml.match(/<item[\s\S]*?<\/item>/gi) ?? [];
-        for (const block of items.slice(0, 25)) {
-          const titleRaw = block.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] ?? "";
-          const title = titleRaw
-            .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
-            .replace(/<[^>]+>/g, "")
-            .trim();
-          const desc = (block.match(/<description[^>]*>([\s\S]*?)<\/description>/i)?.[1] ?? "")
-            .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
-            .replace(/<[^>]+>/g, "")
-            .trim();
-          const pub = block.match(/<pubDate[^>]*>([\s\S]*?)<\/pubDate>/i)?.[1] ?? "";
-          const pubMs = pub ? Date.parse(pub) : now;
-          const hoursAgo = Number.isFinite(pubMs)
-            ? Math.max(0, (now - pubMs) / 3_600_000)
-            : 24;
-          hits.push({ text: `${title} ${desc}`.toLowerCase(), title, hoursAgo });
-        }
-      } catch {
-        /* skip feed */
-      }
-    })
-  );
-
-  return hits;
-}
-
-function newsMetrics(
-  def: ChokepointDef,
-  hits: NewsHit[]
-): {
-  newsZ: number;
-  criticalNews: boolean;
-  mentions72h: number;
-  matchedHeadlines: string[];
-} {
-  const recent = hits.filter((h) => h.hoursAgo <= 72);
-  let mentionCount = 0;
-  let criticalNews = false;
-  const matchedHeadlines: string[] = [];
-
-  for (const hit of recent) {
-    const matched = def.keywords.some((k) => hit.text.includes(k));
-    if (!matched) continue;
-    mentionCount += hit.hoursAgo <= 24 ? 1 : 0.5;
-    if (matchedHeadlines.length < 4 && hit.title) {
-      matchedHeadlines.push(hit.title);
-    }
-    if (def.criticalKeywords.some((k) => hit.text.includes(k))) {
-      criticalNews = true;
-    }
-  }
-
-  const baselineDaily = 0.12;
-  const newsZ = (mentionCount - baselineDaily) / Math.sqrt(baselineDaily);
+function snapToMetrics(snap?: ZoneVesselSnapshot) {
+  if (!snap) return undefined;
   return {
-    newsZ: Math.max(0, newsZ),
-    criticalNews,
-    mentions72h: Math.round(mentionCount * 10) / 10,
-    matchedHeadlines,
+    count: snap.count,
+    anchoredCount: snap.anchoredCount,
+    tankerCount: snap.tankerCount,
+    avgSpeedKn: snap.avgSpeedKn,
+    available: snap.available,
   };
 }
 
 async function evaluateChokepoint(
   def: ChokepointDef,
   oilZ: number | null,
-  hits: NewsHit[],
+  hits: Awaited<ReturnType<typeof fetchNewsHits>>,
   trafficCount: number,
-  vesselSnap?: ChokepointVesselSnapshot
+  vesselSnap?: ZoneVesselSnapshot
 ): Promise<ChokepointReading> {
-  const { newsZ, criticalNews, mentions72h, matchedHeadlines } = newsMetrics(def, hits);
-
-  const useAis = vesselSnap?.available && aisConfigured();
-  const trafficMean = useAis ? def.vesselBaseline.mean : def.trafficBaseline.mean;
-  const trafficStd = useAis ? def.vesselBaseline.std : def.trafficBaseline.std;
-  const effectiveCount = useAis ? vesselSnap!.count : trafficCount;
-
-  const rawTrafficZ = (effectiveCount - trafficMean) / (trafficStd || 1);
-  let tStress = trafficStressZ(rawTrafficZ);
-
-  if (useAis && vesselSnap && vesselSnap.count > 0) {
-    const anchoredRatio = vesselSnap.anchoredCount / vesselSnap.count;
-    if (anchoredRatio > 0.35) tStress += (anchoredRatio - 0.35) * 1.8;
-  }
-
-  const oilTerm =
-    oilZ !== null && def.weights.oil > 0 ? Math.abs(oilZ) * def.weights.oil : 0;
-  const newsTerm = newsZ * def.weights.news;
-  const trafficTerm = tStress * def.weights.traffic;
-  const stress = oilTerm + newsTerm + trafficTerm;
-
+  const ev = evaluateMaritimeZone(def, oilZ, hits, trafficCount, snapToMetrics(vesselSnap));
   return {
     id: def.id,
     name: def.name,
     lat: def.lat,
     lng: def.lng,
-    status: classifyStatus(stress, criticalNews),
-    stress: Math.round(stress * 100) / 100,
-    metrics: {
-      oilZ: oilZ !== null && def.weights.oil > 0 ? Math.round(oilZ * 100) / 100 : null,
-      newsZ: Math.round(newsZ * 100) / 100,
-      trafficZ: Math.round(rawTrafficZ * 100) / 100,
-    },
-    detail: {
-      trafficCount: effectiveCount,
-      trafficBaselineMean: trafficMean,
-      trafficBaselineStd: trafficStd,
-      newsMentions72h: mentions72h,
-      criticalNews,
-      matchedHeadlines,
-      vessels: {
-        count: vesselSnap?.count ?? 0,
-        anchoredCount: vesselSnap?.anchoredCount ?? 0,
-        tankerCount: vesselSnap?.tankerCount ?? 0,
-        avgSpeedKn: vesselSnap?.avgSpeedKn ?? null,
-        available: Boolean(vesselSnap?.available),
-      },
-    },
+    status: ev.status,
+    stress: ev.stress,
+    metrics: ev.metrics,
+    detail: ev.detail,
     vesselBaseline: def.vesselBaseline,
     corridor: def.corridor,
+    draftRestrictionPct: def.draftRestrictionPct ?? 0,
   };
 }
 
-export async function getChokepointBoard(): Promise<ChokepointBoard> {
-  const [brent, hits, fleet] = await Promise.all([
-    fetchBrent30d(),
-    fetchNewsHits(),
-    getFleetNearChokepoints(
-      CHOKEPOINT_DEFS.map((d) => ({ id: d.id, lat: d.lat, lng: d.lng })),
-      50
-    ),
-  ]);
-
-  const adsbCounts = aisConfigured()
-    ? []
-    : await Promise.all(
-        CHOKEPOINT_DEFS.map((d) => getAdsbCountAt(d.lat, d.lng, 80))
-      );
-
-  const oilZ =
-    brent.today !== null && brent.history.length >= 5
-      ? zScore(brent.today, brent.history)
-      : null;
-
+export async function buildChokepointBoard(ctx: MaritimeContext): Promise<ChokepointBoard> {
   const chokepoints = await Promise.all(
-    CHOKEPOINT_DEFS.map((def, i) => {
-      const vesselSnap = fleet.byChokepoint[def.id];
-      const adsbCount = aisConfigured() ? 0 : adsbCounts[i] ?? 0;
-      return evaluateChokepoint(def, oilZ, hits, adsbCount, vesselSnap);
+    CHOKEPOINT_DEFS.map((def) => {
+      const vesselSnap = ctx.fleet.byZone[def.id];
+      const adsbCount = aisConfigured() ? 0 : ctx.adsbByZone[def.id] ?? 0;
+      return evaluateChokepoint(def, ctx.oilZ, ctx.hits, adsbCount, vesselSnap);
     })
   );
 
   return {
     chokepoints,
-    brentToday: brent.today,
-    brentBaseline30: brent.baseline,
+    brentToday: ctx.brent.today,
+    brentBaseline30: ctx.brent.baseline,
     generatedAt: new Date().toISOString(),
   };
+}
+
+export async function getChokepointBoard(): Promise<ChokepointBoard> {
+  const { getMaritimeContext } = await import("@/lib/maritime-snapshot");
+  const ctx = await getMaritimeContext();
+  return buildChokepointBoard(ctx);
 }
 
 export function getChokepointById(
@@ -434,10 +341,26 @@ export const CHOKEPOINT_HUB_ARCS: Record<
     { lat: 51.5, lng: -0.13, label: "London" },
     { lat: 1.35, lng: 103.82, label: "Singapore" },
   ],
+  danish: [
+    { lat: 51.95, lng: 4.1, label: "Rotterdam" },
+    { lat: 53.55, lng: 9.99, label: "Hamburg" },
+    { lat: 59.33, lng: 18.07, label: "Stockholm" },
+  ],
+  good_hope: [
+    { lat: 1.264, lng: 103.82, label: "Singapore" },
+    { lat: 51.95, lng: 4.1, label: "Rotterdam" },
+    { lat: 25.0, lng: 55.06, label: "Jebel Ali" },
+  ],
+  gibraltar: [
+    { lat: 51.95, lng: 4.1, label: "Rotterdam" },
+    { lat: 37.94, lng: 23.64, label: "Piraeus" },
+    { lat: 40.67, lng: -74.04, label: "New York" },
+  ],
+  turkish: [
+    { lat: 46.49, lng: 30.74, label: "Odessa" },
+    { lat: 51.95, lng: 4.1, label: "Rotterdam" },
+    { lat: 30.45, lng: 32.35, label: "Suez" },
+  ],
 };
 
-export function statusColor(status: ChokepointStatus): string {
-  if (status === "ALERT") return "#f87171";
-  if (status === "WATCH") return "#fbbf24";
-  return "#34d399";
-}
+export { statusColor };

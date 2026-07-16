@@ -1,4 +1,4 @@
-// "Stellar Daily" — Economist Espresso-style world brief. Primary source is
+// "Oraculum Daily" — Economist Espresso-style world brief. Primary source is
 // The Economist B2B "World in Brief" API (gobbets + chunks). Falls back to
 // curated RSS headlines when credentials are not configured.
 
@@ -82,7 +82,7 @@ function importanceScore(title: string, summary: string): number {
 async function fetchFeed(feed: Feed): Promise<NewsItem[]> {
   try {
     const res = await fetch(feed.url, {
-      headers: { "User-Agent": "Mozilla/5.0 (compatible; SovereignOracle/1.0)" },
+      headers: { "User-Agent": "Mozilla/5.0 (compatible; Stellar/1.0)" },
       next: { revalidate: 60 * 30 },
       signal: AbortSignal.timeout(8000),
     });

@@ -10,7 +10,7 @@ export type PolicyRates = {
   ecbDeposit: RatePoint; // ECB — deposit facility rate
 };
 
-const cacheOpts = { next: { revalidate: 60 * 60 * 6 } } as const;
+const cacheOpts = { next: { revalidate: 60 } } as const;
 
 // --- Federal Reserve via FRED downloadable CSV (no API key) ---
 async function fetchFred(seriesId: string): Promise<RatePoint> {

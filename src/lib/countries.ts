@@ -236,6 +236,18 @@ export type MapNode = {
 export const countryByIso = (iso3: string) =>
   COUNTRIES.find((c) => c.iso3.toLowerCase() === iso3.toLowerCase());
 
+const ISO3_DISPLAY_NAMES = new Map<string, string>();
+for (const c of COUNTRIES) ISO3_DISPLAY_NAMES.set(c.iso3, c.name);
+for (const city of CITIES) {
+  if (!ISO3_DISPLAY_NAMES.has(city.iso3)) ISO3_DISPLAY_NAMES.set(city.iso3, city.country);
+}
+
+/** Full display name for any ISO3 code (nations list + city parent countries). */
+export function displayNameForIso3(iso3: string, fallback?: string): string {
+  const key = iso3.toUpperCase();
+  return ISO3_DISPLAY_NAMES.get(key) ?? fallback?.trim() ?? key;
+}
+
 export const NODES: MapNode[] = [
   ...COUNTRIES.map((c) => ({
     id: `c:${c.iso3}`,

@@ -22,6 +22,8 @@ export type SatellitePosition = {
   lng: number;
   altKm: number;
   velocityKmS: number | null;
+  /** Ground-track heading (degrees) for mesh orientation along orbit. */
+  headingDeg?: number | null;
   group?: CelesTrakGroup;
   kind?: SatelliteKind;
 };
@@ -52,13 +54,25 @@ export type SatelliteSnapshot = {
 
 type OmmRecord = Record<string, string | number>;
 
-const CELESTRAK_GROUPS = ["stations", "weather", "resource"] as const;
+const CELESTRAK_GROUPS = [
+  "stations",
+  "weather",
+  "resource",
+  "gps-ops",
+  "galileo",
+  "iridium-next",
+  "science",
+] as const;
 export type CelesTrakGroup = (typeof CELESTRAK_GROUPS)[number];
 
 export const CELESTRAK_GROUP_LABELS: Record<CelesTrakGroup, string> = {
   stations: "Space Stations",
   weather: "Weather & EO",
   resource: "Earth Resources",
+  "gps-ops": "GPS · GNSS",
+  galileo: "Galileo",
+  "iridium-next": "Iridium NEXT",
+  science: "Science",
 };
 
 async function fetchGroup(group: CelesTrakGroup): Promise<OmmRecord[]> {
@@ -158,13 +172,15 @@ async function loadGroupRecords(
 }
 
 export async function getAllSatellites(): Promise<SatelliteSnapshot> {
-  const groupResults = await Promise.all(CELESTRAK_GROUPS.map(loadGroupRecords));
+  const settled = await Promise.allSettled(CELESTRAK_GROUPS.map(loadGroupRecords));
   const seen = new Set<number>();
   const records: { rec: SatRec; name: string; norad: number; omm: OmmRecord; group: CelesTrakGroup }[] = [];
 
   for (let i = 0; i < CELESTRAK_GROUPS.length; i++) {
     const group = CELESTRAK_GROUPS[i];
-    for (const row of groupResults[i]) {
+    const batch = settled[i];
+    if (batch.status !== "fulfilled") continue;
+    for (const row of batch.value) {
       if (seen.has(row.norad)) continue;
       seen.add(row.norad);
       records.push({ ...row, group });

@@ -2,7 +2,7 @@
 
 import { GIBS_BLUE_MARBLE } from "@/lib/nasa-earth";
 
-export type ImageryMode = "blueMarble" | "satelliteIntel" | "googleEarth";
+export type ImageryMode = "blueMarble" | "modisSatellite" | "googleEarth";
 
 export type VisualPreset = "standard" | "crt" | "nvg";
 
@@ -14,7 +14,7 @@ export const GIBS_LANDSAT_RGB =
 
 export function globeTextureForMode(mode: ImageryMode, geeTileUrl?: string | null): string {
   switch (mode) {
-    case "satelliteIntel":
+    case "modisSatellite":
       return GIBS_MODIS_TRUE_COLOR;
     case "googleEarth":
       return geeTileUrl || GIBS_LANDSAT_RGB;
@@ -53,7 +53,7 @@ export async function getGeeGlobeTextureUrl(): Promise<string | null> {
 
 export const IMAGERY_LABELS: Record<ImageryMode, string> = {
   blueMarble: "Blue Marble",
-  satelliteIntel: "Satellite · MODIS",
+  modisSatellite: "Satellite · MODIS",
   googleEarth: "Google Earth · Landsat",
 };
 

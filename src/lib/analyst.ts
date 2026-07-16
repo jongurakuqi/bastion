@@ -8,6 +8,7 @@ export type Analysis = {
   headline: string;
   outlook: Outlook;
   riskScore: number; // 0-100, higher = more risk
+  gdpPerCapitaUsd: number | null;
   economy: string;
   drivers: string[];
   risks: string[];
@@ -130,9 +131,11 @@ export function dedupeAnalysis(analysis: Analysis): Analysis {
 
 // --- seeded RNG: country-specific base + per-request salt for fresh phrasing ---
 function seedFrom(snap: CountrySnapshot, variationSalt = 0): number {
+  const minuteBucket = Math.floor(Date.now() / 60_000);
   let h = 2166136261;
   const basis =
     snap.iso3 +
+    String(minuteBucket) +
     Object.values(snap.latest)
       .map((v) => (v === null ? "x" : Math.round(v).toString()))
       .join(",");
@@ -140,7 +143,7 @@ function seedFrom(snap: CountrySnapshot, variationSalt = 0): number {
     h ^= basis.charCodeAt(i);
     h = Math.imul(h, 16777619);
   }
-  return (h ^ variationSalt) >>> 0;
+  return (h ^ variationSalt ^ Math.imul(minuteBucket, 0x517cc1b7)) >>> 0;
 }
 
 function mulberry32(a: number) {
@@ -241,8 +244,35 @@ export function heuristicAnalysis(
       ? [`unemployment is middling at ${fmt(unemployment, "%")}`, `the jobs picture is soft (${fmt(unemployment, "%")})`]
       : [`the labor market is tight (${fmt(unemployment, "%")} unemployed)`, `hiring is healthy at ${fmt(unemployment, "%")} unemployment`]
   );
+  const wealthFrag = pick(
+    perCapita === null
+      ? ["with per-capita income data still thin"]
+      : perCapita >= 50_000
+      ? [
+          `at a wealthy ${money(perCapita)} GDP per capita`,
+          `with output near ${money(perCapita)} per person — a high-income base`,
+          `running ${money(perCapita)} of GDP per head, among the upper tier globally`,
+        ]
+      : perCapita >= 20_000
+      ? [
+          `at ${money(perCapita)} GDP per capita — solidly middle-to-upper income`,
+          `with roughly ${money(perCapita)} of output per person`,
+          `supporting ${money(perCapita)} GDP per head`,
+        ]
+      : perCapita >= 8_000
+      ? [
+          `at ${money(perCapita)} GDP per capita — a developing middle-income base`,
+          `with about ${money(perCapita)} of output per person`,
+          `near ${money(perCapita)} GDP per head`,
+        ]
+      : [
+          `at a modest ${money(perCapita)} GDP per capita`,
+          `with only ${money(perCapita)} of output per person — a lower-income starting point`,
+          `around ${money(perCapita)} GDP per head, leaving limited fiscal slack per citizen`,
+        ]
+  );
   const economy =
-    `${name}'s economy is ${tempo}; ${priceFrag}, and ${laborFrag}. ` +
+    `${name}'s economy is ${tempo}, ${wealthFrag}; ${priceFrag}, and ${laborFrag}. ` +
     cap(
       pick([
         `policy is anchored by ${authority}, where ${anchor.label} sits near ${fmt(anchor.value, "%")} — the key dial for borrowing, the currency, and hiring this year.`,
@@ -258,6 +288,8 @@ export function heuristicAnalysis(
   if (unemployment !== null && unemployment < 5) drivers.push(pick(["A tight jobs market tilting bargaining power toward workers", "Low unemployment underpinning consumer spending"]));
   if (exports !== null && exports > 35) drivers.push(pick([`A trade-heavy economy (exports ${fmt(exports, "% of GDP")}) plugged into global demand`, `Deep export linkages (${fmt(exports, "% of GDP")}) supplying hard currency`]));
   if (fdi !== null && fdi > 3) drivers.push(pick([`Healthy foreign investment inflows (${fmt(fdi, "% of GDP")})`, `Capital flowing in from abroad (FDI ${fmt(fdi, "% of GDP")})`]));
+  if (perCapita !== null && perCapita >= 25_000) drivers.push(pick([`A ${money(perCapita)} per-capita income base underwriting consumption`, `High GDP per head (${money(perCapita)}) supporting domestic demand`]));
+  if (perCapita !== null && perCapita < 5_000 && growth !== null && growth > 2) drivers.push(pick([`Catch-up growth lifting a low ${money(perCapita)} per-capita base`, `Rising output from a ${money(perCapita)} per-person floor`]));
   if (drivers.length === 0) drivers.push(pick(["Domestic demand and steady policy are the main stabilizers", "Internal consumption is carrying the load for now"]));
 
   const risks: string[] = [];
@@ -308,8 +340,15 @@ export function heuristicAnalysis(
           `People here typically live to around ${Math.round(life)}.`,
         ])
       : "";
+  const incomeBit =
+    perCapita !== null
+      ? pick([
+          `Typical economic output per person is about ${money(perCapita)} a year.`,
+          `The average person accounts for roughly ${money(perCapita)} of GDP.`,
+        ])
+      : "";
   const plainExplanation = pick([
-    `Picture daily life in ${name}: shop receipts ${inflation !== null && inflation > 5 ? "keep climbing" : inflation !== null && inflation < 0 ? "actually shrink a little" : "feel mostly predictable"}, the job market ${unemployment !== null && unemployment > 8 ? "is a grind for many" : unemployment !== null ? "is workable for most who try" : "is hard to read"}, and borrowing ${anchor.value !== null ? `costs roughly ${fmt(anchor.value, "%")} at the bank — so mortgages and cards follow that mood` : "depends on what the central bank decides next"}. ${lifeBit} ${outlook === "EXPANSION" ? "Overall, the vibe is upbeat." : outlook === "STABLE" ? "Nothing dramatic — steady as she goes." : outlook === "SLOWDOWN" ? "Worth keeping some savings handy." : "Tighten the belt and avoid big bets."}`,
+    `Picture daily life in ${name}: shop receipts ${inflation !== null && inflation > 5 ? "keep climbing" : inflation !== null && inflation < 0 ? "actually shrink a little" : "feel mostly predictable"}, the job market ${unemployment !== null && unemployment > 8 ? "is a grind for many" : unemployment !== null ? "is workable for most who try" : "is hard to read"}, and borrowing ${anchor.value !== null ? `costs roughly ${fmt(anchor.value, "%")} at the bank — so mortgages and cards follow that mood` : "depends on what the central bank decides next"}. ${incomeBit} ${lifeBit} ${outlook === "EXPANSION" ? "Overall, the vibe is upbeat." : outlook === "STABLE" ? "Nothing dramatic — steady as she goes." : outlook === "SLOWDOWN" ? "Worth keeping some savings handy." : "Tighten the belt and avoid big bets."}`,
     `If you lived in ${name}, you'd mostly notice ${inflation !== null && inflation > 4 ? "prices nudging up faster than you'd like" : "prices behaving"}, ${growth !== null && growth < 0 ? "business feeling quieter than last year" : growth !== null && growth > 2.5 ? "plenty of activity on the streets" : "a slow-but-steady rhythm"}, and ${unemployment !== null && unemployment > 8 ? "friends struggling to land work" : "jobs not impossible to find"}. ${lifeBit} ${verdictPlain(outlook, pick)}`,
     `${name} in plain terms: ${outlook === "EXPANSION" ? "momentum is on its side" : outlook === "STABLE" ? "it's muddling through fine" : outlook === "SLOWDOWN" ? "the mood is cautious" : "times feel strained"}. ${pick(["Rent and groceries", "Bills and wages", "What you pay at the store"])} ${inflation !== null && inflation > 4 ? "are stretching budgets" : "aren't the main worry right now"}, and ${pick(["loan rates", "mortgage costs", "credit"])} ${anchor.value !== null ? `hover near ${fmt(anchor.value, "%")}` : "depend on the central bank"}. ${lifeBit}`,
   ]);
@@ -324,10 +363,16 @@ export function heuristicAnalysis(
       : ["in the danger zone", "strained", "on thin ice"]
   );
 
+  const headline =
+    perCapita !== null
+      ? `${name} — ${headWord}, ${money(perCapita)}/capita, risk ${risk}/100`
+      : `${name} — ${headWord}, risk ${risk}/100`;
+
   return dedupeAnalysis({
-    headline: `${name} — ${headWord}, risk ${risk}/100`,
+    headline,
     outlook,
     riskScore: risk,
+    gdpPerCapitaUsd: perCapita,
     economy: tidy(economy),
     drivers: drivers.map(tidy),
     risks: risks.map(tidy),
@@ -379,17 +424,20 @@ export async function llmAnalysis(
     },
   };
 
+  const asOf = new Date().toISOString();
   const prompt =
-    `You are a sovereign macroeconomic analyst writing a fresh dossier on ${snap.countryName}. ` +
+    `You are a national macroeconomic analyst writing a fresh Stellar dossier on ${snap.countryName}. ` +
     `Use ONLY the data below (World Bank, U.S. Federal Reserve, European Central Bank).\n\n` +
+    `AS-OF: ${asOf} — global conditions move continuously; your conclusion must read as current at this minute, not a recycled template.\n\n` +
     `STYLE RULES — follow strictly:\n` +
-    `- Use vivid, varied, original language. NEVER reuse the same sentence stems, metaphors, or phrasing twice within the response.\n` +
+    `- Use vivid, varied, original language. NEVER reuse the same sentence stems, metaphors, or phrasing twice within the response or across prior runs.\n` +
     `- Each JSON field must cover a DISTINCT topic — no sentence may appear in more than one field.\n` +
-    `- "economy" = macro snapshot (growth, inflation, jobs, central bank). Do NOT repeat trade, student, or layman content here.\n` +
+    `- "economy" = macro snapshot (growth, inflation, jobs, GDP per capita in US$, central bank). MUST cite worldBankLatest.gdpPerCapita. Do NOT repeat trade, student, or layman content here.\n` +
     `- "tradeAndExternal" = exports, current account, FDI only. "costOfLiving" = household prices only. "investmentClimate" = investors only.\n` +
-    `- "plainExplanation" = everyday words for a non-economist — different angle and vocabulary from "economy", no copy-paste.\n` +
-    `- Variation token ${variationSalt}: write fresh prose unlike any prior run.\n` +
+    `- "plainExplanation" = everyday words for a non-economist — mention GDP per capita in plain terms; different angle and vocabulary from "economy", no copy-paste.\n` +
+    `- Variation token ${variationSalt}: invent wholly new wording — if any phrase could appear in another country's dossier, rewrite it.\n` +
     `- Write differently than you would for any other country — make it feel bespoke to ${snap.countryName}.\n` +
+    `- End with a genuine, time-stamped judgment for today — not a generic annual boilerplate.\n` +
     `- Be concrete and cite the numbers.\n\n` +
     `DATA:\n${JSON.stringify(facts, null, 2)}\n\n` +
     `Respond with STRICT JSON (no prose outside it) matching:\n` +
@@ -401,20 +449,31 @@ export async function llmAnalysis(
     `"studentAdvice": string (3-4 sentences, concrete), "recommendedFields": string[] (3-5 fields of study), ` +
     `"plainExplanation": string (3-5 short sentences in everyday words, no jargon, for someone with no economics education) }`;
 
+  const LLM_TIMEOUT_MS = 22_000;
+
   try {
-    const msg = await client.messages.create({
-      model,
-      max_tokens: 2000,
-      temperature: 1,
-      messages: [{ role: "user", content: prompt }],
-    });
+    const msg = await Promise.race([
+      client.messages.create({
+        model,
+        max_tokens: 2000,
+        temperature: 1,
+        messages: [{ role: "user", content: prompt }],
+      }),
+      new Promise<never>((_, reject) => {
+        setTimeout(() => reject(new Error("anthropic timeout")), LLM_TIMEOUT_MS);
+      }),
+    ]);
     const text = msg.content
       .filter((b): b is Anthropic.TextBlock => b.type === "text")
       .map((b) => b.text)
       .join("");
     const jsonStr = text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1);
-    const parsed = JSON.parse(jsonStr) as Omit<Analysis, "source">;
-    return dedupeAnalysis({ ...parsed, source: "anthropic" });
+    const parsed = JSON.parse(jsonStr) as Omit<Analysis, "source" | "gdpPerCapitaUsd">;
+    return dedupeAnalysis({
+      ...parsed,
+      gdpPerCapitaUsd: snap.latest.gdpPerCapita,
+      source: "anthropic",
+    });
   } catch {
     return heuristicAnalysis(snap, bloc, rates, variationSalt);
   }

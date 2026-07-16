@@ -1,20 +1,21 @@
 // VesselFinder AIS API — LiveData (custom area subscription).
-// Docs: https://api.vesselfinder.com/docs/livedata.html
-// Each LiveData subscription defines one rectangular area; use VESSELFINDER_USERKEY
-// or per-chokepoint VESSELFINDER_KEY_<ID> (e.g. VESSELFINDER_KEY_HORMUZ).
 
-import type { ChokepointId } from "@/lib/chokepoints";
 import {
-  bboxForRadiusKm,
   distanceKm,
-  type ChokepointVesselSnapshot,
+  type ZoneVesselSnapshot,
   type VesselFleetSnapshot,
   type VesselKind,
   type VesselPosition,
 } from "@/lib/marinetraffic";
+import { inferShipCategory } from "@/lib/ship-categories";
+import { cleanAisText, flagFromMmsi } from "@/lib/ship-flag";
 
 const VF_BASE = "https://api.vesselfinder.com/livedata";
 const CACHE = { next: { revalidate: 300 } } as const;
+const LIVE_TTL_MS = 15_000;
+
+type LiveCacheEntry = { at: number; rows: VfRow[] };
+const liveDataCache = new Map<string, LiveCacheEntry>();
 
 type VfAis = {
   MMSI?: number | string;
@@ -27,6 +28,7 @@ type VfAis = {
   NAME?: string;
   TYPE?: number | string;
   DESTINATION?: string;
+  CALLSIGN?: string;
 };
 
 type VfRow = {
@@ -69,7 +71,7 @@ function isAnchored(speedKn: number | null, navstat: string): boolean {
   return speedKn !== null && speedKn < 0.5;
 }
 
-function userKeyForChokepoint(id: ChokepointId): string | null {
+function userKeyForZone(id: string): string | null {
   const envKey = `VESSELFINDER_KEY_${id.toUpperCase().replace(/-/g, "_")}`;
   const specific = process.env[envKey]?.trim();
   if (specific) return specific;
@@ -78,15 +80,17 @@ function userKeyForChokepoint(id: ChokepointId): string | null {
 
 export function vesselfinderConfigured(): boolean {
   if (process.env.VESSELFINDER_USERKEY?.trim()) return true;
-  const ids: ChokepointId[] = ["hormuz", "malacca", "suez", "panama", "bab"];
-  return ids.some((id) => Boolean(userKeyForChokepoint(id)));
+  return Object.keys(process.env).some((k) => k.startsWith("VESSELFINDER_KEY_") && process.env[k]?.trim());
 }
 
-export function vesselfinderKeyFor(id: ChokepointId): boolean {
-  return Boolean(userKeyForChokepoint(id));
+export function vesselfinderKeyFor(id: string): boolean {
+  return Boolean(userKeyForZone(id));
 }
 
 async function fetchLiveData(userkey: string): Promise<VfRow[]> {
+  const hit = liveDataCache.get(userkey);
+  if (hit && Date.now() - hit.at < LIVE_TTL_MS) return hit.rows;
+
   const interval = process.env.VESSELFINDER_INTERVAL ?? "60";
   const url = `${VF_BASE}?userkey=${encodeURIComponent(userkey)}&format=json&interval=${interval}`;
 
@@ -112,17 +116,35 @@ async function fetchLiveData(userkey: string): Promise<VfRow[]> {
     if (json && typeof json === "object" && "error" in json) {
       throw new Error(`VesselFinder: ${String((json as { error: unknown }).error)}`);
     }
+    liveDataCache.set(userkey, { at: Date.now(), rows: [] });
     return [];
   }
 
-  return json as VfRow[];
+  const rows = json as VfRow[];
+  liveDataCache.set(userkey, { at: Date.now(), rows });
+  return rows;
+}
+
+function zoneSnapFromRows(
+  rows: VfRow[],
+  zoneId: string,
+  lat: number,
+  lng: number,
+  radiusKm: number
+): ZoneVesselSnapshot {
+  const vessels: VesselPosition[] = [];
+  for (const row of rows) {
+    const v = normalizeVfRow(row, lat, lng, zoneId, radiusKm);
+    if (v) vessels.push(v);
+  }
+  return summarize(zoneId, vessels);
 }
 
 function normalizeVfRow(
   row: VfRow,
   centerLat: number,
   centerLng: number,
-  chokepointId: ChokepointId,
+  zoneId: string,
   maxRadiusKm: number
 ): VesselPosition | null {
   const ais = row.AIS;
@@ -139,6 +161,11 @@ function normalizeVfRow(
   const speedKn = num(ais.SPEED);
   const navstat = str(ais.NAVSTAT);
   const masterType = str(row.MASTERDATA?.TYPE);
+  const kind = kindFromVf(ais, masterType);
+  const typeName = masterType || `AIS type ${str(ais.TYPE) || "?"}`;
+  const aisTypeCode = num(ais.TYPE);
+  const callSign = cleanAisText(str(ais.CALLSIGN));
+  const destination = cleanAisText(str(ais.DESTINATION));
 
   return {
     id: mmsi || `${lat.toFixed(4)}-${lng.toFixed(4)}`,
@@ -149,21 +176,24 @@ function normalizeVfRow(
     speedKn,
     heading: parseHeading(ais.HEADING),
     course: num(ais.COURSE),
-    typeName: masterType || `AIS type ${str(ais.TYPE) || "?"}`,
-    kind: kindFromVf(ais, masterType),
-    flag: str(row.MASTERDATA?.FLAG) || null,
-    destination: str(ais.DESTINATION) || null,
-    chokepointId,
+    typeName,
+    kind,
+    category: inferShipCategory(typeName, aisTypeCode, kind),
+    flag: cleanAisText(str(row.MASTERDATA?.FLAG)) ?? flagFromMmsi(mmsi),
+    destination,
+    callSign,
+    aisTypeCode,
+    zoneId,
     distanceKm: Math.round(dist * 10) / 10,
     anchored: isAnchored(speedKn, navstat),
   };
 }
 
 function summarize(
-  chokepointId: ChokepointId,
+  zoneId: string,
   vessels: VesselPosition[],
   error?: string
-): ChokepointVesselSnapshot {
+): ZoneVesselSnapshot {
   const anchored = vessels.filter((v) => v.anchored);
   const tankers = vessels.filter((v) => v.kind === "tanker" || v.kind === "lng");
   const speeds = vessels.map((v) => v.speedKn).filter((s): s is number => s !== null);
@@ -173,7 +203,7 @@ function summarize(
       : null;
 
   return {
-    chokepointId,
+    zoneId,
     vessels,
     count: vessels.length,
     anchoredCount: anchored.length,
@@ -186,62 +216,73 @@ function summarize(
   };
 }
 
-export async function getVesselsNearChokepointVf(
-  chokepointId: ChokepointId,
+export async function getVesselsNearZoneVf(
+  zoneId: string,
   lat: number,
   lng: number,
   radiusKm = 50
-): Promise<ChokepointVesselSnapshot> {
-  const userkey = userKeyForChokepoint(chokepointId);
+): Promise<ZoneVesselSnapshot> {
+  const userkey = userKeyForZone(zoneId);
   if (!userkey) {
-    return summarize(chokepointId, [], "VESSELFINDER_USERKEY not configured for this chokepoint");
+    return summarize(zoneId, [], "Live tracking key not configured for this zone");
   }
 
   try {
     const rows = await fetchLiveData(userkey);
-    const box = bboxForRadiusKm(lat, lng, radiusKm);
     const vessels: VesselPosition[] = [];
 
     for (const row of rows) {
-      const v = normalizeVfRow(row, lat, lng, chokepointId, radiusKm);
+      const v = normalizeVfRow(row, lat, lng, zoneId, radiusKm);
       if (v) vessels.push(v);
     }
 
-    // If area subscription is larger than 50 km, rows outside radius are already filtered.
-    void box;
-
-    return summarize(chokepointId, vessels);
+    return summarize(zoneId, vessels);
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
-    return summarize(chokepointId, [], msg);
+    return summarize(zoneId, [], msg);
   }
 }
 
-export async function getFleetNearChokepointsVf(
-  defs: { id: ChokepointId; lat: number; lng: number }[],
+export const getVesselsNearChokepointVf = getVesselsNearZoneVf;
+
+export async function getFleetNearZonesVf(
+  defs: { id: string; lat: number; lng: number }[],
   radiusKm = 50
 ): Promise<VesselFleetSnapshot> {
   if (!vesselfinderConfigured()) {
     return {
-      byChokepoint: {} as Record<ChokepointId, ChokepointVesselSnapshot>,
+      byZone: {},
       all: [],
       available: false,
-      reason: "VESSELFINDER_USERKEY not configured",
+      reason: "Set VESSELFINDER_USERKEY in .env.local (one LiveData key)",
       provider: null,
       generatedAt: new Date().toISOString(),
     };
   }
 
-  const snapshots = await Promise.all(
-    defs.map((d) => getVesselsNearChokepointVf(d.id, d.lat, d.lng, radiusKm))
-  );
+  const globalKey = process.env.VESSELFINDER_USERKEY?.trim();
+  let snapshots: ZoneVesselSnapshot[];
 
-  const byChokepoint = {} as Record<ChokepointId, ChokepointVesselSnapshot>;
+  if (globalKey) {
+    try {
+      const rows = await fetchLiveData(globalKey);
+      snapshots = defs.map((d) => zoneSnapFromRows(rows, d.id, d.lat, d.lng, radiusKm));
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      snapshots = defs.map((d) => summarize(d.id, [], msg));
+    }
+  } else {
+    snapshots = await Promise.all(
+      defs.map((d) => getVesselsNearZoneVf(d.id, d.lat, d.lng, radiusKm))
+    );
+  }
+
+  const byZone: Record<string, ZoneVesselSnapshot> = {};
   const seen = new Set<string>();
   const all: VesselPosition[] = [];
 
   for (const s of snapshots) {
-    byChokepoint[s.chokepointId] = s;
+    byZone[s.zoneId] = s;
     for (const v of s.vessels) {
       const key = v.mmsi || v.id;
       if (seen.has(key)) continue;
@@ -254,7 +295,7 @@ export async function getFleetNearChokepointsVf(
   const hasData = snapshots.some((s) => s.available);
 
   return {
-    byChokepoint,
+    byZone,
     all,
     available: hasData && configured.length > 0,
     reason: hasData ? undefined : snapshots.find((s) => s.error)?.error,
@@ -262,3 +303,5 @@ export async function getFleetNearChokepointsVf(
     generatedAt: new Date().toISOString(),
   };
 }
+
+export const getFleetNearChokepointsVf = getFleetNearZonesVf;

@@ -37,7 +37,11 @@ export type NaturalResources = {
   source: "World Bank";
 };
 
-type WBEntry = { date: string; value: number | null };
+type WBEntry = {
+  date: string;
+  value: number | null;
+  indicator?: { id: string };
+};
 
 async function fetchIndicator(
   iso3: string,
@@ -70,14 +74,51 @@ function suffixFor(id: string): string {
   return "% GDP";
 }
 
+async function fetchIndicatorsBatch(
+  iso3: string,
+  ids: string[]
+): Promise<Map<string, { value: number | null; year: number | null }>> {
+  const out = new Map<string, { value: number | null; year: number | null }>();
+  for (const id of ids) out.set(id, { value: null, year: null });
+  if (ids.length === 0) return out;
+
+  const url = `https://api.worldbank.org/v2/country/${iso3}/indicator/${ids.join(";")}?format=json&mrv=8&per_page=200&date=2010:2024`;
+  try {
+    const res = await fetch(url, {
+      next: { revalidate: 60 * 60 * 12 },
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!res.ok) return out;
+    const json = (await res.json()) as [unknown, WBEntry[] | null];
+    const rows = Array.isArray(json) ? json[1] : null;
+    if (!rows) return out;
+    for (const r of rows) {
+      const id = r.indicator?.id;
+      if (!id || !out.has(id) || r.value === null) continue;
+      const year = Number(r.date) || null;
+      const prev = out.get(id)!;
+      if (prev.year === null || (year !== null && year > prev.year)) {
+        out.set(id, { value: r.value, year });
+      }
+    }
+  } catch {
+    /* fall through */
+  }
+  return out;
+}
+
 export async function getNaturalResources(iso3: string): Promise<NaturalResources> {
   const rentKeys = Object.keys(RESOURCE_RENT_INDICATORS) as ResourceRentKey[];
   const reeKeys = Object.keys(RARE_EARTH_INDICATORS) as RareEarthKey[];
+  const allIds = [
+    ...rentKeys.map((k) => RESOURCE_RENT_INDICATORS[k].id),
+    ...reeKeys.map((k) => RARE_EARTH_INDICATORS[k].id),
+  ];
+  const uniqueIds = [...new Set(allIds)];
+  const batch = await fetchIndicatorsBatch(iso3, uniqueIds);
 
-  const [rentResults, reeResults] = await Promise.all([
-    Promise.all(rentKeys.map((k) => fetchIndicator(iso3, RESOURCE_RENT_INDICATORS[k].id))),
-    Promise.all(reeKeys.map((k) => fetchIndicator(iso3, RARE_EARTH_INDICATORS[k].id))),
-  ]);
+  const rentResults = rentKeys.map((k) => batch.get(RESOURCE_RENT_INDICATORS[k].id) ?? { value: null, year: null });
+  const reeResults = reeKeys.map((k) => batch.get(RARE_EARTH_INDICATORS[k].id) ?? { value: null, year: null });
 
   const rents: ResourceRow[] = rentKeys.map((k, i) => ({
     key: k,

@@ -3,6 +3,7 @@
 // Partners: UN Comtrade public preview API (keyless, up to 500 partners per flow).
 
 import { getLatestIndicators } from "./worldbank";
+import type { CountrySnapshot } from "./worldbank";
 import { iso3ToM49, m49ToCountry, isPartnerAggregate } from "./comtrade-codes";
 
 export type TradePartner = {
@@ -30,13 +31,14 @@ type ComtradeRow = {
 };
 
 const WDI = 2;
-const TRADE_YEARS = [2024, 2023, 2022, 2021];
+const TRADE_YEARS = [2023, 2022, 2021, 2020];
 
 async function fetchComtradeFlow(
   reporterCode: number,
   flowCode: "X" | "M",
   year: number,
-  apiKey?: string
+  apiKey?: string,
+  timeoutMs = 15_000
 ): Promise<ComtradeRow[]> {
   const base = apiKey
     ? `https://comtradeapi.un.org/data/v1/get/C/A/HS`
@@ -48,7 +50,7 @@ async function fetchComtradeFlow(
   try {
     const res = await fetch(url, {
       next: { revalidate: 60 * 60 * 24 },
-      signal: AbortSignal.timeout(15000),
+      signal: AbortSignal.timeout(timeoutMs),
     });
     if (!res.ok) return [];
     const json = (await res.json()) as { data?: ComtradeRow[] };
@@ -58,20 +60,111 @@ async function fetchComtradeFlow(
   }
 }
 
+async function fetchPartnerFlowsFast(
+  reporterCode: number,
+  timeoutMs: number
+): Promise<{ exports: ComtradeRow[]; imports: ComtradeRow[]; year: number } | null> {
+  const apiKey = process.env.COMTRADE_API_KEY;
+  const tryYear = TRADE_YEARS[0];
+  const [exports, imports] = await Promise.all([
+    fetchComtradeFlow(reporterCode, "X", tryYear, apiKey, timeoutMs),
+    fetchComtradeFlow(reporterCode, "M", tryYear, apiKey, timeoutMs),
+  ]);
+  if (exports.length > 0 || imports.length > 0) {
+    return { exports, imports, year: tryYear };
+  }
+  return null;
+}
+
 async function fetchPartnerFlows(
-  reporterCode: number
+  reporterCode: number,
+  timeoutMs = 15_000
 ): Promise<{ exports: ComtradeRow[]; imports: ComtradeRow[]; year: number } | null> {
   const apiKey = process.env.COMTRADE_API_KEY;
   for (const tryYear of TRADE_YEARS) {
     const [exports, imports] = await Promise.all([
-      fetchComtradeFlow(reporterCode, "X", tryYear, apiKey),
-      fetchComtradeFlow(reporterCode, "M", tryYear, apiKey),
+      fetchComtradeFlow(reporterCode, "X", tryYear, apiKey, timeoutMs),
+      fetchComtradeFlow(reporterCode, "M", tryYear, apiKey, timeoutMs),
     ]);
     if (exports.length > 0 || imports.length > 0) {
       return { exports, imports, year: tryYear };
     }
   }
   return null;
+}
+
+/** Comtrade partners only — WB totals merged in API route from snapshot. */
+async function fetchTradePartnersUncached(iso3: string): Promise<TradeProfile> {
+  const empty: TradeProfile = {
+    exportsUsd: null,
+    importsUsd: null,
+    year: null,
+    topPartners: [],
+    source: "World Bank · UN Comtrade",
+    available: false,
+  };
+
+  const reporterCode = await Promise.race([
+    iso3ToM49(iso3),
+    new Promise<null>((resolve) => setTimeout(() => resolve(null), 1_200)),
+  ]);
+  if (!reporterCode) return empty;
+
+  const flows = await fetchPartnerFlowsFast(reporterCode, 3_800);
+  if (!flows) return empty;
+
+  const merged = mergePartners(flows.exports, flows.imports);
+  const entries = [...merged.entries()]
+    .sort((a, b) => b[1].valueUsd - a[1].valueUsd)
+    .slice(0, 5);
+  const metas = await Promise.all(entries.map(([code]) => m49ToCountry(code)));
+
+  const partners: TradePartner[] = [];
+  entries.forEach(([code, p], i) => {
+    const meta = metas[i];
+    if (!meta) return;
+    partners.push({
+      name: fmtName(meta.name),
+      iso3: meta.iso3,
+      valueUsd: p.valueUsd,
+      exportsUsd: p.exportsUsd,
+      importsUsd: p.importsUsd,
+    });
+  });
+
+  return {
+    exportsUsd: null,
+    importsUsd: null,
+    year: flows.year,
+    topPartners: partners,
+    source: "World Bank · UN Comtrade",
+    available: partners.length > 0,
+  };
+}
+
+export async function getTradeProfileFast(iso3: string): Promise<TradeProfile> {
+  return fetchTradePartnersUncached(iso3);
+}
+
+export function mergeTradeWithSnapshot(
+  snapshot: CountrySnapshot,
+  trade: TradeProfile
+): TradeProfile {
+  const exp = snapshot.latest.exportsUsd;
+  const imp = snapshot.latest.importsUsd;
+  const wbYear =
+    snapshot.series.exportsUsd.filter((p) => p.value !== null).at(-1)?.year ??
+    snapshot.series.importsUsd.filter((p) => p.value !== null).at(-1)?.year ??
+    null;
+  return {
+    exportsUsd: trade.exportsUsd ?? exp,
+    importsUsd: trade.importsUsd ?? imp,
+    year: trade.year ?? wbYear,
+    topPartners: trade.topPartners,
+    source: "World Bank · UN Comtrade",
+    available:
+      trade.available || exp != null || imp != null || trade.topPartners.length > 0,
+  };
 }
 
 function mergePartners(exports: ComtradeRow[], imports: ComtradeRow[]): Map<number, TradePartner> {
@@ -144,11 +237,13 @@ export async function getTradeProfile(iso3: string): Promise<TradeProfile> {
   }
 
   const merged = mergePartners(flows.exports, flows.imports);
+  const entries = [...merged.entries()];
+  const metas = await Promise.all(entries.map(([code]) => m49ToCountry(code)));
   const partners: TradePartner[] = [];
 
-  for (const [code, p] of merged) {
-    const meta = await m49ToCountry(code);
-    if (!meta) continue;
+  entries.forEach(([code, p], i) => {
+    const meta = metas[i];
+    if (!meta) return;
     partners.push({
       name: fmtName(meta.name),
       iso3: meta.iso3,
@@ -156,7 +251,7 @@ export async function getTradeProfile(iso3: string): Promise<TradeProfile> {
       exportsUsd: p.exportsUsd,
       importsUsd: p.importsUsd,
     });
-  }
+  });
 
   partners.sort((a, b) => b.valueUsd - a.valueUsd);
 

@@ -23,6 +23,9 @@
 # misc
 .DS_Store
 *.pem
+*.zip
+WORK_SAVEPOINT.md
+sovereign-oracle-github.zip
 
 # debug
 npm-debug.log*

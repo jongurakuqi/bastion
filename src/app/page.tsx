@@ -1,322 +1,822 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import GlobeView from "@/components/GlobeView";
-import CountryPanel from "@/components/CountryPanel";
-import MarketTicker from "@/components/MarketTicker";
-import NewsPanel from "@/components/NewsPanel";
-import ChokepointBoard from "@/components/ChokepointBoard";
-import ChokepointPanel from "@/components/ChokepointPanel";
-import ChokepointViewPrompt from "@/components/ChokepointViewPrompt";
-import ChokepointCorridorView from "@/components/ChokepointCorridorView";
-import NexusPanel, { type NexusState } from "@/components/NexusPanel";
-import { NODES, type MapNode } from "@/lib/countries";
-import type { ChokepointBoard as ChokepointBoardData, ChokepointId } from "@/lib/chokepoints";
-import type { VesselPosition } from "@/lib/marinetraffic";
+import { useCallback, useEffect, useMemo, useRef, useState, startTransition } from "react";
+import dynamic from "next/dynamic";
+import type { ChokepointBoardPayload } from "@/components/ChokepointBoard";
+import type { PortBoardPayload } from "@/components/PortBoard";
+import type { NexusState } from "@/components/NexusPanel.types";
+import { globeFlagsFromOsirisLayers } from "@/lib/globe-layer-flags";
+import type { GdeltEvent } from "@/lib/gdelt-events";
+import {
+  DEFAULT_OSIRIS_LAYERS,
+  parseOsirisLayersParam,
+  syncOsirisLayersToUrl,
+  type ConsoleLayerId,
+  type OsirisLayerState,
+} from "@/lib/osiris-layers";
+import type { GlobeLayerFlags } from "@/lib/globe-layer-flags";
+import { GLOBE_PERF } from "@/lib/globe-perf";
+import type { VesselPosition, ZoneVesselSnapshot } from "@/lib/marinetraffic";
+import { vesselsForGlobeDisplay, enforceZoneRadiusFleet } from "@/lib/fleet-utils";
+import { fetchZoneFleet } from "@/lib/maritime-fleet-client";
+import { type MapNode } from "@/lib/countries";
+import type { ChokepointId } from "@/lib/chokepoints";
+import type { PortId } from "@/lib/ports";
+import type { OsirisMaritimePayload } from "@/lib/osiris-naval-intel";
 import type { SatellitePosition } from "@/lib/satellites";
+import type { DailyBrief } from "@/lib/markets";
+import { useVisibleInterval } from "@/lib/use-visible-interval";
+import {
+  corridorPromptKey,
+  type CorridorPrompt,
+  type MaritimeSelectOpts,
+} from "@/lib/maritime-select";
+import type { Earthquake } from "@/lib/earthquakes";
+import { eonetEventsWithoutEarthquakes } from "@/lib/eonet-events";
+import type { NasaEarthSnapshot } from "@/lib/nasa-earth";
+import {
+  applyClimateImpacts,
+  MOCK_DRAFT_RESTRICTION,
+  type ClimatePack,
+} from "@/lib/climate";
+import type { GlobePov } from "@/lib/globe-navigation";
+import {
+  clearStreetViewUrl,
+  readStreetViewFromUrl,
+  syncStreetViewToUrl,
+  type StreetViewState,
+} from "@/lib/street-view-url";
 
-const COUNTRY_COUNT = NODES.filter((n) => n.kind === "country").length;
-const CITY_COUNT = NODES.filter((n) => n.kind === "city").length;
+import { deferUntilIdle, preloadMapLibre } from "@/lib/defer-until-idle";
+import { useIsMobileConsole } from "@/lib/use-mobile-viewport";
+import { CONSOLE_LAYER_IDS } from "@/lib/osiris-layers";
+import type { MobilePanelTab } from "@/components/MobileBottomNav";
+
+import SpaceBackdrop from "@/components/SpaceBackdrop";
+import ConsoleAccessGate from "@/components/ConsoleAccessGate";
+
+const ConsoleShell = dynamic(() => import("@/components/ConsoleShell"), { ssr: false });
+const GlobeLoadingShell = dynamic(() => import("@/components/GlobeLoadingShell"), {
+  ssr: false,
+});
+
+const GlobeNexusSlot = dynamic(() => import("@/components/GlobeNexusSlot"), {
+  ssr: false,
+  loading: () => <GlobeLoadingShell />,
+});
+const ConsoleChrome = dynamic(() => import("@/components/ConsoleChrome"), { ssr: false });
+const CountryPanel = dynamic(() => import("@/components/CountryPanel"), { ssr: false });
+const AssessmentDetailSheet = dynamic(() => import("@/components/AssessmentDetailSheet"), {
+  ssr: false,
+});
+const ChokepointPanel = dynamic(() => import("@/components/ChokepointPanel"), { ssr: false });
+const PortPanel = dynamic(() => import("@/components/PortPanel"), { ssr: false });
+const ChokepointCorridorView = dynamic(() => import("@/components/ChokepointCorridorView"), { ssr: false });
+const PortCorridorView = dynamic(() => import("@/components/PortCorridorView"), { ssr: false });
+const ChokepointViewPrompt = dynamic(() => import("@/components/ChokepointViewPrompt"), {
+  ssr: false,
+});
+const PortViewPrompt = dynamic(() => import("@/components/PortViewPrompt"), { ssr: false });
+const VesselDetailSheet = dynamic(() => import("@/components/VesselDetailSheet"), { ssr: false });
+const CountryStreetsView = dynamic(() => import("@/components/CountryStreetsView"), {
+  ssr: false,
+});
 
 const DEFAULT_NEXUS: NexusState = {
+  mapMode: "2d",
+  basemap: "dark",
   showSatellites: false,
+  showEarthquakes: true,
+  showRadiusMeasure: false,
 };
 
+function readInitialOsirisLayers(): OsirisLayerState {
+  if (typeof window === "undefined") return DEFAULT_OSIRIS_LAYERS;
+  const layers = parseOsirisLayersParam(
+    new URLSearchParams(window.location.search).get("layers")
+  );
+  return layers;
+}
+
 export default function Home() {
+  const isMobile = useIsMobileConsole();
+  const [mobilePanel, setMobilePanel] = useState<MobilePanelTab | null>(null);
   const [selected, setSelected] = useState<MapNode | null>(null);
   const [showNews, setShowNews] = useState(false);
-  const [nexus, setNexus] = useState<NexusState>(DEFAULT_NEXUS);
-  const [nexusCollapsed, setNexusCollapsed] = useState(false);
+  const [nexus, setNexus] = useState<NexusState>(() => {
+    const layers =
+      typeof window === "undefined"
+        ? DEFAULT_OSIRIS_LAYERS
+        : parseOsirisLayersParam(
+            new URLSearchParams(window.location.search).get("layers")
+          );
+    return { ...DEFAULT_NEXUS, showEarthquakes: layers.earthquakes };
+  });
   const [selectedSatellite, setSelectedSatellite] = useState<SatellitePosition | null>(null);
-  const [satelliteCount, setSatelliteCount] = useState(0);
-  const [satelliteLoading, setSatelliteLoading] = useState(false);
-  const [chokeBoard, setChokeBoard] = useState<ChokepointBoardData | null>(null);
+  const [chokePayload, setChokePayload] = useState<ChokepointBoardPayload | null>(null);
+  const [portPayload, setPortPayload] = useState<PortBoardPayload | null>(null);
+  const [navalIntel, setNavalIntel] = useState<OsirisMaritimePayload | null>(null);
+  const [maritimeLoading, setMaritimeLoading] = useState(true);
+  const [marketBrief, setMarketBrief] = useState<DailyBrief | null>(null);
   const [selectedChokepointId, setSelectedChokepointId] = useState<ChokepointId | null>(null);
+  const [selectedPortId, setSelectedPortId] = useState<PortId | null>(null);
   const [corridorViewId, setCorridorViewId] = useState<ChokepointId | null>(null);
-  const [showCorridorPrompt, setShowCorridorPrompt] = useState(false);
-  const [vessels, setVessels] = useState<VesselPosition[]>([]);
-  const [aisAvailable, setAisAvailable] = useState(false);
-  const [aisReason, setAisReason] = useState<string | undefined>();
+  const [portCorridorViewId, setPortCorridorViewId] = useState<PortId | null>(null);
+  const [corridorPrompt, setCorridorPrompt] = useState<CorridorPrompt | null>(null);
+  const dismissedCorridorRef = useRef<string | null>(null);
+  const [fleetByZone, setFleetByZone] = useState<Record<string, ZoneVesselSnapshot>>({});
+  const [fleetAvailable, setFleetAvailable] = useState(false);
   const [selectedVesselId, setSelectedVesselId] = useState<string | null>(null);
+  const [globeZoomOutToken, setGlobeZoomOutToken] = useState(0);
+  const [proximityPaused, setProximityPaused] = useState(false);
+  const [nasaEarth, setNasaEarth] = useState<NasaEarthSnapshot | null>(null);
+  const [climatePack, setClimatePack] = useState<ClimatePack | null>(null);
+  const [earthquakes, setEarthquakes] = useState<Earthquake[]>([]);
+  const [earthquakesLoading, setEarthquakesLoading] = useState(true);
+  const [osirisLayers, setOsirisLayers] = useState<OsirisLayerState>(readInitialOsirisLayers);
+  const [gdeltEvents, setGdeltEvents] = useState<GdeltEvent[]>([]);
+  const [streetTarget, setStreetTarget] = useState<StreetViewState | null>(() =>
+    typeof window === "undefined" ? null : readStreetViewFromUrl()
+  );
+  const savedGlobePovRef = useRef<GlobePov | null>(null);
+  const [restoreGlobePov, setRestoreGlobePov] = useState<GlobePov | null>(null);
 
-  const handleBoardLoaded = useCallback((board: ChokepointBoardData) => {
-    setChokeBoard(board);
+  const loadMaritime = useCallback(() => {
+    fetch("/api/maritime")
+      .then((r) => r.json())
+      .then(
+        (data: {
+          chokeBoard?: ChokepointBoardPayload;
+          portBoard?: PortBoardPayload;
+          chokeGlobalBrief?: { isDisrupted: boolean; summary: string };
+          portGlobalBrief?: { isDisrupted: boolean; summary: string };
+          marketBrief?: DailyBrief;
+          nasaEarth?: NasaEarthSnapshot;
+          climatePack?: ClimatePack;
+          fleet?: {
+            byZone?: Record<string, ZoneVesselSnapshot>;
+            available?: boolean;
+            provider?: string | null;
+          };
+          navalIntel?: OsirisMaritimePayload;
+        }) => {
+          startTransition(() => {
+            if (data.chokeBoard) {
+              setChokePayload({ ...data.chokeBoard, globalBrief: data.chokeGlobalBrief });
+            }
+            if (data.portBoard) {
+              setPortPayload({ ...data.portBoard, globalBrief: data.portGlobalBrief });
+            }
+            if (data.navalIntel) setNavalIntel(data.navalIntel);
+            if (data.marketBrief) setMarketBrief(data.marketBrief);
+            if (data.nasaEarth) setNasaEarth(data.nasaEarth);
+            if (data.climatePack) setClimatePack(data.climatePack);
+            const byZone = enforceZoneRadiusFleet(data.fleet?.byZone ?? {});
+            setFleetByZone(byZone);
+            setFleetAvailable(Boolean(data.fleet?.available));
+            setMaritimeLoading(false);
+          });
+        }
+      )
+      .catch(() => setMaritimeLoading(false));
   }, []);
 
   useEffect(() => {
-    let cancelled = false;
-    const loadVessels = () => {
-      fetch("/api/vessels")
-        .then((r) => r.json())
-        .then((j: { all?: VesselPosition[]; available?: boolean; reason?: string }) => {
-          if (!cancelled) {
-            setVessels(j.all ?? []);
-            setAisAvailable(Boolean(j.available));
-            setAisReason(j.reason);
-          }
-        })
-        .catch(() => {
-          if (!cancelled) setVessels([]);
-        });
-    };
-    loadVessels();
-    const id = setInterval(loadVessels, 5 * 60 * 1000);
-    return () => {
-      cancelled = true;
-      clearInterval(id);
-    };
+    preloadMapLibre();
   }, []);
 
-  const handleChokepointSelect = (id: ChokepointId | null) => {
-    if (id === null) {
+  useEffect(() => {
+    deferUntilIdle(loadMaritime);
+  }, [loadMaritime]);
+
+  useVisibleInterval(loadMaritime, 15 * 60 * 1000);
+
+  const loadFleet = useCallback(() => {
+    if (!osirisLayers.ships) return;
+    fetchZoneFleet()
+      .then(({ byZone, available }) => {
+        startTransition(() => {
+          setFleetByZone(byZone);
+          setFleetAvailable(available);
+        });
+      })
+      .catch(() => {});
+  }, [osirisLayers.ships]);
+
+  useEffect(() => {
+    deferUntilIdle(loadFleet);
+  }, [loadFleet]);
+
+  useVisibleInterval(loadFleet, 5 * 60 * 1000);
+
+  const loadEarthquakes = useCallback(() => {
+    setEarthquakesLoading(true);
+    fetch("/api/earthquakes")
+      .then((r) => r.json())
+      .then((data: { earthquakes?: Earthquake[] }) => {
+        startTransition(() => {
+          setEarthquakes(data.earthquakes ?? []);
+          setEarthquakesLoading(false);
+        });
+      })
+      .catch(() => {
+        startTransition(() => {
+          setEarthquakes([]);
+          setEarthquakesLoading(false);
+        });
+      });
+  }, []);
+
+  useEffect(() => {
+    deferUntilIdle(loadEarthquakes);
+  }, [loadEarthquakes]);
+
+  useVisibleInterval(loadEarthquakes, 5 * 60 * 1000);
+
+  const loadGdelt = useCallback(() => {
+    if (!osirisLayers.global_incidents) return;
+    fetch("/api/gdelt")
+      .then((r) => r.json())
+      .then((data: { events?: GdeltEvent[] }) => {
+        startTransition(() => setGdeltEvents(data.events ?? []));
+      })
+      .catch(() => startTransition(() => setGdeltEvents([])));
+  }, [osirisLayers.global_incidents]);
+
+  useEffect(() => {
+    loadGdelt();
+  }, [loadGdelt]);
+
+  useVisibleInterval(loadGdelt, 5 * 60 * 1000);
+
+  const climateImpact = useMemo(() => {
+    if (!chokePayload?.chokepoints || !portPayload?.ports) return null;
+    return applyClimateImpacts(
+      chokePayload.chokepoints,
+      portPayload.ports,
+      climatePack,
+      {
+        showWaterLevels: false,
+        showIceFog: false,
+        showCyclones: false,
+      },
+      MOCK_DRAFT_RESTRICTION
+    );
+  }, [chokePayload, portPayload, climatePack]);
+
+  const chokeBoard = useMemo(() => {
+    if (!chokePayload) return null;
+    if (!climateImpact) return chokePayload;
+    return { ...chokePayload, chokepoints: climateImpact.chokepoints };
+  }, [chokePayload, climateImpact]);
+
+  const portBoard = useMemo(() => {
+    if (!portPayload) return null;
+    if (!climateImpact) return portPayload;
+    const globalBrief =
+      climateImpact.cyclonePortAlerts.length > 0
+        ? {
+            isDisrupted: true,
+            summary: `Cyclone threat: ${climateImpact.cyclonePortAlerts.join(" · ")}`,
+          }
+        : portPayload.globalBrief;
+    return { ...portPayload, ports: climateImpact.ports, globalBrief };
+  }, [portPayload, climateImpact]);
+
+  const maritimeCorridorOpen = corridorViewId !== null || portCorridorViewId !== null;
+
+  const [satelliteCount, setSatelliteCount] = useState(0);
+  const [satelliteLoading, setSatelliteLoading] = useState(false);
+
+  const maritimeVesselCount = useMemo(
+    () => Object.values(fleetByZone).reduce((n, z) => n + (z.count ?? 0), 0),
+    [fleetByZone]
+  );
+
+  const globeVessels = useMemo(() => {
+    if (!osirisLayers.ships) return [];
+    return vesselsForGlobeDisplay(fleetByZone, {
+      showShips: true,
+      fleetAvailable,
+    });
+  }, [fleetByZone, osirisLayers.ships, fleetAvailable]);
+
+  const selectedVessel = useMemo(
+    () =>
+      selectedVesselId
+        ? globeVessels.find((v) => v.id === selectedVesselId) ?? null
+        : null,
+    [selectedVesselId, globeVessels]
+  );
+
+  const queueCorridorPrompt = useCallback((prompt: CorridorPrompt) => {
+    const key = corridorPromptKey(prompt);
+    if (dismissedCorridorRef.current === key) return;
+    setCorridorPrompt(prompt);
+  }, []);
+
+  const handleChokepointSelect = useCallback(
+    (id: ChokepointId | null, opts?: MaritimeSelectOpts) => {
+      if (id === null) {
+        setSelectedChokepointId(null);
+        setCorridorViewId(null);
+        setCorridorPrompt(null);
+        return;
+      }
+      dismissedCorridorRef.current = null;
+      setSelectedChokepointId(id);
+      setSelectedPortId(null);
+      setPortCorridorViewId(null);
+      setSelectedVesselId(null);
+      setSelected(null);
+      setSelectedSatellite(null);
+      setCorridorViewId(null);
+      if (opts?.openCorridor) {
+        setCorridorViewId(id);
+      } else if (opts?.promptCorridor) {
+        queueCorridorPrompt({ kind: "choke", id });
+      }
+    },
+    [queueCorridorPrompt]
+  );
+
+  const handlePortSelect = useCallback(
+    (id: PortId | null, opts?: MaritimeSelectOpts) => {
+      if (id === null) {
+        setSelectedPortId(null);
+        setPortCorridorViewId(null);
+        setCorridorPrompt(null);
+        return;
+      }
+      dismissedCorridorRef.current = null;
+      setSelectedPortId(id);
       setSelectedChokepointId(null);
       setCorridorViewId(null);
-      setShowCorridorPrompt(false);
       setSelectedVesselId(null);
-      return;
-    }
-    const isNew = id !== selectedChokepointId;
-    setSelectedChokepointId(id);
-    setSelectedVesselId(null);
-    setSelected(null);
-    setSelectedSatellite(null);
-    if (isNew && !corridorViewId) {
-      setShowCorridorPrompt(true);
-    }
-    if (corridorViewId && corridorViewId !== id) {
-      setCorridorViewId(id);
-    }
-  };
+      setSelected(null);
+      setSelectedSatellite(null);
+      setPortCorridorViewId(null);
+      if (opts?.openCorridor) {
+        setPortCorridorViewId(id);
+      } else if (opts?.promptCorridor) {
+        queueCorridorPrompt({ kind: "port", id });
+      }
+    },
+    [queueCorridorPrompt]
+  );
 
-  const enterCorridorView = () => {
-    if (selectedChokepointId) {
-      setCorridorViewId(selectedChokepointId);
-      setShowCorridorPrompt(false);
-    }
-  };
+  const activeLayerCount = useMemo(() => {
+    let n = CONSOLE_LAYER_IDS.filter((id) => osirisLayers[id]).length;
+    if (nexus.showSatellites) n += 1;
+    if (nexus.showEarthquakes) n += 1;
+    return n;
+  }, [osirisLayers, nexus.showSatellites, nexus.showEarthquakes]);
 
-  const exitCorridorView = () => {
+  useEffect(() => {
+    if (maritimeCorridorOpen) setMobilePanel(null);
+  }, [maritimeCorridorOpen]);
+
+  const handleShellChokeSelect = useCallback(
+    (id: ChokepointId | null, opts?: MaritimeSelectOpts) => {
+      handleChokepointSelect(id, opts);
+      if (id) setMobilePanel(null);
+    },
+    [handleChokepointSelect]
+  );
+
+  const handleShellPortSelect = useCallback(
+    (id: PortId | null, opts?: MaritimeSelectOpts) => {
+      handlePortSelect(id, opts);
+      if (id) setMobilePanel(null);
+    },
+    [handlePortSelect]
+  );
+
+  const requestCorridorView = useCallback(() => {
+    if (selectedChokepointId) queueCorridorPrompt({ kind: "choke", id: selectedChokepointId });
+  }, [selectedChokepointId, queueCorridorPrompt]);
+
+  const pullBackToGlobe = useCallback(() => {
+    setProximityPaused(true);
+    setGlobeZoomOutToken((t) => t + 1);
+    window.setTimeout(() => setProximityPaused(false), 2800);
+  }, []);
+
+  const exitCorridorView = useCallback(() => {
     setCorridorViewId(null);
-  };
+    // Prevent the corridor "exit" gesture from immediately re-opening the assessment panel.
+    setSelectedChokepointId(null);
+    pullBackToGlobe();
+  }, [pullBackToGlobe]);
 
-  const handleCountrySelect = (node: MapNode | null) => {
-    setSelected(node);
-    if (node) setSelectedChokepointId(null);
-  };
+  const requestPortCorridorView = useCallback(() => {
+    if (selectedPortId) queueCorridorPrompt({ kind: "port", id: selectedPortId });
+  }, [selectedPortId, queueCorridorPrompt]);
 
-  const handleSatelliteLiveUpdate = (s: SatellitePosition) => {
-    setSelectedSatellite((prev) => (prev?.noradId === s.noradId ? s : prev));
-  };
+  const confirmCorridorPrompt = useCallback(() => {
+    if (!corridorPrompt) return;
+    if (corridorPrompt.kind === "choke") setCorridorViewId(corridorPrompt.id);
+    else setPortCorridorViewId(corridorPrompt.id);
+    setCorridorPrompt(null);
+  }, [corridorPrompt]);
 
-  const handleSatelliteSelect = (s: SatellitePosition | null) => {
+  const dismissCorridorPrompt = useCallback(() => {
+    if (corridorPrompt) dismissedCorridorRef.current = corridorPromptKey(corridorPrompt);
+    setCorridorPrompt(null);
+  }, [corridorPrompt]);
+
+  const exitPortCorridorView = useCallback(() => {
+    setPortCorridorViewId(null);
+    // Prevent the corridor "exit" gesture from immediately re-opening the assessment panel.
+    setSelectedPortId(null);
+    pullBackToGlobe();
+  }, [pullBackToGlobe]);
+
+  const enterStreetMode = useCallback((node: MapNode) => {
+    if (node.kind !== "country" || nexus.mapMode !== "3d") return;
+    const target: StreetViewState = {
+      iso3: node.iso3,
+      countryName: node.countryName,
+      lat: node.lat,
+      lng: node.lng,
+    };
+    setRestoreGlobePov(null);
+    setStreetTarget(target);
+    syncStreetViewToUrl(target);
+  }, [nexus.mapMode]);
+
+  const exitStreetMode = useCallback(() => {
+    const pov = savedGlobePovRef.current;
+    setStreetTarget(null);
+    clearStreetViewUrl(pov ?? undefined);
+    if (pov) setRestoreGlobePov({ ...pov });
+  }, []);
+
+  useEffect(() => {
+    if (!restoreGlobePov) return;
+    const t = window.setTimeout(() => setRestoreGlobePov(null), 1400);
+    return () => window.clearTimeout(t);
+  }, [restoreGlobePov]);
+
+  const handleCountrySelect = useCallback(
+    (node: MapNode | null) => {
+      if (node && selected?.iso3 === node.iso3) {
+        setSelected(null);
+        if (streetTarget?.iso3 === node.iso3) exitStreetMode();
+        return;
+      }
+      if (node && streetTarget && streetTarget.iso3 !== node.iso3) {
+        exitStreetMode();
+      }
+      setSelected(node);
+      if (node) {
+        setSelectedChokepointId(null);
+        setSelectedPortId(null);
+        setCorridorViewId(null);
+        setPortCorridorViewId(null);
+        setSelectedVesselId(null);
+      } else if (streetTarget) {
+        exitStreetMode();
+      }
+    },
+    [exitStreetMode, streetTarget, selected]
+  );
+
+  const handlePovSnapshot = useCallback((pov: GlobePov) => {
+    savedGlobePovRef.current = pov;
+  }, []);
+
+  const satLiveThrottleRef = useRef(0);
+  const handleSatelliteLiveUpdate = useCallback((s: SatellitePosition) => {
+    const now = Date.now();
+    if (now - satLiveThrottleRef.current < GLOBE_PERF.satelliteLiveNotifyMs) return;
+    satLiveThrottleRef.current = now;
+    startTransition(() => {
+      setSelectedSatellite((prev) => {
+        if (prev?.noradId !== s.noradId) return prev;
+        if (
+          Math.abs(prev.lat - s.lat) < 0.002 &&
+          Math.abs(prev.lng - s.lng) < 0.002 &&
+          Math.abs(prev.altKm - s.altKm) < 0.5 &&
+          prev.velocityKmS === s.velocityKmS
+        ) {
+          return prev;
+        }
+        return { ...prev, ...s };
+      });
+    });
+  }, []);
+
+  const handleSatelliteSelect = useCallback((s: SatellitePosition | null) => {
     setSelectedSatellite(s);
-    if (s) setSelectedChokepointId(null);
-  };
+    if (s) {
+      setSelectedChokepointId(null);
+      setSelectedPortId(null);
+    }
+  }, []);
 
-  const patchNexus = (patch: Partial<NexusState>) => {
+  const globeLayerFlags = useMemo<GlobeLayerFlags>(
+    () => globeFlagsFromOsirisLayers(nexus.mapMode, nexus.showSatellites, osirisLayers),
+    [nexus.mapMode, nexus.showSatellites, osirisLayers]
+  );
+
+  const toggleOsirisLayer = useCallback((id: ConsoleLayerId) => {
+    setOsirisLayers((prev) => {
+      const next = { ...prev, [id]: !prev[id] };
+      syncOsirisLayersToUrl(next);
+      if (id === "earthquakes") {
+        setNexus((n) => ({ ...n, showEarthquakes: next.earthquakes }));
+      }
+      return next;
+    });
+  }, []);
+
+  const eonetHazards = useMemo(
+    () => eonetEventsWithoutEarthquakes(nasaEarth?.events ?? []),
+    [nasaEarth?.events]
+  );
+
+  const clearSelectedSatellite = useCallback(() => {
+    handleSatelliteSelect(null);
+  }, [handleSatelliteSelect]);
+
+  const patchNexus = useCallback((patch: Partial<NexusState>) => {
     setNexus((prev) => {
       const next = { ...prev, ...patch };
       if (patch.showSatellites === false) {
         setSelectedSatellite(null);
       }
+      if (typeof patch.showEarthquakes === "boolean") {
+        setOsirisLayers((layers) => {
+          const merged = { ...layers, earthquakes: patch.showEarthquakes! };
+          syncOsirisLayersToUrl(merged);
+          return merged;
+        });
+      }
       return next;
     });
-  };
+  }, []);
+
+  const handleVesselSelect = useCallback((id: string | null) => {
+    if (id) {
+      setSelected(null);
+      setSelectedChokepointId(null);
+      setSelectedPortId(null);
+      setSelectedSatellite(null);
+      setCorridorPrompt(null);
+    }
+    setSelectedVesselId(id);
+  }, []);
+
+  const globeProps = useMemo(
+    () => ({
+      selectedCountryIso: selected?.kind === "country" ? selected.iso3 : null,
+      onSelect: handleCountrySelect,
+      layers: globeLayerFlags,
+      selectedSatellite,
+      onSatelliteSelect: handleSatelliteSelect,
+      onSatelliteLiveUpdate: handleSatelliteLiveUpdate,
+      chokeBoard,
+      selectedChokepointId,
+      onChokepointSelect: handleChokepointSelect,
+      portBoard,
+      navalIntel,
+      selectedPortId,
+      onPortSelect: handlePortSelect,
+      vessels: globeVessels,
+      selectedVesselId,
+      onVesselSelect: handleVesselSelect,
+      suppressProximity: maritimeCorridorOpen || proximityPaused,
+      zoomOutToken: globeZoomOutToken,
+      earthEvents: eonetHazards,
+      earthquakes,
+      earthquakesLoading,
+      gdeltEvents,
+      climatePack,
+      onExploreStreets: enterStreetMode,
+      onPovSnapshot: handlePovSnapshot,
+      restorePov: restoreGlobePov,
+    }),
+    [
+      selected,
+      handleCountrySelect,
+      globeLayerFlags,
+      earthquakes,
+      earthquakesLoading,
+      gdeltEvents,
+      eonetHazards,
+      selectedSatellite,
+      handleSatelliteSelect,
+      handleSatelliteLiveUpdate,
+      chokeBoard,
+      selectedChokepointId,
+      handleChokepointSelect,
+      portBoard,
+      navalIntel,
+      selectedPortId,
+      handlePortSelect,
+      globeVessels,
+      selectedVesselId,
+      handleVesselSelect,
+      maritimeCorridorOpen,
+      proximityPaused,
+      globeZoomOutToken,
+      nasaEarth,
+      climatePack,
+      enterStreetMode,
+      handlePovSnapshot,
+      restoreGlobePov,
+      maritimeVesselCount,
+    ]
+  );
+
+  const detailOpen =
+    !maritimeCorridorOpen &&
+    Boolean(selected || selectedChokepointId || selectedPortId);
+
+  const vesselDetailOpen = !maritimeCorridorOpen && Boolean(selectedVessel);
+
+  const handleVesselDetailClose = useCallback(() => {
+    setSelectedVesselId(null);
+  }, []);
+
+  const detailAriaLabel = selectedChokepointId
+    ? "Corridor assessment"
+    : selectedPortId
+      ? "Port assessment"
+      : "Economic assessment";
+
+  const handleDetailClose = useCallback(() => {
+    if (selectedChokepointId) {
+      handleChokepointSelect(null);
+    } else if (selectedPortId) {
+      handlePortSelect(null);
+    } else {
+      setSelected(null);
+    }
+  }, [
+    selectedChokepointId,
+    selectedPortId,
+    handleChokepointSelect,
+    handlePortSelect,
+  ]);
+
+  useEffect(() => {
+    if (!detailOpen && !vesselDetailOpen) return;
+    setShowNews(false);
+    setMobilePanel(null);
+  }, [detailOpen, vesselDetailOpen]);
 
   return (
+    <ConsoleAccessGate>
     <main className="relative h-[100dvh] w-screen overflow-hidden">
-      <div className="grid-backdrop absolute inset-0 opacity-60" />
+      <SpaceBackdrop />
 
-      <div className={corridorViewId ? "pointer-events-none opacity-0" : undefined}>
-        <ChokepointBoard
-          selectedId={selectedChokepointId}
-          onSelect={handleChokepointSelect}
-          onBoardLoaded={handleBoardLoaded}
+      <ConsoleChrome hidden={maritimeCorridorOpen} />
+
+      {streetTarget && nexus.mapMode === "3d" && !maritimeCorridorOpen && (
+        <CountryStreetsView
+          target={streetTarget}
+          onBack={exitStreetMode}
+          showDayNight={globeLayerFlags.showDayNight}
         />
-      </div>
+      )}
 
-      <header className={`absolute inset-x-0 top-16 z-40 flex h-[60px] items-center justify-between border-b border-[var(--border)] bg-[var(--panel)] px-4 py-2.5 backdrop-blur md:px-6 md:py-3 ${corridorViewId ? "pointer-events-none opacity-0" : ""}`}>
-        <div className="flex items-center gap-2.5 md:gap-3">
-          <div className="h-5 w-5 rotate-45 border border-[var(--accent)] md:h-6 md:w-6">
-            <div className="h-full w-full scale-50 bg-[var(--accent)]" />
-          </div>
-          <div>
-            <h1 className="glow-text text-xs font-semibold tracking-[0.25em] text-[var(--accent)] md:text-sm md:tracking-[0.3em]">
-              SOVEREIGN ORACLE
-            </h1>
-            <div className="hud-label">Global Economic Console</div>
-          </div>
-        </div>
-        <div className="hidden items-center gap-6 md:flex">
-          <Stat label="Nations" value={String(COUNTRY_COUNT)} />
-          <Stat label="Cities" value={String(CITY_COUNT)} />
-          <Stat label="Feeds" value="WB · FED · ECB · EIA" />
-          <button
-            onClick={() => setShowNews(true)}
-            className="hud-label flex items-center gap-1.5 rounded border border-[var(--border)] px-2.5 py-1.5 text-[var(--accent-dim)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--accent)]"
-          >
-            <span aria-hidden>▤</span> Stellar Daily
-          </button>
-        </div>
-        <div className="flex items-center gap-2 md:hidden">
-          <button
-            onClick={() => setShowNews(true)}
-            aria-label="Stellar Daily"
-            className="hud-label flex items-center gap-1 rounded border border-[var(--border)] px-2 py-1 text-[var(--accent-dim)]"
-          >
-            <span aria-hidden>▤</span> Stellar
-          </button>
-        </div>
-      </header>
-
-      <div className={`absolute inset-x-0 top-[124px] z-30 ${corridorViewId ? "pointer-events-none opacity-0" : ""}`}>
-        <MarketTicker />
-      </div>
-
-      <NexusPanel
-        state={nexus}
-        onChange={patchNexus}
-        satelliteCount={satelliteCount}
-        loading={satelliteLoading}
-        selectedSatellite={selectedSatellite}
-        onClearSatellite={() => handleSatelliteSelect(null)}
-        collapsed={nexusCollapsed}
-        onToggleCollapse={() => setNexusCollapsed((v) => !v)}
+      <GlobeNexusSlot
+        hideSidebar
+        onSatelliteCountChange={setSatelliteCount}
+        onSatelliteLoadingChange={setSatelliteLoading}
+        globeProps={globeProps}
+        mapHidden={Boolean(streetTarget && nexus.mapMode === "3d")}
+        nexusProps={{
+          state: nexus,
+          onChange: patchNexus,
+          selectedSatellite,
+          onClearSatellite: clearSelectedSatellite,
+        }}
+        scanlineHidden={maritimeCorridorOpen}
       />
 
-      <div className={`scanline absolute inset-0 ${corridorViewId ? "pointer-events-none opacity-0" : ""}`}>
-        <GlobeView
-          selected={selected}
-          onSelect={handleCountrySelect}
-          nexus={nexus}
-          selectedSatellite={selectedSatellite}
-          onSatelliteSelect={handleSatelliteSelect}
-          onSatelliteCount={setSatelliteCount}
-          onSatelliteLoading={setSatelliteLoading}
-          onSatelliteLiveUpdate={handleSatelliteLiveUpdate}
-          chokeBoard={chokeBoard}
-          selectedChokepointId={selectedChokepointId}
-          onChokepointSelect={handleChokepointSelect}
-          vessels={vessels}
-          selectedVesselId={selectedVesselId}
-          onVesselSelect={setSelectedVesselId}
-        />
-      </div>
+      <ConsoleShell
+        isMobile={isMobile}
+        hidden={maritimeCorridorOpen}
+        mobilePanel={mobilePanel}
+        onMobilePanelChange={setMobilePanel}
+        onOpenNews={() => setShowNews(true)}
+        onCloseNews={() => setShowNews(false)}
+        onDismissMapDetail={handleDetailClose}
+        intelOpen={showNews}
+        mapFabHidden={detailOpen || vesselDetailOpen}
+        activeLayerCount={activeLayerCount}
+        osirisLayers={osirisLayers}
+        onToggleLayer={toggleOsirisLayer}
+        layerCounts={{
+          maritime: (navalIntel?.total_ports ?? 0) + (navalIntel?.total_chokepoints ?? 0),
+          ships: maritimeVesselCount,
+          earthquakes: earthquakes.length,
+          global_incidents: gdeltEvents.length,
+        }}
+        nexus={nexus}
+        onNexusChange={patchNexus}
+        satelliteCount={satelliteCount}
+        satelliteLoading={satelliteLoading}
+        earthquakeCount={earthquakes.length}
+        earthquakesLoading={earthquakesLoading}
+        selectedSatellite={selectedSatellite}
+        onClearSatellite={clearSelectedSatellite}
+        chokePayload={chokeBoard}
+        portPayload={portBoard}
+        navalIntel={navalIntel}
+        maritimeLoading={maritimeLoading}
+        marketBrief={marketBrief}
+        selectedChokepointId={selectedChokepointId}
+        selectedPortId={selectedPortId}
+        onChokepointSelect={handleShellChokeSelect}
+        onPortSelect={handleShellPortSelect}
+        onResetView={pullBackToGlobe}
+        entityCount={maritimeVesselCount + earthquakes.length + gdeltEvents.length}
+        vesselPanelOpen={vesselDetailOpen}
+      />
 
       {corridorViewId && (
-        <ChokepointCorridorView chokepointId={corridorViewId} onBack={exitCorridorView} />
+        <ChokepointCorridorView
+          chokepointId={corridorViewId}
+          onBack={exitCorridorView}
+          seedAisAvailable={fleetAvailable}
+        />
       )}
 
-      <ChokepointViewPrompt
-        chokepointId={selectedChokepointId ?? "hormuz"}
-        open={showCorridorPrompt && selectedChokepointId !== null && corridorViewId === null}
-        onConfirm={enterCorridorView}
-        onDismiss={() => setShowCorridorPrompt(false)}
-      />
-
-      <ChokepointPanel
-        chokepointId={corridorViewId ? null : selectedChokepointId}
-        onClose={() => handleChokepointSelect(null)}
-        onOpenCorridorView={enterCorridorView}
-      />
-
-      {!corridorViewId && (
-      <div className="panel absolute bottom-5 left-5 z-20 hidden rounded px-4 py-3 md:left-[300px] md:block">
-        <div className="hud-label mb-2">GDP Growth Heatmap</div>
-        <div className="mb-2 flex items-center gap-1">
-          {[
-            ["#f87171", "<-1%"],
-            ["#fb923c", "0%"],
-            ["#facc15", "1-3%"],
-            ["#84cc16", "3-5%"],
-            ["#34d399", "5%+"],
-          ].map(([c, l]) => (
-            <div key={l} className="flex flex-col items-center">
-              <span className="h-3 w-7" style={{ background: c as string }} />
-              <span className="mt-0.5 text-[9px] text-[var(--accent-dim)]">{l}</span>
-            </div>
-          ))}
-        </div>
-        <div className="mt-2 flex flex-col gap-1.5 text-xs text-[var(--accent-dim)]">
-          <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full" style={{ background: "#34d399" }} /> Chokepoint
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full" style={{ background: "#fbbf24" }} /> Watch corridor
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full" style={{ background: "#ef4444" }} /> Tanker
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full" style={{ background: "#4ade80" }} /> Cargo
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full" style={{ background: "#60a5fa" }} /> Container
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full" style={{ background: "#6eb5ff" }} /> City hub
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full" style={{ background: "#4a8fc9" }} /> Nation node
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full" style={{ background: "#a78bfa" }} /> Real satellite · CelesTrak
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full" style={{ background: "#93c5fd" }} /> Selected
-          </div>
-        </div>
-      </div>
+      {portCorridorViewId && (
+        <PortCorridorView
+          portId={portCorridorViewId}
+          onBack={exitPortCorridorView}
+          seedAisAvailable={fleetAvailable}
+        />
       )}
 
-      {!corridorViewId && !selected && !selectedSatellite && !selectedChokepointId && (
-        <div className="panel absolute bottom-5 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-full px-4 py-2 md:hidden">
-          <span className="hud-label">Tap a country, chokepoint, or satellite</span>
-        </div>
+      {corridorPrompt?.kind === "choke" && (
+        <ChokepointViewPrompt
+          chokepointId={corridorPrompt.id}
+          open
+          onConfirm={confirmCorridorPrompt}
+          onDismiss={dismissCorridorPrompt}
+        />
+      )}
+      {corridorPrompt?.kind === "port" && (
+        <PortViewPrompt
+          portId={corridorPrompt.id}
+          open
+          onConfirm={confirmCorridorPrompt}
+          onDismiss={dismissCorridorPrompt}
+        />
       )}
 
-      <aside
-        className={`panel fixed z-30 flex flex-col border-[var(--border)] transition-transform duration-300 ease-out
-          inset-x-0 bottom-0 h-[78dvh] rounded-t-2xl border-t
-          md:inset-x-auto md:right-0 md:top-[160px] md:bottom-0 md:h-auto md:w-[440px] md:max-w-[90vw] md:rounded-none md:border-t-0 md:border-l
-          ${selected ? "translate-y-0 md:translate-x-0" : "pointer-events-none translate-y-full md:translate-y-0 md:translate-x-full"}`}
+      <AssessmentDetailSheet
+        open={detailOpen}
+        onClose={handleDetailClose}
+        isMobile={isMobile}
+        ariaLabel={detailAriaLabel}
       >
-        <div className="flex items-center justify-center py-2 md:hidden">
-          <div className="h-1 w-10 rounded-full bg-white/25" />
-        </div>
-        <div className="min-h-0 flex-1">
-          <CountryPanel node={selected} onClose={() => setSelected(null)} />
-        </div>
-      </aside>
+        {selectedChokepointId && (
+          <ChokepointPanel
+            embedded
+            chokepointId={selectedChokepointId}
+            onClose={handleDetailClose}
+            onOpenCorridorView={requestCorridorView}
+          />
+        )}
+        {selectedPortId && (
+          <PortPanel
+            embedded
+            portId={selectedPortId}
+            onClose={handleDetailClose}
+            onOpenCorridorView={requestPortCorridorView}
+          />
+        )}
+        {selected && !selectedChokepointId && !selectedPortId && (
+          <CountryPanel
+            embedded
+            node={selected}
+            onClose={handleDetailClose}
+            onExploreStreets={
+              selected?.kind === "country" && nexus.mapMode === "3d"
+                ? () => enterStreetMode(selected)
+                : undefined
+            }
+            streetsActive={Boolean(
+              streetTarget && selected && streetTarget.iso3 === selected.iso3
+            )}
+          />
+        )}
+      </AssessmentDetailSheet>
 
-      <div
-        onClick={() => setShowNews(false)}
-        className={`fixed inset-0 z-40 bg-black/50 backdrop-blur-sm transition-opacity duration-300 ${
-          showNews ? "opacity-100" : "pointer-events-none opacity-0"
-        }`}
+      <VesselDetailSheet
+        open={vesselDetailOpen}
+        vessel={selectedVessel}
+        onClose={handleVesselDetailClose}
+        isMobile={isMobile}
       />
-      <aside
-        className={`panel fixed z-50 flex flex-col border-[var(--border)] transition-transform duration-300 ease-out
-          inset-x-0 bottom-0 h-[82dvh] rounded-t-2xl border-t
-          md:inset-x-auto md:left-0 md:top-[160px] md:bottom-0 md:h-auto md:w-[440px] md:max-w-[92vw] md:rounded-none md:border-t-0 md:border-r
-          ${showNews ? "translate-y-0 md:translate-x-0" : "translate-y-full md:translate-y-0 md:-translate-x-full"}`}
-      >
-        <div className="flex items-center justify-center py-2 md:hidden">
-          <div className="h-1 w-10 rounded-full bg-white/25" />
-        </div>
-        <div className="min-h-0 flex-1">
-          <NewsPanel onClose={() => setShowNews(false)} />
-        </div>
-      </aside>
     </main>
-  );
-}
-
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="text-right">
-      <div className="font-mono text-sm text-[var(--foreground)]">{value}</div>
-      <div className="hud-label">{label}</div>
-    </div>
+    </ConsoleAccessGate>
   );
 }

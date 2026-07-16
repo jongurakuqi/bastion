@@ -1,103 +1,195 @@
 "use client";
 
+import { memo } from "react";
 import type { SatellitePosition } from "@/lib/satellites";
-import {
-  DEFAULT_UI_API_COUNT,
-  INSTALLED_API_COUNT,
-  KEYLESS_API_COUNT,
-} from "@/lib/installed-apis";
+import type { MapViewMode, NexusState } from "@/components/NexusPanel.types";
+import { CONSOLE_LAYER_IDS, CONSOLE_LAYER_LABELS, type ConsoleLayerId, type OsirisLayerState } from "@/lib/osiris-layers";
+import StellarLogo from "@/components/StellarLogo";
 
-export type NexusState = {
-  showSatellites: boolean;
-};
+export type { NexusState, MapViewMode } from "@/components/NexusPanel.types";
 
 type Props = {
   state: NexusState;
   onChange: (patch: Partial<NexusState>) => void;
   satelliteCount: number;
   loading: boolean;
+  earthquakeCount: number;
+  earthquakesLoading?: boolean;
   selectedSatellite: SatellitePosition | null;
   onClearSatellite: () => void;
   collapsed?: boolean;
   onToggleCollapse?: () => void;
+  mapLayers?: OsirisLayerState;
+  onMapLayerToggle?: (id: ConsoleLayerId) => void;
+  layerCounts?: Partial<Record<ConsoleLayerId, number>>;
+  /** Sidebar on desktop; drawer body on mobile bottom nav. */
+  presentation?: "sidebar" | "drawer";
+  /** Limit visible sections (drawer tabs). */
+  sections?: Array<"orbital" | "map" | "layers" | "hazard" | "satellite">;
 };
 
-export default function NexusPanel({
+function NexusPanel({
   state,
   onChange,
   satelliteCount,
   loading,
+  earthquakeCount,
+  earthquakesLoading = false,
   selectedSatellite,
   onClearSatellite,
   collapsed,
   onToggleCollapse,
+  mapLayers,
+  onMapLayerToggle,
+  layerCounts,
+  presentation = "sidebar",
+  sections,
 }: Props) {
-  if (collapsed) {
+  if (presentation === "sidebar" && collapsed) {
     return (
       <button
         type="button"
         onClick={onToggleCollapse}
-        aria-label="Open Nexus filter console"
-        className="nexus-tab panel fixed left-0 top-[calc(160px+12px)] z-30 flex flex-col items-center gap-2 rounded-r-lg border-l-0 px-2 py-3 md:hidden"
+        aria-label="Open layer console"
+        className="nexus-tab panel console-offset-top fixed left-0 z-30 flex flex-col items-center gap-2 rounded-r-lg border-l-0 px-2 py-3 md:hidden"
       >
         <span className="font-mono text-[9px] font-semibold tracking-[0.2em] text-[var(--accent)] [writing-mode:vertical-rl]">
-          NEXUS
+          LAYERS
         </span>
-        {state.showSatellites && (
-          <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-[#a78bfa]" />
+        {(state.showSatellites || state.showEarthquakes || state.mapMode === "2d") && (
+          <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-[#f97316]" />
         )}
       </button>
     );
   }
 
-  return (
-    <aside className="nexus-panel panel fixed z-30 flex w-[min(280px,calc(100vw-24px))] flex-col border-[var(--border)] md:left-4 md:top-[calc(160px+12px)] md:max-h-[calc(100dvh-184px)] md:rounded-lg max-md:inset-x-3 max-md:top-[calc(160px+8px)] max-md:rounded-xl">
-      <header className="nexus-header flex items-center justify-between border-b border-[var(--border)] px-4 py-3">
-        <div className="flex items-center gap-2.5">
-          <div className="nexus-mark flex h-7 w-7 items-center justify-center rounded-md border border-[rgba(167,139,250,0.45)] bg-[rgba(167,139,250,0.08)]">
-            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden>
-              <circle cx="7" cy="7" r="2.5" stroke="#a78bfa" strokeWidth="1.2" />
-              <ellipse cx="7" cy="7" rx="6" ry="2.5" stroke="#a78bfa" strokeWidth="0.8" opacity="0.7" />
-            </svg>
-          </div>
-          <div>
-            <div className="font-mono text-[11px] font-semibold tracking-[0.22em] text-[var(--foreground)]">
-              NEXUS
-            </div>
-            <div className="hud-label text-[9px]">Filter Console</div>
-          </div>
+  const layerIds = CONSOLE_LAYER_IDS;
+
+  const show = (key: NonNullable<Props["sections"]>[number]) =>
+    !sections || sections.includes(key);
+
+  const body = (
+    <>
+      <div className={`flex flex-col gap-3 ${presentation === "drawer" ? "p-1 pb-2" : "p-3"}`}>
+        {show("orbital") && (
+        <div>
+          <div className="hud-label mb-2 px-0.5">Orbital</div>
+          <NexusToggle
+            label="Satellites"
+            sub="Live orbital positions"
+            active={state.showSatellites}
+            stat={loading ? "…" : String(satelliteCount)}
+            accent="#00E5FF"
+            onToggle={() => onChange({ showSatellites: !state.showSatellites })}
+          />
         </div>
-        <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--panel-solid)] px-2.5 py-1">
-            <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
-            <span className="hud-label text-[9px]">Live</span>
-          </div>
-          {onToggleCollapse && (
+        )}
+
+        {show("map") && (
+        <div>
+          <div className="hud-label mb-2 px-0.5">Map view</div>
+          <div className="map-mode-switch grid grid-cols-2 gap-2">
             <button
               type="button"
-              onClick={onToggleCollapse}
-              aria-label="Collapse Nexus"
-              className="rounded border border-[var(--border)] px-1.5 py-0.5 text-[var(--accent-dim)] md:hidden"
+              className={`map-mode-btn ${state.mapMode === "3d" ? "map-mode-btn-active" : ""}`}
+              onClick={() => onChange({ mapMode: "3d" })}
+              aria-pressed={state.mapMode === "3d"}
             >
-              ×
+              <span className="map-mode-icon" aria-hidden>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                  <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.4" />
+                  <path d="M4 12h16M12 4c3 3 4 8 4 8s-1 5-4 8M12 4c-3 3-4 8-4 8s1 5 4 8" stroke="currentColor" strokeWidth="1.2" />
+                </svg>
+              </span>
+              <span className="map-mode-label">3D Globe</span>
             </button>
-          )}
+            <button
+              type="button"
+              className={`map-mode-btn ${state.mapMode === "2d" ? "map-mode-btn-active" : ""}`}
+              onClick={() => onChange({ mapMode: "2d" })}
+              aria-pressed={state.mapMode === "2d"}
+            >
+              <span className="map-mode-icon map-mode-icon-accent" aria-hidden>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                  <rect x="3" y="5" width="18" height="14" rx="1" stroke="currentColor" strokeWidth="1.4" />
+                  <path d="M3 10h18" stroke="currentColor" strokeWidth="1" opacity="0.5" />
+                </svg>
+              </span>
+              <span className="map-mode-label">2D Map</span>
+            </button>
+          </div>
+          <p className="hud-label mt-2 px-0.5 text-[8px] leading-relaxed">
+            {state.mapMode === "3d"
+              ? "Select a country to explore streets and places · double-click country for quick entry"
+              : "Zoom in for street detail (CARTO vector) · conflicts always on"}
+          </p>
         </div>
-      </header>
+        )}
 
-      <div className="flex flex-col gap-1 p-3">
-        <NexusToggle
-          label="Satellites"
-          sub="CelesTrak · live SGP4 positions"
-          active={state.showSatellites}
-          stat={loading ? "…" : String(satelliteCount)}
-          accent="#a78bfa"
-          onToggle={() => onChange({ showSatellites: !state.showSatellites })}
-        />
+        {show("map") && state.mapMode === "2d" && (
+          <div>
+            <div className="hud-label mb-2 px-0.5">Basemap</div>
+            <div className="map-mode-switch grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                className={`map-mode-btn ${state.basemap === "dark" ? "map-mode-btn-active" : ""}`}
+                onClick={() => onChange({ basemap: "dark" })}
+                aria-pressed={state.basemap === "dark"}
+              >
+                <span className="map-mode-label">Map</span>
+              </button>
+              <button
+                type="button"
+                className={`map-mode-btn ${state.basemap === "satellite" ? "map-mode-btn-active" : ""}`}
+                onClick={() => onChange({ basemap: "satellite" })}
+                aria-pressed={state.basemap === "satellite"}
+              >
+                <span className="map-mode-label">Satellite</span>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {show("layers") && mapLayers && onMapLayerToggle && (
+          <div>
+            <div className="hud-label mb-2 px-0.5">Globe layers</div>
+            <div className="flex flex-col gap-1.5">
+              {layerIds.map((id) => {
+                const meta = CONSOLE_LAYER_LABELS[id];
+                const count = layerCounts?.[id];
+                return (
+                  <NexusToggle
+                    key={id}
+                    label={meta.label}
+                    sub={meta.hint ?? meta.group}
+                    active={mapLayers[id]}
+                    stat={count != null && count > 0 ? String(count) : undefined}
+                    accent={meta.accent}
+                    onToggle={() => onMapLayerToggle(id)}
+                  />
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {show("hazard") && (
+        <div>
+          <div className="hud-label mb-2 px-0.5">Hazard</div>
+          <NexusToggle
+            label="Earthquakes"
+            sub="USGS · M2.5+ last 24h · click for USGS detail"
+            active={state.showEarthquakes}
+            stat={earthquakesLoading ? "…" : String(earthquakeCount)}
+            accent="#f97316"
+            onToggle={() => onChange({ showEarthquakes: !state.showEarthquakes })}
+          />
+        </div>
+        )}
       </div>
 
-      {selectedSatellite && (
-        <div className="border-t border-[var(--border)] p-3">
+      {show("satellite") && selectedSatellite && (
+        <div className={`border-t border-[var(--border)] ${presentation === "drawer" ? "px-1 pt-3" : "p-3"}`}>
           <div className="mb-2 flex items-center justify-between">
             <div className="hud-label">Selected Object</div>
             <button
@@ -128,22 +220,40 @@ export default function NexusPanel({
                 v={`${selectedSatellite.lat.toFixed(2)}°, ${selectedSatellite.lng.toFixed(2)}°`}
               />
             </div>
-            <div className="mt-2 hud-label text-[8px] opacity-70">
-              Live position · updates every 1s · click object on globe
-            </div>
           </div>
         </div>
       )}
+    </>
+  );
 
-      <footer className="mt-auto border-t border-[var(--border)] px-3 py-2">
-        <div className="hud-label text-center text-[8px] opacity-70">
-          {INSTALLED_API_COUNT} APIs installed · {DEFAULT_UI_API_COUNT} active in default UI ·{" "}
-          {KEYLESS_API_COUNT} keyless
+  if (presentation === "drawer") return body;
+
+  return (
+    <aside className="nexus-panel panel console-offset-top fixed z-30 flex w-[min(280px,calc(100vw-24px))] flex-col border-[var(--border)] md:left-4 md:max-h-[calc(100dvh-var(--console-chrome-h,140px)-32px)] md:rounded-lg max-md:inset-x-3 max-md:rounded-xl">
+      <header className="nexus-header flex items-center justify-between border-b border-[var(--border)] px-4 py-3">
+        <div className="flex items-center gap-2.5">
+          <StellarLogo size={14} className="text-[var(--accent)]" />
+          <div>
+            <div className="font-mono text-[11px] font-semibold tracking-[0.22em] text-[var(--foreground)]">
+              CONSOLE
+            </div>
+            <div className="hud-label text-[9px]">Map layers</div>
+          </div>
         </div>
-        <div className="hud-label mt-1 text-center text-[8px] opacity-50">
-          celestrak.org · SGP4 · catalog refresh 30m
+        <div className="flex items-center gap-2">
+          {onToggleCollapse && (
+            <button
+              type="button"
+              onClick={onToggleCollapse}
+              aria-label="Collapse Nexus"
+              className="rounded border border-[var(--border)] px-1.5 py-0.5 text-[var(--accent-dim)] md:hidden"
+            >
+              ×
+            </button>
+          )}
         </div>
-      </footer>
+      </header>
+      {body}
     </aside>
   );
 }
@@ -154,16 +264,16 @@ function NexusToggle({
   active,
   stat,
   accent,
-  disabled,
   onToggle,
+  disabled,
 }: {
   label: string;
   sub: string;
   active: boolean;
   stat?: string;
   accent: string;
-  disabled?: boolean;
   onToggle: () => void;
+  disabled?: boolean;
 }) {
   return (
     <div
@@ -171,7 +281,7 @@ function NexusToggle({
         active
           ? "border-[rgba(167,139,250,0.35)] bg-[rgba(167,139,250,0.05)]"
           : "border-[var(--border)]"
-      } ${disabled ? "opacity-40" : ""}`}
+      } ${disabled ? "opacity-45" : ""}`}
     >
       <div>
         <div className="flex items-center gap-2">
@@ -189,8 +299,8 @@ function NexusToggle({
         role="switch"
         aria-checked={active}
         aria-label={`${label} ${active ? "on" : "off"}`}
-        disabled={disabled}
         onClick={onToggle}
+        disabled={disabled}
         className="nexus-switch shrink-0"
         style={{ "--switch-accent": accent } as React.CSSProperties}
         data-active={active ? "true" : "false"}
@@ -209,3 +319,5 @@ function Row({ k, v }: { k: string; v: string }) {
     </div>
   );
 }
+
+export default memo(NexusPanel);

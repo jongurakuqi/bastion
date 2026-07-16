@@ -152,3 +152,48 @@ export async function fetchEconomistBrief(): Promise<EconomistBrief | null> {
     return null;
   }
 }
+
+export type EconomistNewsBlocks = {
+  items: EconomistItem[];
+  editionDate: string | null;
+  url: string;
+  available: boolean;
+  source: "The Economist";
+  reason?: string;
+};
+
+const emptyEconomistBlocks = (reason?: string): EconomistNewsBlocks => ({
+  items: [],
+  editionDate: null,
+  url: "https://www.economist.com/the-world-in-brief",
+  available: false,
+  source: "The Economist",
+  reason,
+});
+
+let economistBlocksCache: Promise<EconomistNewsBlocks> | null = null;
+
+/** First N gobbets/chunks for Stellar country panel (cached per process). */
+export async function getEconomistNewsBlocks(limit = 7): Promise<EconomistNewsBlocks> {
+  if (!economistConfigured()) {
+    return emptyEconomistBlocks("ECONOMIST_CLIENT_ID / ECONOMIST_CLIENT_SECRET not configured");
+  }
+
+  if (!economistBlocksCache) {
+    economistBlocksCache = (async () => {
+      const brief = await fetchEconomistBrief();
+      if (!brief?.items.length) {
+        return emptyEconomistBlocks("Economist World in Brief unavailable");
+      }
+      return {
+        items: brief.items.slice(0, limit),
+        editionDate: brief.editionDate,
+        url: brief.url,
+        available: true,
+        source: "The Economist" as const,
+      };
+    })();
+  }
+
+  return economistBlocksCache;
+}

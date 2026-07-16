@@ -34,11 +34,11 @@ export function heuristicChokepointAnalysis(
         : 0;
     if (d.vessels.count < cp.vesselBaseline.mean * 0.7) {
       drivers.push(
-        `MarineTraffic AIS: only ${d.vessels.count} ships in 50 km vs baseline ~${cp.vesselBaseline.mean}. ${d.vessels.anchoredCount} appear anchored (~${anchoredPct}%). Lower counts plus idle vessels can indicate queuing or cautious approaches — but anchoring alone does not prove a blockage.`
+        `Live tracking: only ${d.vessels.count} ships in 50 km vs baseline ~${cp.vesselBaseline.mean}. ${d.vessels.anchoredCount} appear anchored (~${anchoredPct}%). Lower counts plus idle vessels can indicate queuing or cautious approaches — but anchoring alone does not prove a blockage.`
       );
     } else if (d.vessels.anchoredCount >= 3 && anchoredPct > 35) {
       drivers.push(
-        `MarineTraffic AIS: ${d.vessels.anchoredCount} of ${d.vessels.count} ships anchored (~${anchoredPct}%) within 50 km — possible congestion or waiting for transit windows.`
+        `Live tracking: ${d.vessels.anchoredCount} of ${d.vessels.count} ships anchored (~${anchoredPct}%) within 50 km — possible congestion or waiting for transit windows.`
       );
       causeIdentified = false;
     }

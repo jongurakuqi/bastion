@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { getChokepointBoard, getChokepointById } from "@/lib/chokepoints";
-import { getFleetNearChokepoints, aisConfigured } from "@/lib/ais-fleet";
+import { buildChokepointBoard, getChokepointById } from "@/lib/chokepoints";
+import { getMaritimeContext } from "@/lib/maritime-snapshot";
 import { assessSupplyChain } from "@/lib/supply-chain-analyst";
 import { analyzeChokepoint } from "@/lib/chokepoint-analyst";
 
@@ -13,20 +13,14 @@ export async function GET(
 ) {
   const { id } = await params;
   try {
-    const board = await getChokepointBoard();
+    const ctx = await getMaritimeContext();
+    const board = await buildChokepointBoard(ctx);
     const reading = getChokepointById(board, id);
     if (!reading) {
       return NextResponse.json({ error: "Chokepoint not found" }, { status: 404 });
     }
 
-    let vesselSnap = undefined;
-    if (aisConfigured()) {
-      const fleet = await getFleetNearChokepoints(
-        [{ id: reading.id, lat: reading.lat, lng: reading.lng }],
-        50
-      );
-      vesselSnap = fleet.byChokepoint[reading.id];
-    }
+    const vesselSnap = ctx.fleet.byZone[reading.id];
 
     const [supplyChain, analysis] = await Promise.all([
       assessSupplyChain(reading, board, vesselSnap),

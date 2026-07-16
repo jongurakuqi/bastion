@@ -1,6 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import type { ChokepointBoard, ChokepointId, ChokepointReading } from "@/lib/chokepoints";
-import type { ChokepointVesselSnapshot } from "@/lib/marinetraffic";
+import type { ZoneVesselSnapshot } from "@/lib/marinetraffic";
 import { aisConfigured } from "@/lib/ais-fleet";
 
 export type SupplyChainTrend = "worsening" | "stable" | "recovering";
@@ -53,11 +53,31 @@ export const CHOKEPOINT_DEPENDENCIES: Record<
     countries: ["Yemen region shippers", "EU", "Saudi Arabia", "East Africa", "India"],
     industries: ["shipping", "energy imports to Europe", "manufacturing supply chains"],
   },
+  danish: {
+    commodities: ["Baltic & North Sea freight", "containers", "grain", "energy"],
+    countries: ["Denmark", "Sweden", "Germany", "Poland", "Norway", "Finland"],
+    industries: ["manufacturing", "agriculture", "retail imports", "energy"],
+  },
+  good_hope: {
+    commodities: ["Asia–Europe containers", "crude & refined products", "bulk"],
+    countries: ["South Africa", "China", "EU", "India", "Brazil", "United States"],
+    industries: ["shipping", "energy", "manufacturing supply chains", "mining exports"],
+  },
+  gibraltar: {
+    commodities: ["Mediterranean–Atlantic containers", "LNG", "refined products"],
+    countries: ["Spain", "Morocco", "EU", "UK", "West Africa", "United States"],
+    industries: ["shipping", "energy", "retail imports", "tourism supply"],
+  },
+  turkish: {
+    commodities: ["Black Sea grain & bulk", "containers", "crude", "refined products"],
+    countries: ["Turkey", "Ukraine", "Romania", "Russia", "EU", "Middle East"],
+    industries: ["agriculture", "energy", "manufacturing", "shipping"],
+  },
 };
 
 function inferTrend(
   cp: ChokepointReading,
-  vessels: ChokepointVesselSnapshot | undefined
+  vessels: ZoneVesselSnapshot | undefined
 ): SupplyChainTrend {
   if (vessels?.available) {
     const anchoredRatio = vessels.count > 0 ? vessels.anchoredCount / vessels.count : 0;
@@ -80,7 +100,7 @@ function inferSeverity(cp: ChokepointReading): SupplyChainSeverity {
 export function heuristicSupplyChainAssessment(
   cp: ChokepointReading,
   board: Pick<ChokepointBoard, "brentToday" | "brentBaseline30">,
-  vessels?: ChokepointVesselSnapshot
+  vessels?: ZoneVesselSnapshot
 ): SupplyChainAssessment {
   const deps = CHOKEPOINT_DEPENDENCIES[cp.id];
   const severity = inferSeverity(cp);
@@ -96,13 +116,13 @@ export function heuristicSupplyChainAssessment(
   } else if (hasAis && vessels) {
     const anchoredPct =
       vessels.count > 0 ? Math.round((vessels.anchoredCount / vessels.count) * 100) : 0;
-    disruptedNow = `Yes — ${cp.name} is at ${cp.status}. MarineTraffic shows ${vessels.count} ships within 50 km (${vessels.anchoredCount} anchored ~${anchoredPct}%, ${vessels.tankerCount} tankers/LNG). ${
+    disruptedNow = `Yes — ${cp.name} is at ${cp.status}. Live tracking shows ${vessels.count} ships within 50 km (${vessels.anchoredCount} anchored ~${anchoredPct}%, ${vessels.tankerCount} tankers/LNG). ${
       vessels.anchoredCount >= 3 && vessels.count < (cp.vesselBaseline?.mean ?? 20) * 0.7
         ? "Several idle vessels near the strait can indicate queuing or cautious approaches."
         : "Movement patterns warrant monitoring."
     }`;
   } else {
-    disruptedNow = `Elevated stress at ${cp.name} (${cp.status}, score ${cp.stress}), but MarineTraffic AIS is not connected — we cannot confirm vessel queues directly. Configure MARINETRAFFIC_API_KEY for ship-level proof.`;
+    disruptedNow = `Elevated stress at ${cp.name} (${cp.status}, score ${cp.stress}), but live ship tracking is not connected — vessel queues cannot be confirmed directly.`;
   }
 
   const whyParts: string[] = [`Corridor: ${cp.name}.`];
@@ -141,7 +161,7 @@ export function heuristicSupplyChainAssessment(
 
   const uncertainty = hasAis
     ? "AIS shows who is near the strait right now, but cannot prove why vessels are anchored (weather, port call, security, or congestion). Pair with your corridor news feed for cause."
-    : "Without MarineTraffic AIS, assessments rely on proxies (air traffic, Brent, RSS). Root cause remains uncertain.";
+    : "Without live ship tracking, assessments rely on proxies (air traffic, Brent, news). Root cause remains uncertain.";
 
   return {
     isDisrupted,
@@ -160,7 +180,7 @@ export function heuristicSupplyChainAssessment(
 export async function assessSupplyChain(
   cp: ChokepointReading,
   board: ChokepointBoard,
-  vessels?: ChokepointVesselSnapshot
+  vessels?: ZoneVesselSnapshot
 ): Promise<SupplyChainAssessment> {
   const apiKey = process.env.ANTHROPIC_API_KEY;
   const heuristic = heuristicSupplyChainAssessment(cp, board, vessels);
@@ -193,7 +213,7 @@ export async function assessSupplyChain(
   };
 
   const prompt =
-    `You are a supply-chain intelligence analyst. Answer the four daily questions using ONLY the facts below.\n\n` +
+    `You are a supply-chain analyst. Answer the four daily questions using ONLY the facts below.\n\n` +
     `${JSON.stringify(facts, null, 2)}\n\n` +
     `Respond STRICT JSON:\n` +
     `{ "isDisrupted": boolean, "disruptedNow": string, "whereAndWhy": string, "whoGetsHit": string, ` +

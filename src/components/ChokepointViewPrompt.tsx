@@ -41,7 +41,7 @@ export default function ChokepointViewPrompt({
           Open {name} in corridor view?
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-[var(--accent-dim)]">
-          Switch from the globe to a focused 50 km tactical map with live vessel traffic,
+          Switch from the globe to a focused 50 km detail map with live vessel traffic,
           type breakdown, and corridor crossings — like a command-center chokepoint display.
         </p>
         <div className="mt-5 flex flex-wrap gap-2">

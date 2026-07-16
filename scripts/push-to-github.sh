@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Push Sovereign Oracle to GitHub (works without Xcode CLT via dugite).
+# Push Stellar to GitHub (works without Xcode CLT via dugite).
 #
 # 1. Create empty repo: https://github.com/new
-#    Name: Sovereign-Oracle-Platform
+#    Name: Stellar-Platform
 # 2. Authenticate once: gh auth login   OR   git credential / SSH key
 # 3. Run: ./scripts/push-to-github.sh
 
-REPO_URL="${1:-https://github.com/JonGurakuqi/Sovereign-Oracle-Platform.git}"
+REPO_URL="${1:-https://github.com/JonGurakuqi/Stellar-Platform.git}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
@@ -29,7 +29,7 @@ if [ ! -d .git ]; then
 fi
 
 "$GIT" add -A
-"$GIT" diff --cached --quiet || "$GIT" commit -m "Update Sovereign Oracle chokepoint console"
+"$GIT" diff --cached --quiet || "$GIT" commit -m "Update Stellar chokepoint console"
 "$GIT" branch -M main
 
 if "$GIT" remote get-url origin >/dev/null 2>&1; then

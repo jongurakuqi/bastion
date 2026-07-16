@@ -1,8 +1,13 @@
 // MarineTraffic (Kpler) AIS API — PS06 bounding-box vessel positions.
-// OpenAPI spec: exportvessels/{api_key} with MINLAT/MAXLAT/MINLON/MAXLON, v=8.
-// Requires MARINETRAFFIC_API_KEY.
 
-import type { ChokepointId } from "@/lib/chokepoints";
+import {
+  aisTypeLabel,
+  inferShipCategory,
+  type ShipCategory,
+} from "@/lib/ship-categories";
+import { cleanAisText, flagFromCallSign, flagFromMmsi } from "@/lib/ship-flag";
+
+export type { ShipCategory } from "@/lib/ship-categories";
 
 export type VesselKind = "tanker" | "cargo" | "container" | "lng" | "other";
 
@@ -17,31 +22,37 @@ export type VesselPosition = {
   course: number | null;
   typeName: string;
   kind: VesselKind;
+  /** Fine-grained class for icons & supply-chain display. */
+  category: ShipCategory;
   flag: string | null;
   destination: string | null;
-  chokepointId: ChokepointId;
+  callSign?: string | null;
+  aisTypeCode?: number | null;
+  zoneId: string;
   distanceKm: number;
-  /** True when AIS status is anchor/moored or speed < 0.5 kn. */
   anchored: boolean;
 };
 
-export type ChokepointVesselSnapshot = {
-  chokepointId: ChokepointId;
+export type ZoneVesselSnapshot = {
+  zoneId: string;
   vessels: VesselPosition[];
   count: number;
   anchoredCount: number;
   avgSpeedKn: number | null;
   tankerCount: number;
   available: boolean;
-  source: "MarineTraffic" | "VesselFinder" | "unavailable";
+  source: "MarineTraffic" | "VesselFinder" | "AISStream" | "Axiom" | "unavailable";
   generatedAt: string;
   error?: string;
 };
 
-export type AisProviderName = "MarineTraffic" | "VesselFinder" | null;
+/** @deprecated use ZoneVesselSnapshot */
+export type ChokepointVesselSnapshot = ZoneVesselSnapshot;
+
+export type AisProviderName = "MarineTraffic" | "VesselFinder" | "AISStream" | "Axiom" | null;
 
 export type VesselFleetSnapshot = {
-  byChokepoint: Record<ChokepointId, ChokepointVesselSnapshot>;
+  byZone: Record<string, ZoneVesselSnapshot>;
   all: VesselPosition[];
   available: boolean;
   reason?: string;
@@ -82,10 +93,15 @@ export function bboxForRadiusKm(
   };
 }
 
-function inferKind(typeName: string, aisSummary?: string): VesselKind {
+function inferKind(typeName: string, aisSummary?: string, aisType?: number | null): VesselKind {
   const t = `${typeName} ${aisSummary ?? ""}`.toLowerCase();
+  if (aisType != null) {
+    if (aisType >= 80 && aisType <= 89) return "tanker";
+    if (aisType === 71 || aisType === 72 || aisType === 73 || aisType === 74) return "container";
+    if (aisType >= 70 && aisType <= 79) return "cargo";
+  }
   if (t.includes("tanker") || t.includes("crude") || t.includes("oil")) return "tanker";
-  if (t.includes("lng") || t.includes("gas carrier")) return "lng";
+  if (t.includes("lng") || t.includes("lpg") || t.includes("gas carrier")) return "lng";
   if (t.includes("container")) return "container";
   if (t.includes("cargo") || t.includes("bulk") || t.includes("general")) return "cargo";
   return "other";
@@ -128,7 +144,7 @@ function normalizeRow(
   row: RawRow,
   centerLat: number,
   centerLng: number,
-  chokepointId: ChokepointId,
+  zoneId: string,
   maxRadiusKm: number
 ): VesselPosition | null {
   const lat = num(row.LAT ?? row.latitude);
@@ -143,6 +159,12 @@ function normalizeRow(
   const speedKn = parseSpeedKn(row.SPEED ?? row.speed);
   const status = str(row.STATUS ?? row.status);
   const typeName = str(row.TYPE_NAME ?? row.TYPE ?? row.type_name) || "Vessel";
+  const aisTypeCode = num(row.TYPE ?? row.SHIPTYPE ?? row.type);
+  const kind = inferKind(typeName, str(row.AIS_TYPE_SUMMARY), aisTypeCode);
+  const category = inferShipCategory(typeName, aisTypeCode, kind);
+  const callSign = cleanAisText(str(row.CALLSIGN ?? row.CALL_SIGN ?? row.callsign));
+  const rawFlag = cleanAisText(str(row.FLAG ?? row.flag));
+  const destination = cleanAisText(str(row.DESTINATION ?? row.destination));
 
   return {
     id: mmsi || `${lat.toFixed(4)}-${lng.toFixed(4)}`,
@@ -154,10 +176,13 @@ function normalizeRow(
     heading: parseHeading(row.HEADING ?? row.heading),
     course: num(row.COURSE ?? row.course),
     typeName,
-    kind: inferKind(typeName, str(row.AIS_TYPE_SUMMARY)),
-    flag: str(row.FLAG ?? row.flag) || null,
-    destination: str(row.DESTINATION ?? row.destination) || null,
-    chokepointId,
+    kind,
+    category,
+    flag: rawFlag ?? flagFromCallSign(callSign) ?? flagFromMmsi(mmsi),
+    destination,
+    callSign,
+    aisTypeCode,
+    zoneId,
     distanceKm: Math.round(dist * 10) / 10,
     anchored: isAnchored(speedKn, status),
   };
@@ -234,13 +259,13 @@ function parseVesselPayload(
   rawText: string,
   centerLat: number,
   centerLng: number,
-  chokepointId: ChokepointId,
+  zoneId: string,
   maxRadiusKm: number
 ): VesselPosition[] {
   const rows = rowsFromPayload(json, rawText);
   const out: VesselPosition[] = [];
   for (const row of rows) {
-    const v = normalizeRow(row, centerLat, centerLng, chokepointId, maxRadiusKm);
+    const v = normalizeRow(row, centerLat, centerLng, zoneId, maxRadiusKm);
     if (v) out.push(v);
   }
   return out;
@@ -304,10 +329,11 @@ async function fetchPs06BoundingBox(
 }
 
 export function summarizeVessels(
-  chokepointId: ChokepointId,
+  zoneId: string,
   vessels: VesselPosition[],
-  error?: string
-): ChokepointVesselSnapshot {
+  error?: string,
+  source: ZoneVesselSnapshot["source"] = "MarineTraffic"
+): ZoneVesselSnapshot {
   const anchored = vessels.filter((v) => v.anchored);
   const tankers = vessels.filter((v) => v.kind === "tanker" || v.kind === "lng");
   const speeds = vessels.map((v) => v.speedKn).filter((s): s is number => s !== null);
@@ -317,28 +343,28 @@ export function summarizeVessels(
       : null;
 
   return {
-    chokepointId,
+    zoneId,
     vessels,
     count: vessels.length,
     anchoredCount: anchored.length,
     avgSpeedKn,
     tankerCount: tankers.length,
     available: !error,
-    source: error ? "unavailable" : "MarineTraffic",
+    source: error ? "unavailable" : source,
     generatedAt: new Date().toISOString(),
     error,
   };
 }
 
-export async function getVesselsNearChokepoint(
-  chokepointId: ChokepointId,
+export async function getVesselsNearZone(
+  zoneId: string,
   lat: number,
   lng: number,
   radiusKm = 50
-): Promise<ChokepointVesselSnapshot> {
+): Promise<ZoneVesselSnapshot> {
   const apiKey = process.env.MARINETRAFFIC_API_KEY?.trim();
   if (!apiKey) {
-    return summarizeVessels(chokepointId, [], "MARINETRAFFIC_API_KEY not configured");
+    return summarizeVessels(zoneId, [], "MARINETRAFFIC_API_KEY not configured");
   }
 
   try {
@@ -350,11 +376,38 @@ export async function getVesselsNearChokepoint(
       box.minLng,
       box.maxLng
     );
-    const vessels = parseVesselPayload(json, text, lat, lng, chokepointId, radiusKm);
-    return summarizeVessels(chokepointId, vessels);
+    const vessels = parseVesselPayload(json, text, lat, lng, zoneId, radiusKm);
+    return summarizeVessels(zoneId, vessels);
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
-    return summarizeVessels(chokepointId, [], msg);
+    return summarizeVessels(zoneId, [], msg);
+  }
+}
+
+export const getVesselsNearChokepoint = getVesselsNearZone;
+
+/** PS06 bounding-box query for the visible map area. */
+export async function getVesselsInBboxMarineTraffic(
+  minLat: number,
+  minLng: number,
+  maxLat: number,
+  maxLng: number
+): Promise<VesselPosition[]> {
+  const apiKey = process.env.MARINETRAFFIC_API_KEY?.trim();
+  if (!apiKey) return [];
+
+  const centerLat = (minLat + maxLat) / 2;
+  const centerLng = (minLng + maxLng) / 2;
+  const maxRadiusKm = Math.max(
+    distanceKm(centerLat, centerLng, minLat, minLng),
+    distanceKm(centerLat, centerLng, maxLat, maxLng)
+  );
+
+  try {
+    const { json, text } = await fetchPs06BoundingBox(apiKey, minLat, maxLat, minLng, maxLng);
+    return parseVesselPayload(json, text, centerLat, centerLng, "viewport", maxRadiusKm);
+  } catch {
+    return [];
   }
 }
 
@@ -362,13 +415,33 @@ export function marinetrafficConfigured(): boolean {
   return Boolean(process.env.MARINETRAFFIC_API_KEY?.trim());
 }
 
-export async function getFleetNearChokepoints(
-  defs: { id: ChokepointId; lat: number; lng: number }[],
+/** Run async jobs with limited concurrency (MarineTraffic rate limits). */
+async function mapWithConcurrency<T, R>(
+  items: T[],
+  fn: (item: T) => Promise<R>,
+  concurrency = 6
+): Promise<R[]> {
+  if (items.length === 0) return [];
+  const results = new Array<R>(items.length);
+  let next = 0;
+  async function worker() {
+    while (next < items.length) {
+      const i = next++;
+      results[i] = await fn(items[i]);
+    }
+  }
+  const workers = Math.min(concurrency, items.length);
+  await Promise.all(Array.from({ length: workers }, () => worker()));
+  return results;
+}
+
+export async function getFleetNearZones(
+  defs: { id: string; lat: number; lng: number }[],
   radiusKm = 50
 ): Promise<VesselFleetSnapshot> {
   if (!marinetrafficConfigured()) {
     return {
-      byChokepoint: {} as Record<ChokepointId, ChokepointVesselSnapshot>,
+      byZone: {},
       all: [],
       available: false,
       reason: "MARINETRAFFIC_API_KEY not configured",
@@ -376,16 +449,17 @@ export async function getFleetNearChokepoints(
     };
   }
 
-  const snapshots = await Promise.all(
-    defs.map((d) => getVesselsNearChokepoint(d.id, d.lat, d.lng, radiusKm))
+  const snapshots = await mapWithConcurrency(defs, (d) =>
+    getVesselsNearZone(d.id, d.lat, d.lng, radiusKm)
   );
 
-  const byChokepoint = {} as Record<ChokepointId, ChokepointVesselSnapshot>;
+  const byZone: Record<string, ZoneVesselSnapshot> = {};
   const seen = new Set<string>();
   const all: VesselPosition[] = [];
+  const errors = snapshots.map((s) => s.error).filter(Boolean) as string[];
 
   for (const s of snapshots) {
-    byChokepoint[s.chokepointId] = s;
+    byZone[s.zoneId] = s;
     for (const v of s.vessels) {
       const key = v.mmsi || v.id;
       if (seen.has(key)) continue;
@@ -394,11 +468,21 @@ export async function getFleetNearChokepoints(
     }
   }
 
+  const hasData = snapshots.some((s) => s.count > 0);
+  const hasErrors = errors.length > 0;
+
   return {
-    byChokepoint,
+    byZone,
     all,
-    available: snapshots.some((s) => s.available),
-    provider: snapshots.some((s) => s.available) ? "MarineTraffic" : null,
+    available: hasData || snapshots.some((s) => s.available),
+    reason: hasData
+      ? undefined
+      : hasErrors
+        ? errors[0]
+        : "No vessels in 50 km zones",
+    provider: hasData ? "MarineTraffic" : null,
     generatedAt: new Date().toISOString(),
   };
 }
+
+export const getFleetNearChokepoints = getFleetNearZones;

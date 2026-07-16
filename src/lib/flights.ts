@@ -160,10 +160,10 @@ export function boundsFromPov(lat: number, lng: number, altitude: number): Fligh
   };
 }
 
-/** Max aircraft dots to render for a given zoom level (0 = hide dots, count only). */
+/** Max aircraft dots to render for a given zoom level (0 = hide until zoomed in). */
 export function flightCapForAltitude(altitude: number): number {
-  if (altitude > 2.35) return 0;
-  if (altitude > 1.85) return 90;
-  if (altitude > 1.35) return 160;
-  return 220;
+  if (altitude > 2.05) return 0;
+  if (altitude > 1.65) return 70;
+  if (altitude > 1.15) return 140;
+  return 200;
 }

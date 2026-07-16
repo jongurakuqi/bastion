@@ -29,11 +29,25 @@ function isUp(q: MarketQuote): boolean {
   return (basis ?? 0) >= 0;
 }
 
-export default function MarketTicker() {
-  const [brief, setBrief] = useState<DailyBrief | null>(null);
-  const [loading, setLoading] = useState(true);
+export default function MarketTicker({
+  embedded,
+  brief: briefProp,
+}: {
+  embedded?: boolean;
+  brief?: DailyBrief | null;
+}) {
+  const [brief, setBrief] = useState<DailyBrief | null>(briefProp ?? null);
+  const [loading, setLoading] = useState(!briefProp);
 
   useEffect(() => {
+    if (briefProp) {
+      setBrief(briefProp);
+      setLoading(false);
+    }
+  }, [briefProp]);
+
+  useEffect(() => {
+    if (embedded || briefProp !== undefined) return;
     let cancelled = false;
     const load = () => {
       fetch("/api/markets")
@@ -46,28 +60,32 @@ export default function MarketTicker() {
         .finally(() => !cancelled && setLoading(false));
     };
     load();
-    // Re-pull periodically so the strip stays fresh during a session.
     const id = setInterval(load, 5 * 60 * 1000);
     return () => {
       cancelled = true;
       clearInterval(id);
     };
-  }, []);
+  }, [briefProp]);
 
-  const asOf = brief?.quotes.find((q) => q.asOf)?.asOf ?? null;
+  const display = briefProp ?? brief;
+  const asOf = display?.quotes.find((q) => q.asOf)?.asOf ?? null;
 
   return (
-    <div className="flex h-9 items-center gap-0 overflow-x-auto whitespace-nowrap border-b border-[var(--border)] bg-[var(--panel)] px-3 backdrop-blur md:px-6">
+    <div
+      className={`flex h-8 items-center gap-0 overflow-x-auto whitespace-nowrap px-3 md:px-5 ${
+        embedded ? "border-b-0" : "border-b border-[var(--border)] bg-[var(--panel)] backdrop-blur"
+      }`}
+    >
       <span className="mr-3 hidden shrink-0 items-center gap-1.5 sm:flex">
         <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
         <span className="hud-label">Markets Daily</span>
       </span>
 
-      {loading && !brief && (
+      {loading && !display && (
         <span className="hud-label text-[var(--accent-dim)]">Loading market data…</span>
       )}
 
-      {brief?.quotes.map((q) => {
+      {display?.quotes.map((q) => {
         const change = fmtChange(q);
         const up = isUp(q);
         return (
@@ -93,9 +111,9 @@ export default function MarketTicker() {
         );
       })}
 
-      {brief && (
+      {display && asOf && (
         <span className="ml-3 shrink-0 pl-3 text-[10px] text-[var(--accent-dim)]">
-          Source: Yahoo Finance{asOf ? ` · as of ${asOf}` : ""}
+          as of {asOf}
         </span>
       )}
     </div>

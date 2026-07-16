@@ -1,7 +1,14 @@
 import type { ChokepointId } from "@/lib/chokepoints";
 import { distanceKm } from "@/lib/marinetraffic";
 import type { VesselKind, VesselPosition } from "@/lib/marinetraffic";
-import { VESSEL_KIND_COLORS } from "@/lib/vessel-styles";
+import {
+  ALL_SHIP_CATEGORIES,
+  SHIP_CATEGORY_COLORS,
+  shipCategoryLabel,
+  type ShipCategory,
+} from "@/lib/ship-categories";
+import { shipIconId } from "@/lib/ship-icons";
+import { type LiveVessel } from "@/lib/vessel-motion";
 
 export type GeoFeatureCollection = {
   type: "FeatureCollection";
@@ -14,6 +21,27 @@ export type GeoFeature = {
   geometry: { type: "LineString" | "Point"; coordinates: number[] | number[][] };
 };
 
+export const PORT_DISPLAY: Record<
+  string,
+  { title: string; subtitle: string }
+> = {
+  shanghai: { title: "Port of Shanghai", subtitle: "Yangtze River Delta · world's busiest container hub" },
+  singapore: { title: "Port of Singapore", subtitle: "Malacca gateway · transhipment mega-hub" },
+  rotterdam: { title: "Port of Rotterdam", subtitle: "Rhine–Meuse delta · Europe's largest port" },
+  antwerp: { title: "Port of Antwerp", subtitle: "Scheldt estuary · chemicals & containers" },
+  los_angeles: { title: "Los Angeles / Long Beach", subtitle: "US West Coast · trans-Pacific gateway" },
+  busan: { title: "Port of Busan", subtitle: "Korea Strait · NE Asia export hub" },
+  new_york: { title: "Port of New York / New Jersey", subtitle: "US East Coast · trans-Atlantic gateway" },
+  hong_kong: { title: "Port of Hong Kong", subtitle: "Pearl River Delta · South China Sea hub" },
+  port_klang: { title: "Port Klang", subtitle: "Malacca gateway · Malaysia's largest port" },
+  tangier: { title: "Tanger Med", subtitle: "Strait of Gibraltar · Africa–Europe logistics hub" },
+  jebel_ali: { title: "Jebel Ali", subtitle: "Dubai · Middle East logistics hub" },
+  hamburg: { title: "Port of Hamburg", subtitle: "Elbe River · Northern Europe gateway" },
+  houston: { title: "Port of Houston", subtitle: "US Gulf · energy & petrochemicals" },
+  piraeus: { title: "Port of Piraeus", subtitle: "Aegean · Mediterranean container gateway" },
+  odessa: { title: "Port of Odessa", subtitle: "Black Sea · grain & bulk corridor" },
+};
+
 export const CHOKEPOINT_DISPLAY: Record<
   ChokepointId,
   { title: string; subtitle: string }
@@ -23,6 +51,10 @@ export const CHOKEPOINT_DISPLAY: Record<
   suez: { title: "Suez Canal", subtitle: "Mediterranean · Red Sea corridor" },
   panama: { title: "Panama Canal", subtitle: "Atlantic · Pacific transit" },
   bab: { title: "Bab el-Mandeb", subtitle: "Red Sea · Gulf of Aden gateway" },
+  danish: { title: "Danish Straits", subtitle: "Kattegat · Great Belt & Øresund transit" },
+  good_hope: { title: "Cape of Good Hope", subtitle: "Atlantic · Indian Ocean round-Africa route" },
+  gibraltar: { title: "Strait of Gibraltar", subtitle: "Mediterranean · Atlantic gateway" },
+  turkish: { title: "Turkish Straits", subtitle: "Bosphorus & Dardanelles · Black Sea access" },
 };
 
 /** Project lat/lng into corridor map coordinates (km from center). */
@@ -131,15 +163,18 @@ export const LAND_SHAPES: Record<ChokepointId, string> = {
   suez: "M 100 100 L 250 90 L 400 110 L 550 150 L 650 240 L 680 360 L 620 450 L 480 480 L 320 460 L 180 380 L 90 260 Z",
   panama: "M 80 160 L 220 120 L 400 100 L 560 130 L 680 200 L 720 320 L 660 420 L 520 470 L 340 460 L 180 400 L 80 280 Z",
   bab: "M 90 90 L 240 70 L 420 85 L 580 130 L 680 220 L 700 340 L 640 440 L 500 480 L 320 470 L 160 400 L 70 280 Z M 710 100 L 850 90 L 890 190 L 860 300 L 780 370 L 690 350 L 670 240 Z",
+  danish: "M 80 100 L 220 80 L 400 90 L 560 140 L 660 240 L 680 360 L 600 450 L 440 480 L 260 440 L 120 340 L 70 220 Z",
+  good_hope: "M 100 80 L 260 70 L 420 100 L 580 160 L 660 260 L 640 380 L 520 460 L 360 470 L 200 400 L 90 280 Z",
+  gibraltar: "M 90 110 L 240 90 L 420 100 L 580 150 L 670 250 L 660 370 L 540 450 L 380 470 L 220 410 L 80 300 Z",
+  turkish: "M 100 90 L 260 75 L 440 95 L 600 150 L 690 260 L 670 380 L 550 460 L 380 475 L 210 410 L 85 290 Z",
 };
 
-export const LEGEND_ITEMS: { kind: VesselKind; label: string; color: string }[] = [
-  { kind: "cargo", label: "Cargo vessels", color: VESSEL_KIND_COLORS.cargo },
-  { kind: "tanker", label: "Tankers", color: VESSEL_KIND_COLORS.tanker },
-  { kind: "container", label: "Passenger / Container", color: VESSEL_KIND_COLORS.container },
-  { kind: "lng", label: "Tugs & Special craft", color: VESSEL_KIND_COLORS.lng },
-  { kind: "other", label: "Other", color: VESSEL_KIND_COLORS.other },
-];
+export const LEGEND_ITEMS: { category: ShipCategory; label: string; color: string }[] =
+  ALL_SHIP_CATEGORIES.map((category) => ({
+    category,
+    label: shipCategoryLabel(category),
+    color: SHIP_CATEGORY_COLORS[category],
+  }));
 
 /** AIS course trail as [lng, lat] pairs ending at the vessel's current position. */
 export function buildTrailLngLat(v: VesselPosition, lengthKm = 14): [number, number][] {
@@ -160,51 +195,45 @@ export function buildTrailLngLat(v: VesselPosition, lengthKm = 14): [number, num
   return pts;
 }
 
-/** Build MapLibre GeoJSON for trails + animated ship positions. */
+/** Build MapLibre GeoJSON for wake trails + live extrapolated ship positions. */
 export function vesselsToGeoJson(
-  vessels: VesselPosition[],
-  activeKinds: Set<VesselKind>,
-  timePhase: number
+  vessels: LiveVessel[],
+  activeCategories: Set<ShipCategory>,
+  anchorMs: number,
+  nowMs: number,
+  selectedId?: string | null
 ): { trails: GeoFeatureCollection; ships: GeoFeatureCollection } {
-  const trailFeatures: GeoFeature[] = [];
   const shipFeatures: GeoFeature[] = [];
 
   for (const v of vessels) {
-    if (!activeKinds.has(v.kind)) continue;
-    const coords = buildTrailLngLat(v);
+    const category = (v.category ?? "other") as ShipCategory;
+    if (!activeCategories.has(category)) continue;
+    const color = SHIP_CATEGORY_COLORS[category];
 
-    if (coords.length >= 2) {
-      trailFeatures.push({
-        type: "Feature",
-        properties: {
-          id: v.id,
-          kind: v.kind,
-          color: VESSEL_KIND_COLORS[v.kind],
-          name: v.name,
-        },
-        geometry: { type: "LineString", coordinates: coords },
-      });
-    }
-
-    const idx = Math.min(coords.length - 1, Math.floor(timePhase * Math.max(1, coords.length - 1)));
-    const pos = coords[idx] ?? [v.lng, v.lat];
     shipFeatures.push({
       type: "Feature",
       properties: {
         id: v.id,
+        category,
         kind: v.kind,
-        color: VESSEL_KIND_COLORS[v.kind],
+        color,
+        icon: shipIconId(category, "corridor"),
         name: v.name,
         heading: v.heading ?? v.course ?? 0,
         speedKn: v.speedKn,
         mmsi: v.mmsi,
+        flag: v.flag,
+        destination: v.destination,
+        typeName: v.typeName,
+        selected: selectedId === v.id,
+        pinned: selectedId === v.id,
       },
-      geometry: { type: "Point", coordinates: pos },
+      geometry: { type: "Point", coordinates: [v.liveLng, v.liveLat] },
     });
   }
 
   return {
-    trails: { type: "FeatureCollection", features: trailFeatures },
+    trails: { type: "FeatureCollection", features: [] },
     ships: { type: "FeatureCollection", features: shipFeatures },
   };
 }

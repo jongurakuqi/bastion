@@ -1,10 +1,10 @@
 {
-  "name": "sovereign-oracle",
+  "name": "stellar",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint"
   },
@@ -18,7 +18,7 @@
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "react-globe.gl": "^2.38.0",
-    "satellite.js": "^7.0.1",
+    "satellite.js": "6.0.2",
     "three": "^0.184.0"
   },
   "devDependencies": {

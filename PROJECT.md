@@ -1,13 +1,13 @@
-# Sovereign Oracle — Project Reference
+# Stellar — Project Reference
 
 > **One-file overview** of everything in this repository: features, data sources, APIs, architecture, and how to run it.  
-> Live demo: [sovereign-oracle.vercel.app](https://sovereign-oracle.vercel.app)
+> Live demo: [stellar.vercel.app](https://stellar.vercel.app)
 
 ---
 
 ## What it is
 
-**Sovereign Oracle** is a dark tactical **3D global economic console**. Spin an interactive globe with a GDP growth heatmap, inspect nations and city hubs, open **Supernova Wisdom** dossiers (macro data + AI outlook), filter **real CelesTrak satellites** as 3D objects with live SGP4 propagation, and skim **Stellar Daily** headlines plus a **Markets Daily** ticker.
+**Stellar** is a dark **3D global economic console**. Spin an interactive globe with a GDP growth heatmap, inspect nations and city hubs, open **Stellar country dossiers** (macro data + AI outlook), filter **real CelesTrak satellites** as 3D objects with live SGP4 propagation, and skim **Oraculum Daily** headlines plus a **Markets Daily** ticker.
 
 ---
 
@@ -24,10 +24,10 @@
 | 6   | CelesTrak GP         | CelesTrak / NORAD TLE                  | No            | Yes        | Live satellite catalog + SGP4 orbits (Nexus layer)                                                                        |
 | 7   | NASA Earth APIs      | NASA                                   | Optional      | No         | GIBS textures, EPIC, EONET natural events                                                                                 |
 | 8   | Yahoo Finance Chart  | Yahoo                                  | No            | Yes        | Markets Daily ticker strip                                                                                                |
-| 9   | Global RSS           | Reuters · BBC · FT · Economist         | No            | Yes        | Stellar Daily news brief                                                                                                  |
+| 9   | Global RSS           | Reuters · BBC · FT · Economist         | No            | Yes        | Oraculum Daily news brief                                                                                                  |
 | 10  | adsb.lol             | adsb.lol                               | No            | No         | Live civilian aircraft (optional layer)                                                                                   |
-| 11  | Anthropic Claude     | Anthropic                              | Optional      | Yes        | AI Supernova Wisdom analyst (heuristic fallback without key)                                                              |
-| 12  | Economist API        | The Economist                          | Optional      | No         | Stellar Daily Espresso briefs (optional)                                                                                  |
+| 11  | Anthropic Claude     | Anthropic                              | Optional      | Yes        | AI Stellar country analyst (heuristic fallback without key)                                                              |
+| 12  | Economist API        | The Economist                          | Optional      | No         | Oraculum Daily Espresso briefs (optional)                                                                                  |
 
 
 **Summary:** **12 APIs installed** · **9 active in default UI** · **8 keyless**
@@ -43,7 +43,7 @@ Registry source of truth: `src/lib/installed-apis.ts`
 - Dark C2-style earth texture with GDP growth heatmap overlay
 - City hub nodes (blue) and nation nodes (steel blue)
 - Grey financial hub arcs (NYC, LON, FRA, DXB, SIN, HKG, SHA, TOK, SYD, SAO)
-- Header: SOVEREIGN ORACLE branding, nation/city counts, Stellar Daily toggle
+- Header: STELLAR branding, nation/city counts, Oraculum Daily toggle
 - Markets Daily scrolling ticker (Yahoo Finance)
 - GDP legend (bottom-left on desktop)
 
@@ -55,7 +55,7 @@ Registry source of truth: `src/lib/installed-apis.ts`
 - **Selected object card** — NORAD ID, altitude, velocity, lat/lng — **updates every 1 second** via client-side SGP4
 - Footer shows **12 APIs installed** count
 
-### Supernova Wisdom (right panel)
+### Stellar dossier (right panel)
 
 Single merged country dossier (no mode toggle):
 
@@ -68,7 +68,7 @@ Single merged country dossier (no mode toggle):
 - **Natural Resources · World Bank** — oil, gas, coal, mineral, forest rents (% GDP)
 - **Rare Earth & Critical Minerals · World Bank** — mineral rents, ores/metals export/import shares, metal ore export value (auto-updated; WB has no dedicated REE-only series, so these are the closest official proxies)
 
-### Stellar Daily (drawer)
+### Oraculum Daily (drawer)
 
 - Economist API when configured, else RSS aggregation (Reuters, BBC, FT, Economist)
 
@@ -97,7 +97,7 @@ Single merged country dossier (no mode toggle):
 | Layer            | Technology                                      |
 | ---------------- | ----------------------------------------------- |
 | Framework        | Next.js 16 (App Router) + TypeScript            |
-| UI               | Tailwind CSS v4, custom HUD/tactical CSS        |
+| UI               | Tailwind CSS v4, custom HUD console CSS        |
 | Globe            | react-globe.gl · three.js · satellite.js (SGP4) |
 | AI               | @anthropic-ai/sdk                               |
 | Maps (city zoom) | maplibre-gl                                     |
@@ -108,7 +108,7 @@ Single merged country dossier (no mode toggle):
 ## Project structure
 
 ```
-sovereign-oracle/
+stellar/
 ├── PROJECT.md                 ← this file
 ├── README.md                  ← quick start
 ├── .env.local.example         ← environment template
@@ -121,7 +121,7 @@ sovereign-oracle/
 │   │       ├── satellites/route.ts       ← CelesTrak proxy
 │   │       ├── world-metrics/route.ts    ← GDP heatmap data
 │   │       ├── markets/route.ts          ← ticker
-│   │       ├── news/route.ts             ← Stellar Daily
+│   │       ├── news/route.ts             ← Oraculum Daily
 │   │       ├── trade/[code]/route.ts
 │   │       ├── flights/route.ts
 │   │       ├── nasa-earth/route.ts
@@ -130,7 +130,7 @@ sovereign-oracle/
 │   ├── components/
 │   │   ├── GlobeView.tsx      ← 3D globe, satellites, heatmap
 │   │   ├── NexusPanel.tsx     ← filter console + API count
-│   │   ├── CountryPanel.tsx   ← Supernova Wisdom dossier
+│   │   ├── CountryPanel.tsx   ← Stellar country dossier
 │   │   ├── MarketTicker.tsx
 │   │   └── NewsPanel.tsx
 │   └── lib/
@@ -166,8 +166,8 @@ sovereign-oracle/
 | `ANTHROPIC_API_KEY`       | Optional  | Claude AI analyst                            |
 | `ANTHROPIC_MODEL`         | Optional  | Model override (default `claude-sonnet-4-5`) |
 | `EIA_API_KEY`             | Optional  | Crude oil prices                             |
-| `ECONOMIST_CLIENT_ID`     | Optional  | Stellar Daily (Economist)                    |
-| `ECONOMIST_CLIENT_SECRET` | Optional  | Stellar Daily auth                           |
+| `ECONOMIST_CLIENT_ID`     | Optional  | Oraculum Daily (Economist)                    |
+| `ECONOMIST_CLIENT_SECRET` | Optional  | Oraculum Daily auth                           |
 | `COMTRADE_API_KEY`        | Optional  | Fuller trade partner data                    |
 | `NASA_API_KEY`            | Optional  | EPIC metadata (GIBS works without)           |
 | `FR24_API_KEY`            | Optional  | FlightRadar24 layer                          |
@@ -191,7 +191,7 @@ npm run dev
 Open **[http://localhost:3000](http://localhost:3000)**
 
 - Turn on **Nexus → Satellites** to see real CelesTrak objects
-- Click a **country node** for Supernova Wisdom (including rare earth data)
+- Click a **country node** for Stellar dossier (including rare earth data)
 - Click a **satellite** for live orbit + telemetry
 
 ---
@@ -219,8 +219,8 @@ Set env vars in the Vercel dashboard. Country route uses `maxDuration = 60` for 
 | FRED / ECB rates                          | 6h                                 |
 | EIA oil                                   | 6h (global, shared)                |
 | Markets ticker                            | ~5 min                             |
-| Stellar Daily                             | 30 min brief; Economist token ~24h |
-| AI analyst                                | Per-request (Supernova Wisdom)     |
+| Oraculum Daily                             | 30 min brief; Economist token ~24h |
+| AI analyst                                | Per-request (Stellar dossier)     |
 
 
 ---
@@ -244,4 +244,4 @@ Set env vars in the Vercel dashboard. Country route uses `maxDuration = 60` for 
 
 ---
 
-*Generated for Sovereign Oracle · Global Economic Console*
+*Generated for Stellar · Global Economic Console*

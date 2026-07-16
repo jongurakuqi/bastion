@@ -34,31 +34,30 @@ function addStandardBus(group: THREE.Group, bodyMat: THREE.Material, panelMat: T
 }
 
 /** Distinct procedural meshes per real satellite class (CelesTrak name/group). */
-export function buildSatelliteMesh(kind: MeshKey = "comms"): Group {
-  const cached = meshCache.get(kind);
-  if (cached) return cached.clone();
-
+function buildSatellitePrototype(kind: MeshKey): Group {
   const group = new THREE.Group();
   group.name = `satellite-${kind}`;
 
   const bodyMat = new THREE.MeshStandardMaterial({
-    color: kind === "selected" ? 0xaabbcc : 0x8b95a8,
-    metalness: 0.72,
-    roughness: 0.32,
-    emissive: new THREE.Color(kind === "selected" ? 0xa78bfa : 0x1a2030),
-    emissiveIntensity: kind === "selected" ? 0.65 : 0.1,
+    color: kind === "selected" ? 0xeef6ff : 0xcdd7e6,
+    metalness: 0.78,
+    roughness: 0.28,
+    emissive: new THREE.Color(kind === "selected" ? 0x5eead4 : 0x2a3550),
+    emissiveIntensity: kind === "selected" ? 0.6 : 0.32,
   });
   const panelMat = new THREE.MeshStandardMaterial({
-    color: 0x1e3a5f,
-    metalness: 0.35,
-    roughness: 0.45,
-    emissive: new THREE.Color(0x0a1628),
-    emissiveIntensity: 0.15,
+    color: 0x2f6fd0,
+    metalness: 0.4,
+    roughness: 0.4,
+    emissive: new THREE.Color(0x1d4ed8),
+    emissiveIntensity: 0.42,
   });
   const goldMat = new THREE.MeshStandardMaterial({
-    color: 0xc9a227,
+    color: 0xf2c94c,
     metalness: 0.85,
     roughness: 0.25,
+    emissive: new THREE.Color(0x6b4e00),
+    emissiveIntensity: 0.3,
   });
 
   if (kind === "iss") {
@@ -112,11 +111,68 @@ export function buildSatelliteMesh(kind: MeshKey = "comms"): Group {
   group.scale.setScalar(
     kind === "selected" ? 1.85 : kind === "iss" ? 1.65 : kind === "station" ? 1.35 : 1.2
   );
-  meshCache.set(kind, group);
-  return group.clone();
+  return group;
+}
+
+function prototypeFor(kind: MeshKey): Group {
+  let proto = meshCache.get(kind);
+  if (!proto) {
+    proto = buildSatellitePrototype(kind);
+    proto.name = `satellite-${kind}`;
+    meshCache.set(kind, proto);
+  }
+  return proto;
+}
+
+export function instantiateSatelliteMesh(kind: MeshKey = "comms"): Group {
+  return prototypeFor(kind).clone();
 }
 
 export function satelliteMeshFor(kind: SatelliteKind | undefined, selected: boolean): Group {
-  if (selected) return buildSatelliteMesh("selected");
-  return buildSatelliteMesh(kind || "comms");
+  if (selected) return instantiateSatelliteMesh("selected");
+  return instantiateSatelliteMesh(kind || "comms");
+}
+
+export function applySatelliteMeshAppearance(
+  mesh: Group,
+  selected: boolean,
+  kind: SatelliteKind = "comms"
+): void {
+  const base = kind === "iss" ? 1.65 : kind === "station" ? 1.35 : 1.2;
+  mesh.scale.setScalar(selected ? 1.85 : base);
+}
+
+/**
+ * Hologram mesh — satellite silhouette only (no square sprite halos).
+ * Emissive rim keeps it readable against the dark globe.
+ */
+export function satelliteHologramMeshFor(
+  kind: SatelliteKind | undefined,
+  selected: boolean
+): Group {
+  const core = satelliteMeshFor(kind, selected);
+  core.traverse((child) => {
+    const mesh = child as Mesh;
+    if (!mesh.isMesh) return;
+    const mat = (mesh.material as THREE.MeshStandardMaterial).clone();
+    mesh.material = mat;
+    if (mat.emissive) {
+      mat.emissive.setHex(selected ? 0x5eead4 : 0x00e5ff);
+      mat.emissiveIntensity = selected ? 0.62 : 0.45;
+    }
+    if (mat.metalness !== undefined) mat.metalness = Math.min(1, mat.metalness + 0.06);
+  });
+  const base = kind === "iss" ? 1.05 : kind === "station" ? 0.92 : 0.82;
+  core.scale.setScalar(selected ? 1.18 : base);
+  return core;
+}
+
+export function applyHologramMeshAppearance(
+  mesh: Group,
+  selected: boolean,
+  kind: SatelliteKind = "comms",
+  scaleMul = 1
+): void {
+  const base = kind === "iss" ? 1.05 : kind === "station" ? 0.92 : 0.82;
+  mesh.scale.setScalar((selected ? 1.18 : base) * scaleMul);
 }

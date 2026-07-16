@@ -24,9 +24,10 @@ type Props = {
   chokepointId: string | null;
   onClose: () => void;
   onOpenCorridorView?: () => void;
+  embedded?: boolean;
 };
 
-export default function ChokepointPanel({ chokepointId, onClose, onOpenCorridorView }: Props) {
+export default function ChokepointPanel({ chokepointId, onClose, onOpenCorridorView, embedded = false }: Props) {
   const [data, setData] = useState<DetailPayload | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -60,60 +61,63 @@ export default function ChokepointPanel({ chokepointId, onClose, onOpenCorridorV
   const style = cp ? STATUS_STYLE[cp.status] : STATUS_STYLE.NORMAL;
 
   return (
-    <aside
-      className="choke-panel panel fixed z-[45] flex max-h-[min(560px,70dvh)] w-[min(540px,calc(100vw-24px))] flex-col overflow-hidden rounded-xl border shadow-2xl
-        bottom-4 left-1/2 -translate-x-1/2 md:bottom-auto md:left-[300px] md:top-[172px] md:translate-x-0"
-      style={{ borderColor: `${style.color}44` }}
-    >
-      <header
-        className="flex items-start justify-between gap-3 border-b px-4 py-3"
+    <div className={`flex h-full flex-col ${embedded ? "assessment-detail-content" : ""}`}>
+      <div
+        className={`border-b border-[var(--border)] ${embedded ? "px-4 py-3" : "px-5 py-4"}`}
         style={{
           borderColor: `${style.color}33`,
-          background: `linear-gradient(180deg, ${style.color}12 0%, transparent 100%)`,
+          background: `linear-gradient(180deg, ${style.color}10 0%, transparent 100%)`,
         }}
       >
-        <div>
-          <div className="flex items-center gap-2">
-            <span
-              className={`h-2.5 w-2.5 rounded-full ${cp?.status === "ALERT" ? "pulse-dot" : ""}`}
-              style={{ background: style.color, boxShadow: `0 0 10px ${style.glow}` }}
-            />
-            <h2 className="font-mono text-sm font-semibold tracking-wide text-[var(--foreground)]">
-              {cp?.name ?? chokepointId}
-            </h2>
-            {cp && (
-              <span
-                className="rounded border px-1.5 py-0.5 font-mono text-[9px] font-semibold tracking-wider"
-                style={{ color: style.color, borderColor: `${style.color}55` }}
-              >
-                {cp.status}
-              </span>
-            )}
-          </div>
-          <div className="hud-label mt-1">Supply chain corridor · MarineTraffic AIS 50 km</div>
-          {onOpenCorridorView && (
-            <button
-              type="button"
-              onClick={onOpenCorridorView}
-              className="mt-2 rounded border border-[var(--accent)]/40 px-2 py-1 font-mono text-[9px] tracking-wide text-[var(--accent)] transition-colors hover:bg-[var(--accent)]/10"
-            >
-              Open corridor view →
-            </button>
+        <div className="flex items-start justify-between gap-3">
+          <div className="hud-label">Maritime chokepoint · corridor assessment</div>
+          {!embedded && (
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close chokepoint panel"
+            className="-mt-1 -mr-1 flex h-7 w-7 shrink-0 items-center justify-center rounded border border-[var(--border)] text-[var(--accent-dim)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--accent)]"
+          >
+            ✕
+          </button>
           )}
         </div>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close chokepoint panel"
-          className="rounded border border-[var(--border)] px-2 py-0.5 text-[var(--accent-dim)] hover:text-[var(--accent)]"
-        >
-          ×
-        </button>
-      </header>
+        <div className="mt-1 flex flex-wrap items-center gap-2">
+          <span
+            className={`h-2.5 w-2.5 shrink-0 rounded-full ${cp?.status === "ALERT" ? "pulse-dot" : ""}`}
+            style={{ background: style.color, boxShadow: `0 0 10px ${style.glow}` }}
+          />
+          <h2 className="glow-text min-w-0 truncate text-xl font-semibold tracking-wide text-[var(--accent)] md:text-2xl">
+            {cp?.name ?? chokepointId}
+          </h2>
+          {cp && (
+            <span
+              className="rounded border px-1.5 py-0.5 font-mono text-[9px] font-semibold tracking-wider"
+              style={{ color: style.color, borderColor: `${style.color}55` }}
+            >
+              {cp.status}
+            </span>
+          )}
+        </div>
+        {sc?.isDisrupted && (
+          <p className="mt-2 text-sm leading-relaxed text-[var(--foreground)] opacity-90">
+            {sc.disruptedNow}
+          </p>
+        )}
+        {onOpenCorridorView && (
+          <button
+            type="button"
+            onClick={onOpenCorridorView}
+            className="mt-3 w-full rounded border border-[var(--border)] px-3 py-2 font-mono text-[10px] tracking-wider text-[var(--accent-dim)] transition-colors hover:border-[var(--accent)]/40 hover:text-[var(--accent)]"
+          >
+            Open corridor map →
+          </button>
+        )}
+      </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
+      <div className={`min-h-0 flex-1 overflow-y-auto ${embedded ? "px-4 py-3" : "px-5 py-4"}`}>
         {loading && !data && (
-          <p className="hud-label text-[10px] opacity-60">Loading AIS + supply chain intel…</p>
+          <p className="hud-label text-[10px] opacity-60">Loading AIS + supply chain data…</p>
         )}
 
         {cp && (
@@ -121,8 +125,8 @@ export default function ChokepointPanel({ chokepointId, onClose, onOpenCorridorV
             <MetricsGrid cp={cp} vesselCount={data?.vessels.length ?? 0} />
 
             {sc && (
-              <section className="mt-4 space-y-3">
-                <div className="hud-label">Daily supply chain brief</div>
+              <section className="space-y-3">
+                <div className="hud-label">Corridor assessment</div>
                 <BriefBlock
                   n="1"
                   title="Is anything disrupted right now?"
@@ -143,7 +147,7 @@ export default function ChokepointPanel({ chokepointId, onClose, onOpenCorridorV
                   <div className="hud-label mb-1 text-[9px]">Uncertainty</div>
                   <p className="text-[11px] leading-relaxed text-[var(--accent-dim)]">{sc.uncertainty}</p>
                   <div className="mt-1.5 font-mono text-[9px] text-[var(--accent-dim)] opacity-70">
-                    Analyst · {sc.source} · confidence {sc.dataConfidence}
+                    Confidence {sc.dataConfidence}
                   </div>
                 </div>
               </section>
@@ -179,8 +183,7 @@ export default function ChokepointPanel({ chokepointId, onClose, onOpenCorridorV
 
             {!cp.detail.vessels.available && (
               <p className="mt-3 text-[11px] text-[var(--accent-dim)]">
-                Add <code className="text-[10px]">MARINETRAFFIC_API_KEY</code> to `.env.local` for live
-                ship positions on the globe.
+                Live ship tracking is not available — enable vessel data to see positions on the globe.
               </p>
             )}
 
@@ -219,7 +222,7 @@ export default function ChokepointPanel({ chokepointId, onClose, onOpenCorridorV
           </>
         )}
       </div>
-    </aside>
+    </div>
   );
 }
 

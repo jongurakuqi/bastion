@@ -1,0 +1,104 @@
+.aapex-root {
+  --aapex-bg: #060d18;
+  --aapex-bg-elevated: #0c1829;
+  --aapex-surface: #112238;
+  --aapex-ink: #e8eef7;
+  --aapex-muted: #8fa3be;
+  --aapex-accent: #ff6b4a;
+  --aapex-accent-soft: rgba(255, 107, 74, 0.14);
+  --aapex-ice: #6ec4e8;
+  --aapex-gold: #d4a853;
+  --aapex-border: rgba(110, 196, 232, 0.18);
+  --aapex-border-strong: rgba(110, 196, 232, 0.35);
+  --font-display: var(--font-aapex-display);
+  --font-body: var(--font-aapex-body);
+  color: var(--aapex-ink);
+  background: var(--aapex-bg);
+  font-family: var(--font-body), system-ui, sans-serif;
+}
+
+.aapex-grid-bg {
+  background-image:
+    linear-gradient(rgba(110, 196, 232, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(110, 196, 232, 0.04) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+.aapex-hero-glow {
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(255, 107, 74, 0.22), transparent 55%),
+    radial-gradient(ellipse 60% 40% at 90% 20%, rgba(110, 196, 232, 0.12), transparent 50%),
+    var(--aapex-bg);
+}
+
+.aapex-display {
+  font-family: var(--font-display), Georgia, serif;
+  letter-spacing: -0.02em;
+}
+
+.aapex-card {
+  background: linear-gradient(145deg, rgba(17, 34, 56, 0.9), rgba(12, 24, 41, 0.95));
+  border: 1px solid var(--aapex-border);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+}
+
+.aapex-card:hover {
+  border-color: var(--aapex-border-strong);
+}
+
+.aapex-btn-primary {
+  background: linear-gradient(135deg, #ff6b4a, #e85a3d);
+  color: #0a0f16;
+  font-weight: 600;
+}
+
+.aapex-btn-primary:hover {
+  filter: brightness(1.06);
+}
+
+.aapex-btn-ghost {
+  border: 1px solid var(--aapex-border-strong);
+  color: var(--aapex-ink);
+}
+
+.aapex-btn-ghost:hover {
+  background: rgba(110, 196, 232, 0.08);
+}
+
+.aapex-tag {
+  background: var(--aapex-accent-soft);
+  color: var(--aapex-accent);
+  border: 1px solid rgba(255, 107, 74, 0.25);
+}
+
+.aapex-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--aapex-border-strong), transparent);
+}
+
+@keyframes aapex-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.aapex-animate-in {
+  animation: aapex-fade-up 0.7s ease-out both;
+}
+
+.aapex-animate-in-delay-1 {
+  animation-delay: 0.1s;
+}
+
+.aapex-animate-in-delay-2 {
+  animation-delay: 0.2s;
+}
+
+.aapex-animate-in-delay-3 {
+  animation-delay: 0.3s;
+}

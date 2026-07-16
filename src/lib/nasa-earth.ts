@@ -3,6 +3,8 @@
 // - EPIC natural-color full-disk metadata (DSCOVR)
 // - EONET open natural events (wildfires, storms, volcanoes, …)
 
+import { unstable_cache } from "next/cache";
+
 export type EpicImage = {
   date: string;
   caption: string;
@@ -32,6 +34,10 @@ export type NasaEarthSnapshot = {
 /** NASA GIBS Blue Marble — high-res daytime Earth texture (keyless WMS). */
 export const GIBS_BLUE_MARBLE =
   "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/?service=Wms&version=1.1.1&request=GetMap&layers=BlueMarble_NextGeneration&width=4096&height=2048&bbox=-180,-90,180,90&srs=EPSG:4326&format=image/jpeg&TIME=default";
+
+/** Lighter texture for react-globe (faster first paint). */
+export const GIBS_BLUE_MARBLE_GLOBE =
+  "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/?service=Wms&version=1.1.1&request=GetMap&layers=BlueMarble_NextGeneration&width=2048&height=1024&bbox=-180,-90,180,90&srs=EPSG:4326&format=image/jpeg&TIME=default";
 
 /** NASA GIBS VIIRS city lights — emissive night-lights overlay (keyless WMS). */
 export const GIBS_CITY_LIGHTS =
@@ -79,9 +85,9 @@ type EonetRaw = {
   geometry?: EonetGeometry[];
 };
 
-async function fetchEonetEvents(max = 18): Promise<EonetEvent[]> {
+async function fetchEonetEvents(max = 12): Promise<EonetEvent[]> {
   const res = await fetch(
-    "https://eonet.gsfc.nasa.gov/api/v3/events?status=open&limit=40",
+    "https://eonet.gsfc.nasa.gov/api/v3/events?status=open&limit=24",
     { next: { revalidate: 3600 }, signal: AbortSignal.timeout(12000) }
   );
   if (!res.ok) return [];
@@ -105,11 +111,29 @@ async function fetchEonetEvents(max = 18): Promise<EonetEvent[]> {
 }
 
 export async function getNasaEarthSnapshot(): Promise<NasaEarthSnapshot> {
-  const [epic, events] = await Promise.all([fetchEpic(), fetchEonetEvents()]);
+  const hasEpicKey = Boolean(process.env.NASA_API_KEY?.trim());
+  const [epic, events] = await Promise.all([
+    hasEpicKey ? fetchEpic() : Promise.resolve(null),
+    fetchEonetEvents(),
+  ]);
   return {
     epic,
     events,
-    textures: { blueMarble: GIBS_BLUE_MARBLE, cityLights: GIBS_CITY_LIGHTS },
+    textures: {
+      blueMarble: GIBS_BLUE_MARBLE_GLOBE,
+      cityLights: GIBS_CITY_LIGHTS,
+    },
     generatedAt: new Date().toISOString(),
   };
+}
+
+const getCachedNasaEarthSnapshot = unstable_cache(
+  getNasaEarthSnapshot,
+  ["nasa-earth-v1"],
+  { revalidate: 3600 }
+);
+
+/** Server-side cached NASA bundle (GIBS + EPIC + EONET). */
+export async function getNasaEarthForConsole(): Promise<NasaEarthSnapshot> {
+  return getCachedNasaEarthSnapshot();
 }

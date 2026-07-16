@@ -12,10 +12,25 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+import { BRAND } from "@/lib/brand";
+
 export const metadata: Metadata = {
-  title: "Sovereign Oracle — Global Economic Console",
+  title: {
+    default: BRAND.fullTitle,
+    template: `%s · ${BRAND.name}`,
+  },
   description:
-    "An interactive 3D geospatial console that analyzes each nation's economy and advises students, powered by World Bank, Federal Reserve, ECB & EIA data.",
+    "Interactive 3D global economic console — nation assessments, maritime chokepoints, and live orbital layers.",
+  icons: {
+    icon: [{ url: "/logo.svg", type: "image/svg+xml" }],
+    apple: "/logo.svg",
+  },
+  openGraph: {
+    title: BRAND.fullTitle,
+    description:
+      "Interactive 3D global economic console — nation assessments, maritime chokepoints, and live orbital layers.",
+    images: [{ url: "/stellar-wordmark.png", width: 1024, height: 399, alt: BRAND.name }],
+  },
 };
 
 export const viewport: Viewport = {
@@ -37,6 +52,11 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
+      <head>
+        <link rel="dns-prefetch" href="https://unpkg.com" />
+        <link rel="preconnect" href="https://unpkg.com" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://gibs.earthdata.nasa.gov" />
+      </head>
       <body className="min-h-full">{children}</body>
     </html>
   );

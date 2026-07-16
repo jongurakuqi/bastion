@@ -1,135 +1,267 @@
-# Sovereign Oracle
+# Stellar
 
-An interactive 3D geospatial console for the **global economy**.
+**A dark 3D global economic console** — spin an interactive globe, monitor maritime chokepoints and major ports, inspect nations, and read live economic briefs backed by official open data and optional AI analysis.
 
-Spin a dark night-lights globe with an economic heatmap, hover any country to
-lift and inspect it, then click for a live **economic dossier** — GDP growth,
-inflation, unemployment, debt, trade, population, oil prices, and governance —
-sourced from official open data and framed against the relevant monetary
-authority (Federal Reserve, ECB, BoE, BoJ, PBoC). An **AI analyst** (Anthropic
-Claude) then produces an annual outlook, drivers, risks, and concrete **advice
-for a student** living in that country.
+Live demo: [stellar.vercel.app](https://stellar.vercel.app)
 
-## Stack
+**Documentation:** [Development history & session changelog](./docs/DEVELOPMENT_HISTORY.md) · [GitHub setup guide](./docs/GITHUB_SETUP.md)
 
-- **Next.js (App Router) + TypeScript + Tailwind v4**
-- **react-globe.gl / three.js** — the interactive 3D globe visualization
-- **NASA Earth Data** — GIBS Blue Marble texture, VIIRS city lights, EPIC metadata, EONET natural events (mostly keyless)
-- **FlightRadar24 API** — live aircraft positions in the current viewport (requires API token)
-- **World Bank API** — macro indicators, population & governance (no key required)
-- **U.S. Federal Reserve (FRED) & ECB** — policy rates (no key required)
-- **U.S. EIA** — crude oil spot prices (requires a free API key)
-- **Anthropic Claude** — the AI analyst layer (optional; graceful heuristic fallback)
+---
+
+## Vision
+
+Stellar is built for people who think in **systems**: trade routes, energy flows, policy rates, and the physical world that carries them. The product goal is not another dashboard of charts — it is a **single operational picture**:
+
+- **Where** things move (globe, chokepoints, ports, vessels)
+- **How** economies are performing (GDP heatmap, country dossiers)
+- **What** is changing right now (news, markets, disruption signals)
+- **What it means** (AI-assisted Stellar dossier, supply-chain briefs)
+
+The interface deliberately feels like a command console: minimal chrome, high information density, and focus on **maritime corridors** — the arteries of global commerce.
+
+---
+
+## Core experience
+
+### 1. Interactive 3D globe
+- Dark earth texture with **GDP growth heatmap** overlay
+- City hubs and nation nodes (click for country assessment)
+- Financial hub trade arcs (NYC, London, Singapore, Dubai, etc.)
+- Auto-rotate when idle; fly-to on selection
+
+### 2. Maritime chokepoints (top toolbar)
+Five strategic straits and canals, each with **NORMAL / WATCH / ALERT** status:
+
+| ID | Name |
+|---|---|
+| hormuz | Strait of Hormuz |
+| malacca | Strait of Malacca |
+| suez | Suez Canal |
+| panama | Panama Canal |
+| bab | Bab el-Mandeb |
+
+**Signals blended per zone:** Brent crude z-score (30-day), RSS disruption news, corridor traffic (AIS vessels or ADS-B proxy), vessel congestion metrics.
+
+**Actions:**
+- Click a chokepoint on the **board** or **globe** → side panel with metrics, supply-chain brief, vessel list
+- **Corridor view** → full-screen MapLibre map with live AIS trails and crossing analytics
+
+### 3. Major ports (second toolbar)
+Eleven global container/bulk hubs with the same status model:
+
+Shanghai · Singapore · Rotterdam · Antwerp · Los Angeles · Busan · Jebel Ali · Hamburg · Houston · Piraeus · Odessa
+
+Ports use a **subtle, low-profile** toolbar design so chokepoints remain visually primary. Harbor corridors render on the globe; harbor view mirrors chokepoint corridor UX.
+
+### 4. Live vessel tracking (AIS)
+When configured (VesselFinder or MarineTraffic), ship positions appear on the globe and in corridor/harbor views:
+
+- Tankers, LNG, container, cargo — color-coded meshes
+- Unified `/api/maritime` snapshot (one fetch for chokepoints + ports + fleet)
+- Zone-based filtering when a chokepoint or port is selected
+
+### 5. Seismic / earthquakes (OSIRIS-style HAZARD layer)
+Aligned with [OSIRIS](https://github.com/simplifaisoul/osiris) **Seismic** domain — USGS real-time feed, no API key.
+
+- **`GET /api/earthquakes`** — M2.5+ events from the last 24 hours ([USGS GeoJSON summary](https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson))
+- **2D map** — orange magnitude-scaled dots, `M4.8 EARTHQUAKE`-style labels, hover/click popup with depth, coords, and **USGS DETAILS** link
+- **3D globe** — same events as interactive points; click opens detail card + fly-to
+- **Nexus → Hazard · Earthquakes** toggle (on by default); refreshes every 5 minutes while the tab is visible
+- **EONET** (NASA) remains for non-seismic hazards (storms, wildfires, etc.) — earthquake categories are filtered out when the USGS layer is active
+
+### 6. Nexus filter console (left panel)
+- **Earthquakes** — USGS M2.5+ (OSIRIS seismic)
+- **Satellites** — CelesTrak catalog with client-side SGP4 propagation
+- 3D satellite meshes on the globe; click for live telemetry card
+- **2D / 3D** map mode and CARTO dark / Esri satellite basemap
+
+### 7. Stellar dossier (country panel)
+Click any country for a merged economic dossier:
+
+- Macro snapshot (World Bank): GDP growth, inflation, unemployment, debt, trade, FDI, life expectancy
+- Policy rates (FRED / ECB / BoE / BoJ / PBoC by monetary bloc)
+- Crude oil spot (EIA WTI/Brent)
+- Population & governance (World Bank WGI)
+- Trade partners (World Bank + optional UN Comtrade)
+- Natural resource rents & critical mineral trade proxies
+- Cost of living (Numbeo, when keyed)
+- **Country profile:** currency, languages, religions, terrain, climate (REST Countries + CIA Factbook internally)
+- **AI economic assessment** (Anthropic Claude) with heuristic fallback — deduplicated, evidence-based
+
+### 8. Oraculum Daily (news drawer)
+- The Economist *World in Brief* when API credentials are set
+- RSS fallback: Reuters, BBC, Guardian, FT, Economist feeds
+
+### 9. Markets Daily (ticker)
+- Yahoo Finance chart API — major indices, FX, Brent, gold
+- Auto-refreshes during session
+
+---
+
+## Architecture
+
+```
+src/
+├── app/
+│   ├── page.tsx                 # Main console shell
+│   ├── api/
+│   │   ├── maritime/            # Unified choke + port + AIS snapshot
+│   │   ├── chokepoints/         # Board + per-zone detail
+│   │   ├── ports/               # Board + per-port detail
+│   │   ├── vessels/             # AIS fleet by zone
+│   │   ├── country/[code]/      # Stellar dossier payload
+│   │   ├── markets/             # Ticker data
+│   │   ├── news/                # Oraculum Daily
+│   │   ├── earthquakes/         # USGS M2.5+ (OSIRIS seismic)
+│   │   └── satellites/          # CelesTrak catalog
+├── components/
+│   ├── GlobeView.tsx            # react-globe.gl + Three.js
+│   ├── ChokepointBoard/Panel/Corridor*
+│   ├── PortBoard/Panel/Corridor*
+│   ├── NexusPanel.tsx
+│   ├── CountryPanel.tsx
+│   └── MarketTicker.tsx
+└── lib/
+    ├── chokepoints.ts           # 5 chokepoint definitions + evaluation
+    ├── ports.ts                 # 11 port definitions + evaluation
+    ├── maritime-snapshot.ts     # Shared Brent/RSS/AIS cache
+    ├── maritime-eval.ts         # Shared zone scoring
+    ├── marinetraffic.ts         # AIS types + MarineTraffic client
+    ├── ais-fleet.ts             # VesselFinder / MT unified provider
+    ├── supply-chain-analyst.ts  # Chokepoint supply-chain briefs
+    ├── port-supply-chain.ts     # Port supply-chain briefs
+    └── worldbank.ts, analyst.ts, …
+```
+
+**Stack:** Next.js 16 (App Router) · React 19 · TypeScript · Tailwind v4 · react-globe.gl · three.js · MapLibre GL · satellite.js (SGP4)
+
+---
+
+## Data sources
+
+| Source | Key? | Used for |
+|---|---|---|
+| World Bank Open Data | No | Macro indicators, governance, population, resources |
+| FRED + ECB (+ BoE/BoJ/PBoC mapping) | No | Policy rates |
+| EIA Open Data | Free key | WTI/Brent spot |
+| Yahoo Finance | No | Markets ticker |
+| Global RSS | No | Oraculum Daily fallback |
+| The Economist API | B2B creds | Oraculum Daily Espresso |
+| USGS Earthquake feeds | No | M2.5+ seismic layer (OSIRIS parity) |
+| NASA EONET | No | Non-seismic natural events on globe |
+| CelesTrak GP | No | Satellite catalog |
+| adsb.lol | No | Chokepoint traffic *proxy* (backend only, not a globe layer) |
+| VesselFinder | Optional | Live AIS — **one `VESSELFINDER_USERKEY`**, 50 km per strait/port |
+| MarineTraffic | Optional | AIS fallback only if `AIS_PROVIDER=marinetraffic` |
+| Anthropic Claude | Optional | AI analyst |
+| Numbeo | Optional | Cost of living |
+| REST Countries + CIA Factbook | No | Country profile fields |
+
+Registry: `src/lib/installed-apis.ts`
+
+---
+
+## Environment variables
+
+Copy `.env.local.example` → `.env.local`:
+
+| Variable | Required? | Purpose |
+|---|---|---|
+| `ANTHROPIC_API_KEY` | Optional | Claude analyst (heuristic fallback without) |
+| `EIA_API_KEY` | Optional | Crude oil prices |
+| `ECONOMIST_CLIENT_ID` / `SECRET` | Optional | Oraculum Daily Espresso |
+| `VESSELFINDER_USERKEY` | Optional | **Live AIS (recommended)** — one global LiveData key |
+| `AIS_PROVIDER` | Optional | Default `vesselfinder` |
+| `MARINETRAFFIC_API_KEY` | Optional | Only if you switch provider to `marinetraffic` |
+| `NUMBEO_API_KEY` | Optional | Cost of living |
+| `COMTRADE_API_KEY` | Optional | Richer trade partner data |
+
+The app runs fully without keys — AIS, oil, Economist, and Claude sections degrade gracefully.
+
+---
 
 ## Getting started
 
 ```bash
-# 1. (optional) configure API keys
-cp .env.local.example .env.local
-#    then add ANTHROPIC_API_KEY (AI analyst) and EIA_API_KEY (oil prices)
-
-# 2. run the dev server
+npm install
+cp .env.local.example .env.local   # optional
 npm run dev
 ```
 
-Open http://localhost:3000 and click a node on the globe.
+Open [http://localhost:3000](http://localhost:3000)
 
-> No Anthropic key? The app still runs — it falls back to a deterministic,
-> evidence-based heuristic analyst built from the same World Bank data.
+**Production build:**
+```bash
+npm run build
+npm start
+```
 
-## Environment variables
+**Node:** 20+ (see `.nvmrc`)
 
-| Variable | Required? | Powers | Get it |
-| --- | --- | --- | --- |
-| `EIA_API_KEY` | Optional | Crude oil spot prices (WTI/Brent) | [eia.gov/opendata/register](https://www.eia.gov/opendata/register.php) (free) |
-| `ECONOMIST_CLIENT_ID` | Optional | Stellar Daily (Espresso-style briefs) | [developer.economist.com/docs](https://developer.economist.com/docs) — request via economistpro@economist.com |
-| `ECONOMIST_CLIENT_SECRET` | Optional | Stellar Daily auth (JWT login) | same as above |
-| `ANTHROPIC_API_KEY` | Optional | Claude AI analyst (else heuristic) | [console.anthropic.com](https://console.anthropic.com) |
-| `ANTHROPIC_MODEL` | Optional | Override Claude model | default `claude-sonnet-4-5` |
-| `NASA_API_KEY` | Optional | EPIC full-disk metadata (defaults to `DEMO_KEY`) | [api.nasa.gov](https://api.nasa.gov/) (free) |
-| `FR24_API_KEY` | Optional | Live aircraft layer on the globe | [FlightRadar24 API](https://fr24api.flightradar24.com/docs/sandbox-environment) (sandbox or production token) |
-| `GEE_SERVICE_ACCOUNT` | Optional | Google Earth Engine auth email | [Earth Engine access](https://developers.google.com/earth-engine/guides/access) |
-| `GEE_PRIVATE_KEY` | Optional | GEE service account private key (JSON PEM) | same as above |
-| `GEE_PROJECT_ID` | Optional | Google Cloud project for GEE | same as above |
+---
 
-### Stellar Daily — Economist API setup
+## Deploy to GitHub + Vercel
 
-1. Request B2B credentials from **economistpro@economist.com** (Economist Pro Operations).
-2. Add `ECONOMIST_CLIENT_ID` and `ECONOMIST_CLIENT_SECRET` to `.env.local` (or Vercel env vars).
-3. The app calls `POST /v1/auth/login` for a Bearer token, then `GET /v1/the-world-in-brief` for today's Espresso gobbets + chunks ([docs](https://developer.economist.com/docs/v1/the-world-in-brief)).
-4. Token is cached server-side (~24h); brief is cached ~30 min.
-
-**Rate-limit caveats:**
-
-- **World Bank** (macro indicators, population, governance): no key, generous limits;
-  responses are cached for 12h to stay well under any throttling.
-- **FRED / ECB** (policy rates): no key; cached 6h.
-- **EIA** (oil): free key required, **5,000 requests/hour**. Oil responses are cached
-  6h and shared across all countries (oil is global), so usage stays minimal.
-- **The Economist** (Stellar Daily): B2B API token cached ~24h; brief cached 30 min.
-- EIA "daily" spot data is **1–3 days lagged** — each figure is labelled with the
-  actual data date and is never presented as real-time.
-
-## Deploy to Vercel (via GitHub)
-
-This app is a standard Next.js project and deploys to Vercel with zero config.
-
-### 1. Push to GitHub
+### 1. Create GitHub repository
 
 ```bash
 git init
 git add -A
-git commit -m "Initial commit: Sovereign Oracle"
+git commit -m "Initial commit: Stellar"
 git branch -M main
-# create an empty repo named "Sovereign-Oracle" at https://github.com/new
-# (do NOT add a README), then:
-git remote add origin https://github.com/<your-username>/Sovereign-Oracle.git
+# Create empty repo "Stellar" at https://github.com/new
+git remote add origin https://github.com/YOUR_USERNAME/Stellar.git
 git push -u origin main
 ```
 
-### 2. Import on Vercel
+### 2. Deploy on Vercel
 
-1. Go to <https://vercel.com/new> and sign in with GitHub.
-2. **Import** the `Sovereign-Oracle` repository.
-3. Framework preset auto-detects **Next.js** — leave build/output settings as-is.
-4. (Optional, to enable the Claude analyst) add Environment Variables:
-   - `ANTHROPIC_API_KEY` = your key
-   - `ANTHROPIC_MODEL` = `claude-sonnet-4-5` (optional override)
-5. Click **Deploy**.
+1. Go to [vercel.com/new](https://vercel.com/new) → Import your GitHub repo
+2. Framework: **Next.js** (auto-detected)
+3. Add environment variables from the table above
+4. Deploy — every push to `main` redeploys automatically
 
-Every push to `main` now redeploys automatically.
+**Notes:**
+- Country API route uses `maxDuration = 60` for parallel fetches + optional Claude call
+- Server keys never reach the browser
+- Globe textures load from unpkg CDN
 
-### Notes
+---
 
-- The country API route sets `maxDuration = 60` so the parallel World Bank / Fed /
-  ECB fetches plus the AI call never hit the default serverless timeout.
-- `ANTHROPIC_API_KEY` is only read inside a server route handler, so it is never
-  exposed to the browser.
-- Node version is pinned via `.nvmrc` / `engines` (Node 20+).
-- Globe textures load from the `unpkg` CDN; no extra setup required.
+## Performance design
 
-## How it works
+- **Single `/api/maritime` call** on load (chokepoints + ports + vessels together)
+- Server-side `unstable_cache` for Brent, RSS, AIS fleet (5 min TTL)
+- VesselFinder: one LiveData download filtered per zone (not 16×)
+- Lazy-loaded panels (globe, country, corridor views)
+- Polling pauses when browser tab is hidden
+- Satellite propagation throttled; capped display count on globe
 
-| Layer | File |
-| --- | --- |
-| Country nodes (coords, ISO3, monetary bloc) | `src/lib/countries.ts` |
-| World Bank data client (+ shared latest-value helper) | `src/lib/worldbank.ts` |
-| Policy rates (FRED + ECB) | `src/lib/policyrates.ts` |
-| Crude oil spot prices (EIA) | `src/lib/oil.ts` |
-| Population (World Bank) | `src/lib/population.ts` |
-| Governance / political environment (World Bank WGI) | `src/lib/governance.ts` |
-| Stellar Daily (The Economist API + RSS fallback) | `src/lib/economist.ts` · `src/lib/news.ts` |
-| Markets Daily ticker (Yahoo Finance) | `src/lib/markets.ts` |
-| AI analyst (Claude + heuristic fallback) | `src/lib/analyst.ts` |
-| API route (data + analysis) | `src/app/api/country/[code]/route.ts` |
-| Heatmap metrics API | `src/app/api/world-metrics/route.ts` |
-| Interactive 3D globe | `src/components/GlobeView.tsx` |
-| Oracle Interstellar side-panel | `src/components/CountryPanel.tsx` |
-| Console shell / HUD | `src/app/page.tsx` |
+---
+
+## Key interactions
+
+| Action | Result |
+|---|---|
+| Click chokepoint (board/globe) | Chokepoint panel + corridor view prompt |
+| Click port (board/globe) | Port panel + harbor view prompt |
+| Click country | Stellar country dossier (right drawer) |
+| Nexus → Earthquakes | USGS events on 2D/3D map · USGS link on click |
+| Nexus → Satellites | Live orbital objects on globe |
+| Header → Oraculum Daily | News drawer |
+| Click vessel on globe | Highlights zone; selects ship |
+
+---
+
+## License
+
+Private / project use — adjust as needed for your deployment.
+
+---
 
 ## Roadmap ideas
 
-- Time-scrub to replay an indicator across years
-- Compare mode (two nations side by side)
-- Entity / relationship graph view
-- Static UN World Urbanization Prospects (WUP) import for finer urban breakdowns
+- Compare mode (two countries side by side)
+- Time-scrub historical GDP on the heatmap
+- Alert notifications when chokepoint status flips to ALERT
+- Export corridor briefs as PDF
