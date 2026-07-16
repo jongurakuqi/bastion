@@ -218,17 +218,26 @@ export function ensureVesselCircleLayers(
   if (existing && existing.type !== "circle") {
     map.removeLayer(opts.layerId);
   }
+  const paint = opts.paint ?? {};
+  const pickPaint = opts.pickPaint ?? {};
+
   if (!map.getLayer(opts.layerId)) {
     map.addLayer({
       id: opts.layerId,
       type: "circle",
       source: opts.sourceId,
-      paint: opts.paint,
+      paint,
     });
   } else {
-    map.setPaintProperty(opts.layerId, "circle-radius", opts.paint["circle-radius"] as never);
-    map.setPaintProperty(opts.layerId, "circle-color", opts.paint["circle-color"] as never);
-    map.setPaintProperty(opts.layerId, "circle-opacity", opts.paint["circle-opacity"] as never);
+    if (paint["circle-radius"] != null) {
+      map.setPaintProperty(opts.layerId, "circle-radius", paint["circle-radius"] as never);
+    }
+    if (paint["circle-color"] != null) {
+      map.setPaintProperty(opts.layerId, "circle-color", paint["circle-color"] as never);
+    }
+    if (paint["circle-opacity"] != null) {
+      map.setPaintProperty(opts.layerId, "circle-opacity", paint["circle-opacity"] as never);
+    }
     map.setPaintProperty(opts.layerId, "circle-stroke-width", 0);
     map.setPaintProperty(opts.layerId, "circle-stroke-opacity", 0);
   }
@@ -238,7 +247,7 @@ export function ensureVesselCircleLayers(
       id: opts.pickId,
       type: "circle",
       source: opts.sourceId,
-      paint: opts.pickPaint,
+      paint: pickPaint,
     });
   } else {
     map.setPaintProperty(opts.pickId, "circle-opacity", 0);
