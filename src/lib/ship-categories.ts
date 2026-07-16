@@ -20,14 +20,15 @@ export const ALL_SHIP_CATEGORIES: ShipCategory[] = [
   "other",
 ];
 
+/** Axiom Overwatch legend palette (zoomed-out dots). */
 export const SHIP_CATEGORY_COLORS: Record<ShipCategory, string> = {
-  bulk: "#8b5cf6",
-  product_tanker: "#2dd4bf",
-  chemical_tanker: "#3b82f6",
-  crude_tanker: "#eab308",
-  container: "#f97316",
-  lng_lpg: "#22d3ee",
-  other: "#64748b",
+  bulk: "#e6c23a",
+  product_tanker: "#6ec6e0",
+  chemical_tanker: "#62bdd9",
+  crude_tanker: "#7bcfe6",
+  container: "#3dcf7a",
+  lng_lpg: "#9b82e8",
+  other: "#e2e5ea",
 };
 
 export const SHIP_CATEGORY_LABELS: Record<ShipCategory, string> = {

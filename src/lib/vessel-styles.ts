@@ -22,11 +22,11 @@ export const VESSEL_KIND_LABELS: Record<VesselKind, string> = {
 };
 
 export const VESSEL_KIND_HEX: Record<VesselKind, number> = {
-  cargo: 0x8b5cf6,
-  tanker: 0xeab308,
-  container: 0xf97316,
-  lng: 0x22d3ee,
-  other: 0x64748b,
+  cargo: 0xe6c23a,
+  tanker: 0x7bcfe6,
+  container: 0x3dcf7a,
+  lng: 0x9b82e8,
+  other: 0xe2e5ea,
 };
 
 export function vesselCategoryColor(category: ShipCategory | undefined): string {

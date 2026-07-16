@@ -6,6 +6,7 @@ import {
   activeAisProvider,
   aisConfigured,
   getFleetNearZones,
+  getGlobalOverviewVessels,
   getVesselsInViewport,
   getVesselsNearZone,
   type VesselFleetSnapshot,
@@ -15,6 +16,7 @@ import {
   getGlobalCachedVessels,
   globalAisVesselCount,
 } from "@/lib/aisstream";
+import { getGlobalVesselsAxiom } from "@/lib/axiom-overwatch";
 import {
   bboxSpanKm,
   normalizeViewportBbox,
@@ -48,6 +50,12 @@ function zoneDef(zoneKey: string) {
   const port = PORT_DEFS.find((d) => d.id === zoneKey);
   return cp ?? port ?? null;
 }
+
+const getCachedAxiomGlobal = unstable_cache(
+  async () => getGlobalVesselsAxiom(),
+  ["axiom-global-overview-v1"],
+  { revalidate: 180 }
+);
 
 const getCachedZoneFleet = unstable_cache(
   async (
@@ -92,6 +100,60 @@ export async function GET(req: Request) {
   });
 
   if (global && aisConfigured()) {
+    try {
+      // Axiom dense global first — same source powering corridor live view.
+      let vessels: Awaited<ReturnType<typeof getGlobalVesselsAxiom>>["vessels"] = [];
+      let cacheSize = 0;
+      let provider: string | null = "Axiom";
+      try {
+        const cached = await getCachedAxiomGlobal();
+        vessels = cached.vessels;
+        cacheSize = cached.totalFeatures;
+        provider = cached.provider;
+      } catch {
+        const overview = await getGlobalOverviewVessels();
+        vessels = overview.vessels;
+        cacheSize = overview.cacheSize;
+        provider = overview.provider;
+      }
+
+      if (provider === "Axiom" || vessels.length > 0) {
+        if (bbox && vessels.length > 0) {
+          vessels = vessels.filter(
+            (v) =>
+              v.lat >= bbox.minLat &&
+              v.lat <= bbox.maxLat &&
+              v.lng >= bbox.minLng &&
+              v.lng <= bbox.maxLng
+          );
+        }
+        return NextResponse.json(
+          {
+            all: vessels,
+            available: vessels.length > 0 || cacheSize > 0,
+            count: vessels.length,
+            cacheSize,
+            provider,
+            global: true,
+            warming: vessels.length === 0,
+            reason:
+              vessels.length === 0
+                ? "Axiom global snapshot empty — retry shortly"
+                : undefined,
+            generatedAt: new Date().toISOString(),
+            aisConfigured: true,
+          },
+          {
+            headers: {
+              "Cache-Control": "private, max-age=60, stale-while-revalidate=180",
+            },
+          }
+        );
+      }
+    } catch {
+      /* fall through to AISStream cache */
+    }
+
     ensureGlobalAisStream();
     const vessels = bbox
       ? getGlobalCachedVessels(bbox, "global")

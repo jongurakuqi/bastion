@@ -57,12 +57,13 @@ export async function fetchViewportVessels(bbox: ViewportBbox): Promise<{
 
 export { MARITIME_AIS_RADIUS_KM, viewportBboxKey };
 
-/** Worldwide AIS from the persistent global cache. */
+/** Worldwide dense AIS — Axiom Overwatch first (server-cached). */
 export async function fetchGlobalVessels(bbox?: ViewportBbox): Promise<{
   vessels: VesselPosition[];
   available: boolean;
   cacheSize: number;
   warming?: boolean;
+  provider?: string | null;
 }> {
   const q = new URLSearchParams({ global: "1" });
   if (bbox) {
@@ -71,17 +72,19 @@ export async function fetchGlobalVessels(bbox?: ViewportBbox): Promise<{
     q.set("maxLat", String(bbox.maxLat));
     q.set("maxLng", String(bbox.maxLng));
   }
-  const res = await fetch(`/api/vessels?${q}`, { cache: "no-store" });
+  const res = await fetch(`/api/vessels?${q}`);
   const data = (await res.json()) as {
     all?: VesselPosition[];
     available?: boolean;
     cacheSize?: number;
     warming?: boolean;
+    provider?: string | null;
   };
   return {
     vessels: data.all ?? [],
     available: Boolean(data.available),
     cacheSize: data.cacheSize ?? 0,
     warming: data.warming,
+    provider: data.provider ?? null,
   };
 }

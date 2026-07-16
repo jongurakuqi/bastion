@@ -18,7 +18,7 @@ import type { GlobeLayerFlags } from "@/lib/globe-layer-flags";
 import { GLOBE_PERF } from "@/lib/globe-perf";
 import type { VesselPosition, ZoneVesselSnapshot } from "@/lib/marinetraffic";
 import { vesselsForGlobeDisplay, enforceZoneRadiusFleet } from "@/lib/fleet-utils";
-import { fetchZoneFleet } from "@/lib/maritime-fleet-client";
+import { fetchGlobalVessels, fetchZoneFleet } from "@/lib/maritime-fleet-client";
 import { type MapNode } from "@/lib/countries";
 import type { ChokepointId } from "@/lib/chokepoints";
 import type { PortId } from "@/lib/ports";
@@ -126,6 +126,7 @@ export default function Home() {
   const dismissedCorridorRef = useRef<string | null>(null);
   const [fleetByZone, setFleetByZone] = useState<Record<string, ZoneVesselSnapshot>>({});
   const [fleetAvailable, setFleetAvailable] = useState(false);
+  const [globalVessels, setGlobalVessels] = useState<VesselPosition[]>([]);
   const [selectedVesselId, setSelectedVesselId] = useState<string | null>(null);
   const [globeZoomOutToken, setGlobeZoomOutToken] = useState(0);
   const [proximityPaused, setProximityPaused] = useState(false);
@@ -191,22 +192,41 @@ export default function Home() {
 
   useVisibleInterval(loadMaritime, 15 * 60 * 1000);
 
+  /** Axiom global overview — fire immediately so dots paint without idle delay. */
+  const loadGlobalFleet = useCallback(() => {
+    if (!osirisLayers.ships) return;
+    fetchGlobalVessels()
+      .then(({ vessels, available }) => {
+        startTransition(() => {
+          if (vessels.length > 0) setGlobalVessels(vessels);
+          if (available) setFleetAvailable(true);
+        });
+      })
+      .catch(() => {});
+  }, [osirisLayers.ships]);
+
+  /** Zone fleet for corridor / MDA counts (can trail the global paint). */
   const loadFleet = useCallback(() => {
     if (!osirisLayers.ships) return;
     fetchZoneFleet()
       .then(({ byZone, available }) => {
         startTransition(() => {
           setFleetByZone(byZone);
-          setFleetAvailable(available);
+          if (available) setFleetAvailable(true);
         });
       })
       .catch(() => {});
   }, [osirisLayers.ships]);
 
   useEffect(() => {
+    loadGlobalFleet();
+  }, [loadGlobalFleet]);
+
+  useEffect(() => {
     deferUntilIdle(loadFleet);
   }, [loadFleet]);
 
+  useVisibleInterval(loadGlobalFleet, 3 * 60 * 1000);
   useVisibleInterval(loadFleet, 5 * 60 * 1000);
 
   const loadEarthquakes = useCallback(() => {
@@ -295,19 +315,22 @@ export default function Home() {
 
   const globeVessels = useMemo(() => {
     if (!osirisLayers.ships) return [];
+    // Prefer dense Axiom global snapshot for the map; zone fleet is the fallback.
+    if (globalVessels.length > 0) return globalVessels;
     return vesselsForGlobeDisplay(fleetByZone, {
       showShips: true,
       fleetAvailable,
     });
-  }, [fleetByZone, osirisLayers.ships, fleetAvailable]);
+  }, [globalVessels, fleetByZone, osirisLayers.ships, fleetAvailable]);
 
-  const selectedVessel = useMemo(
-    () =>
-      selectedVesselId
-        ? globeVessels.find((v) => v.id === selectedVesselId) ?? null
-        : null,
-    [selectedVesselId, globeVessels]
-  );
+  const selectedVessel = useMemo(() => {
+    if (!selectedVesselId) return null;
+    return (
+      globeVessels.find((v) => v.id === selectedVesselId) ??
+      globalVessels.find((v) => v.id === selectedVesselId) ??
+      null
+    );
+  }, [selectedVesselId, globeVessels, globalVessels]);
 
   const queueCorridorPrompt = useCallback((prompt: CorridorPrompt) => {
     const key = corridorPromptKey(prompt);

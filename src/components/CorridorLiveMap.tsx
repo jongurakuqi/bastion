@@ -26,9 +26,10 @@ import { useMobileViewport } from "@/lib/use-mobile-viewport";
 import { useVisibleInterval } from "@/lib/use-visible-interval";
 import { OSIRIS_MAP, satelliteRasterStyle } from "@/lib/osiris-map-config";
 import {
+  CORRIDOR_VESSEL_LAYER_IDS,
+  ensureVesselCircleLayers,
   SHIP_CORRIDOR_PICK_PAINT,
   SHIP_DOT_CORRIDOR_PAINT,
-  SHIP_DOT_CORRIDOR_SELECTED_PAINT,
 } from "@/lib/ship-icons";
 import VesselSidePanel from "@/components/VesselSidePanel";
 import { ShipCategoryIcon } from "@/components/ShipCategoryIcon";
@@ -273,91 +274,53 @@ export default function CorridorLiveMap({
 
       const ensureLayers = async () => {
         if (cancelled || !map.isStyleLoaded()) return;
-        if (map.getSource("ais-radius")) return;
 
         map.resize();
 
-        map.addSource("ais-radius", {
-          type: "geojson",
-          data: circlePolygonGeoJson(centerLat, centerLng, aisRadiusKm),
-        });
+        if (!map.getSource("ais-radius")) {
+          map.addSource("ais-radius", {
+            type: "geojson",
+            data: circlePolygonGeoJson(centerLat, centerLng, aisRadiusKm),
+          });
 
-        map.addLayer({
-          id: "ais-radius-fill",
-          type: "fill",
-          source: "ais-radius",
-          paint: {
-            "fill-color": isMobile
-              ? "rgba(56, 189, 248, 0.045)"
-              : "rgba(148, 163, 184, 0.03)",
-            "fill-outline-color": isMobile
-              ? "rgba(56, 189, 248, 0.16)"
-              : "rgba(148, 163, 184, 0.12)",
-          },
-        });
+          map.addLayer({
+            id: "ais-radius-fill",
+            type: "fill",
+            source: "ais-radius",
+            paint: {
+              "fill-color": isMobile
+                ? "rgba(56, 189, 248, 0.045)"
+                : "rgba(148, 163, 184, 0.03)",
+              "fill-outline-color": isMobile
+                ? "rgba(56, 189, 248, 0.16)"
+                : "rgba(148, 163, 184, 0.12)",
+            },
+          });
 
-        map.addLayer({
-          id: "ais-radius-line",
-          type: "line",
-          source: "ais-radius",
-          paint: {
-            "line-color": isMobile
-              ? "rgba(94, 234, 212, 0.32)"
-              : "rgba(148, 163, 184, 0.18)",
-            "line-width": isMobile ? 1.25 : 1,
-            "line-dasharray": isMobile ? [2, 2] : [3, 3],
-          },
-        });
+          map.addLayer({
+            id: "ais-radius-line",
+            type: "line",
+            source: "ais-radius",
+            paint: {
+              "line-color": isMobile
+                ? "rgba(94, 234, 212, 0.32)"
+                : "rgba(148, 163, 184, 0.18)",
+              "line-width": isMobile ? 1.25 : 1,
+              "line-dasharray": isMobile ? [2, 2] : [3, 3],
+            },
+          });
+        }
 
-        map.addSource("vessel-ships", {
-          type: "geojson",
-          data: { type: "FeatureCollection", features: [] },
-        });
-        map.addSource("vessel-focus", {
-          type: "geojson",
-          data: { type: "FeatureCollection", features: [] },
-        });
-
-        map.addLayer({
-          id: "vessel-focus-ring",
-          type: "circle",
-          source: "vessel-focus",
-          paint: {
-            "circle-radius": isMobile ? 20 : 16,
-            "circle-color": "transparent",
-            "circle-stroke-color": "rgba(148, 163, 184, 0.45)",
-            "circle-stroke-width": 1.25,
-            "circle-opacity": 0.9,
-          },
-        });
-
-        map.addLayer({
-          id: "vessel-ships",
-          type: "circle",
-          source: "vessel-ships",
+        // Always re-sync vessels — HMR / style swaps must not leave invisible layers.
+        ensureVesselCircleLayers(map, {
+          sourceId: "vessel-ships",
+          layerId: "vessel-ships",
+          pickId: "vessel-ships-pick",
           paint: SHIP_DOT_CORRIDOR_PAINT,
+          pickPaint: SHIP_CORRIDOR_PICK_PAINT,
         });
 
-        map.addLayer({
-          id: "vessel-ships-selected",
-          type: "circle",
-          source: "vessel-ships",
-          filter: [
-            "any",
-            ["==", ["get", "pinned"], true],
-            ["==", ["get", "selected"], true],
-          ],
-          paint: SHIP_DOT_CORRIDOR_SELECTED_PAINT,
-        });
-
-        map.addLayer({
-          id: "vessel-ships-pick",
-          type: "circle",
-          source: "vessel-ships",
-          paint: SHIP_CORRIDOR_PICK_PAINT,
-        });
-
-        for (const id of ["vessel-ships", "vessel-ships-selected", "vessel-ships-pick"]) {
+        for (const id of CORRIDOR_VESSEL_LAYER_IDS) {
           if (map.getLayer(id)) {
             try {
               map.moveLayer(id);
@@ -413,22 +376,9 @@ export default function CorridorLiveMap({
     if (!map || !mapReady) return;
 
     const shipsSrc = map.getSource("vessel-ships") as import("maplibre-gl").GeoJSONSource | undefined;
-    const focusSrc = map.getSource("vessel-focus") as import("maplibre-gl").GeoJSONSource | undefined;
-
     shipsSrc?.setData(geo.ships as never);
 
-    if (pinnedId && focusSrc) {
-      const ship = geo.ships.features.find((f) => f.properties?.id === pinnedId);
-      focusSrc.setData(
-        ship
-          ? ({ type: "FeatureCollection", features: [ship] } as never)
-          : ({ type: "FeatureCollection", features: [] } as never)
-      );
-    } else {
-      focusSrc?.setData({ type: "FeatureCollection", features: [] } as never);
-    }
-
-    for (const layerId of ["vessel-ships", "vessel-ships-selected", "vessel-ships-pick"]) {
+    for (const layerId of CORRIDOR_VESSEL_LAYER_IDS) {
       if (map.getLayer(layerId)) map.setFilter(layerId, categoryFilter);
     }
   }, [geo, mapReady, categoryFilter, pinnedId]);

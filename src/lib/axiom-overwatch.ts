@@ -25,6 +25,8 @@ const USER_AGENT = "StellarMaritimeConsole/1.0";
 const FRESH_MS = 72 * 60 * 60 * 1000;
 /** Hard cap per zone for map performance. */
 const MAX_PER_ZONE = 280;
+/** Global overview cap — dense Axiom packing without crushing the client. */
+const MAX_GLOBAL_OVERVIEW = 12_000;
 /** Global snapshot memory TTL. */
 const GLOBAL_TTL_MS = 4 * 60 * 1000;
 
@@ -306,4 +308,65 @@ export async function getVesselsNearZoneAxiom(
 export function axiomConfigured(): boolean {
   // Public viewport endpoint — always available unless explicitly disabled
   return process.env.AXIOM_AIS === "0" ? false : true;
+}
+
+/** Spatially thin Axiom features so the overview stays dense but fast. */
+function thinAxiomFeatures(features: AxiomFeature[], cap: number): AxiomFeature[] {
+  if (features.length <= cap) return features;
+  const cellDeg = 0.85;
+  const picked = new Map<string, AxiomFeature>();
+  for (const f of features) {
+    const coords = f.geometry?.coordinates;
+    if (!coords) continue;
+    const [lng, lat] = coords;
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue;
+    const key = `${Math.floor((lng + 180) / cellDeg)},${Math.floor((lat + 85) / cellDeg)}`;
+    if (!picked.has(key)) picked.set(key, f);
+  }
+  let list = [...picked.values()];
+  if (list.length > cap) {
+    const step = list.length / cap;
+    list = Array.from({ length: cap }, (_, i) => list[Math.floor(i * step)]);
+  } else if (list.length < cap) {
+    const seen = new Set(list);
+    for (const f of features) {
+      if (list.length >= cap) break;
+      if (seen.has(f)) continue;
+      seen.add(f);
+      list.push(f);
+    }
+  }
+  return list;
+}
+
+/**
+ * Worldwide Axiom snapshot for the zoomed-out console map.
+ * Uses the in-memory global cache so the second request is near-instant.
+ */
+export async function getGlobalVesselsAxiom(
+  cap = MAX_GLOBAL_OVERVIEW
+): Promise<{ vessels: VesselPosition[]; totalFeatures: number; provider: "Axiom" }> {
+  const features = await getAxiomGlobalFeatures();
+  const thin = thinAxiomFeatures(features, cap);
+  const vessels: VesselPosition[] = [];
+  const seen = new Set<string>();
+
+  for (const f of thin) {
+    const v = featureToVessel(f, "global", 0, 0);
+    if (!v) continue;
+    if (seen.has(v.id)) continue;
+    seen.add(v.id);
+    vessels.push({ ...v, distanceKm: 0, zoneId: "global" });
+  }
+
+  return { vessels, totalFeatures: features.length, provider: "Axiom" };
+}
+
+/** True when a warm Axiom global snapshot is already in memory. */
+export function axiomGlobalCacheReady(): boolean {
+  return Boolean(
+    g.axiomGlobalFeatures?.length &&
+      g.axiomGlobalAt &&
+      Date.now() - g.axiomGlobalAt < GLOBAL_TTL_MS
+  );
 }

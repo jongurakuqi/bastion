@@ -1,6 +1,5 @@
 import * as THREE from "three";
-import type { Group, Material, Mesh } from "three";
-import type { VesselKind } from "@/lib/marinetraffic";
+import type { Group } from "three";
 import type { ShipCategory } from "@/lib/ship-categories";
 import { vesselCategoryHex } from "@/lib/vessel-styles";
 
@@ -8,31 +7,16 @@ type MeshKey = ShipCategory | "selected";
 
 const meshCache = new Map<MeshKey, Group>();
 
-function tintEmissive(group: Group, hex: number, intensity: number) {
-  group.traverse((child) => {
-    const mesh = child as Mesh;
-    if (!mesh.isMesh) return;
-    const mat = mesh.material as Material & {
-      emissive?: THREE.Color;
-      emissiveIntensity?: number;
-    };
-    if (mat.emissive) {
-      mat.emissive.setHex(hex);
-      mat.emissiveIntensity = intensity;
-    }
-  });
-}
-
-/** Small heading arrow on the globe — color by vessel category. */
+/** Small heading arrow on the globe — matte category color, no emissive glow. */
 function buildUniformShip(colorHex: number, selected: boolean): Group {
   const group = new THREE.Group();
 
   const mat = new THREE.MeshStandardMaterial({
     color: colorHex,
-    metalness: 0.15,
-    roughness: 0.72,
-    emissive: new THREE.Color(selected ? 0xfbbf24 : 0x000000),
-    emissiveIntensity: selected ? 0.18 : 0,
+    metalness: 0.05,
+    roughness: 0.88,
+    emissive: new THREE.Color(0x000000),
+    emissiveIntensity: 0,
   });
 
   const stern = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.08, 0.14), mat);
@@ -44,19 +28,15 @@ function buildUniformShip(colorHex: number, selected: boolean): Group {
   bow.position.set(0.22, 0, 0);
   group.add(bow);
 
-  if (selected) tintEmissive(group, 0xfbbf24, 0.18);
-
-  group.scale.setScalar(selected ? 0.2 : 0.14);
+  group.scale.setScalar(selected ? 0.18 : 0.13);
   return group;
 }
 
 function prototypeFor(kind: MeshKey): Group {
   let proto = meshCache.get(kind);
   if (!proto) {
-    proto =
-      kind === "selected"
-        ? buildUniformShip(0xfef3c7, true)
-        : buildUniformShip(vesselCategoryHex(kind), false);
+    const hex = kind === "selected" ? 0xd4d4d8 : vesselCategoryHex(kind);
+    proto = buildUniformShip(hex, kind === "selected");
     proto.name = `ship-${kind}`;
     meshCache.set(kind, proto);
   }
@@ -76,5 +56,5 @@ export function shipMeshFor(
 }
 
 export function applyShipMeshAppearance(mesh: Group, selected: boolean): void {
-  mesh.scale.setScalar(selected ? 0.2 : 0.14);
+  mesh.scale.setScalar(selected ? 0.18 : 0.13);
 }

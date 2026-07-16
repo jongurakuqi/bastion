@@ -23,7 +23,8 @@ export function vesselsInBbox(vessels: VesselPosition[], bbox: ViewportBbox): Ve
 export function gridThinVessels(vessels: VesselPosition[], cap: number): VesselPosition[] {
   if (vessels.length <= cap) return vessels;
 
-  const cellDeg = 1.8;
+  // Finer grid → denser Med / Channel packing like Axiom overview.
+  const cellDeg = 1.15;
   const picked = new Map<string, VesselPosition>();
 
   for (const v of vessels) {
@@ -52,8 +53,10 @@ export function gridThinVessels(vessels: VesselPosition[], cap: number): VesselP
 }
 
 export function capForZoom(zoom: number): number {
-  if (zoom < 2) return 2_500;
-  if (zoom < 4) return 3_000;
+  // Dense enough for Axiom-style continental packing without melting the GPU.
+  if (zoom < 1.5) return 4_500;
+  if (zoom < 2.5) return 5_500;
+  if (zoom < 4) return 6_500;
   if (zoom < 6) return GLOBE_PERF.maxVesselsOnMap;
   return GLOBE_PERF.maxVesselsOnMap;
 }
@@ -71,14 +74,18 @@ export function vesselsForMapView(
   zoom: number,
   viewBbox: ViewportBbox | null
 ): VesselPosition[] {
-  let list = filterVesselsNearMaritimeZones(vessels);
   const worldOverview = zoom < WORLD_OVERVIEW_MAX_ZOOM;
 
-  if (!worldOverview && viewBbox && list.length > 500) {
-    list = vesselsInBbox(list, viewBbox);
+  // Zoomed-out: global dense dots (Axiom Overwatch overview), not zone-clipped.
+  if (worldOverview) {
+    return thinVesselsForMap(vessels, zoom);
   }
 
-  return list;
+  let list = filterVesselsNearMaritimeZones(vessels);
+  if (viewBbox && list.length > 500) {
+    list = vesselsInBbox(list, viewBbox);
+  }
+  return thinVesselsForMap(list, zoom);
 }
 
 export function categoryMapColor(category: ShipCategory): string {

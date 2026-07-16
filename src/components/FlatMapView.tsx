@@ -51,7 +51,11 @@ import {
 } from "@/lib/conflict-map-layers";
 import { registerChokepointIcons } from "@/lib/choke-map-icons";
 import { GLOBE_PERF } from "@/lib/globe-perf";
-import { fetchViewportVessels, viewportBboxKey } from "@/lib/maritime-fleet-client";
+import {
+  fetchGlobalVessels,
+  fetchViewportVessels,
+  viewportBboxKey,
+} from "@/lib/maritime-fleet-client";
 import { bboxFromMapBounds, type ViewportBbox } from "@/lib/viewport-ais";
 import { loadCountryFeatures } from "@/lib/globe-geo-client";
 import type { GlobeLayerFlags } from "@/lib/globe-layer-flags";
@@ -73,11 +77,10 @@ import { earthquakePopupHtml } from "@/lib/earthquake-ui";
 import type { EonetEvent } from "@/lib/nasa-earth";
 import type { VesselPosition } from "@/lib/marinetraffic";
 import type { ShipCategory } from "@/lib/ship-categories";
-import { shipIconId } from "@/lib/ship-icons";
 import {
+  shipIconId,
   pinVesselLayersOnTop,
-  SHIP_DOT_SHINE_PAINT,
-  SHIP_DOT_SELECTED_PAINT,
+  ensureVesselCircleLayers,
   SHIP_DOT_OVERVIEW_PAINT,
   SHIP_PICK_PAINT,
   VESSEL_LAYER_IDS,
@@ -457,11 +460,13 @@ export default function FlatMapView({
   const selectedVesselIdRef = useRef(selectedVesselId);
   selectedVesselIdRef.current = selectedVesselId;
   const [viewportVessels, setViewportVessels] = useState<VesselPosition[]>([]);
+  const [overviewVessels, setOverviewVessels] = useState<VesselPosition[]>([]);
   const [viewBbox, setViewBbox] = useState<ViewportBbox | null>(null);
   const [mapZoom, setMapZoom] = useState(2);
   const viewportFetchRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const viewportBboxKeyRef = useRef<string | null>(null);
   const viewportFetchGenRef = useRef(0);
+  const overviewFetchGenRef = useRef(0);
   const pinnedMaritimeRef = useRef<MaritimePin | null>(null);
   const hoverMaritimeRef = useRef<MaritimePin | null>(null);
   const onChokepointSelectRef = useRef(onChokepointSelect);
@@ -568,8 +573,15 @@ export default function FlatMapView({
   );
   const displayVessels = useMemo(() => {
     if (!layers.showShips) return [];
-    return vesselsForMapView(vessels, mapZoom, viewBbox);
-  }, [vessels, viewBbox, mapZoom, layers.showShips]);
+    // Prefer densest available feed (Axiom global from parent or local overview pull).
+    const source =
+      overviewVessels.length > vessels.length
+        ? overviewVessels
+        : vessels.length > 0
+          ? vessels
+          : overviewVessels;
+    return vesselsForMapView(source, mapZoom, viewBbox);
+  }, [vessels, overviewVessels, viewBbox, mapZoom, layers.showShips]);
 
   const vesselGeo = useMemo(
     () => vesselsGeoJson(displayVessels, selectedVesselId, mapZoom),
@@ -1440,62 +1452,43 @@ export default function FlatMapView({
           });
         }
 
-        if (!map.getSource("vessels")) {
-          map.addSource("vessels", { type: "geojson", data: vesselGeo });
-          map.addLayer({
-            id: "vessels-shine",
-            type: "circle",
-            source: "vessels",
-            paint: SHIP_DOT_SHINE_PAINT,
+        ensureVesselCircleLayers(map, {
+          sourceId: "vessels",
+          layerId: "vessels-layer",
+          pickId: "vessels-pick",
+          paint: SHIP_DOT_OVERVIEW_PAINT,
+          pickPaint: SHIP_PICK_PAINT,
+          emptyData: vesselGeo as GeoJSON.FeatureCollection,
+        });
+        const vesselsSrc = map.getSource("vessels") as import("maplibre-gl").GeoJSONSource | undefined;
+        vesselsSrc?.setData(vesselGeo as never);
+        pinVesselLayersOnTop(map);
+        if (!vesselHandlersRef.current) {
+          vesselHandlersRef.current = true;
+          const onVesselPick = (e: {
+            features?: import("maplibre-gl").MapGeoJSONFeature[];
+            preventDefault?: () => void;
+          }) => {
+            if (!layersRef.current.showShips) return;
+            e.preventDefault?.();
+            const id = String(e.features?.[0]?.properties?.id ?? "");
+            if (!id) return;
+            const next = selectedVesselIdRef.current === id ? null : id;
+            if (next && pinnedMaritimeRef.current) {
+              clearMaritimeStates(pinnedMaritimeRef.current);
+              pinnedMaritimeRef.current = null;
+              popupRef.current?.remove();
+            }
+            onVesselSelectRef.current?.(next);
+          };
+          map.on("click", "vessels-pick", onVesselPick);
+          map.on("touchend", "vessels-pick", onVesselPick);
+          map.on("mouseenter", "vessels-pick", () => {
+            map.getCanvas().style.cursor = "pointer";
           });
-          map.addLayer({
-            id: "vessels-layer",
-            type: "circle",
-            source: "vessels",
-            paint: SHIP_DOT_OVERVIEW_PAINT,
+          map.on("mouseleave", "vessels-pick", () => {
+            map.getCanvas().style.cursor = "";
           });
-          map.addLayer({
-            id: "vessels-selected",
-            type: "circle",
-            source: "vessels",
-            filter: ["==", ["get", "selected"], true],
-            paint: SHIP_DOT_SELECTED_PAINT,
-          });
-          map.addLayer({
-            id: "vessels-pick",
-            type: "circle",
-            source: "vessels",
-            paint: SHIP_PICK_PAINT,
-          });
-          if (map.getLayer("vessels-glow")) map.removeLayer("vessels-glow");
-          pinVesselLayersOnTop(map);
-          if (!vesselHandlersRef.current) {
-            vesselHandlersRef.current = true;
-            const onVesselPick = (e: {
-              features?: import("maplibre-gl").MapGeoJSONFeature[];
-              preventDefault?: () => void;
-            }) => {
-              if (!layersRef.current.showShips) return;
-              e.preventDefault?.();
-              const id = String(e.features?.[0]?.properties?.id ?? "");
-              if (!id) return;
-              const next = selectedVesselIdRef.current === id ? null : id;
-              if (next && pinnedMaritimeRef.current) {
-                clearMaritimeStates(pinnedMaritimeRef.current);
-                pinnedMaritimeRef.current = null;
-                popupRef.current?.remove();
-              }
-              onVesselSelectRef.current?.(next);
-            };
-            map.on("click", "vessels-pick", onVesselPick);
-            map.on("touchend", "vessels-pick", onVesselPick);
-            map.on("mouseenter", "vessels-pick", () => {
-              map.getCanvas().style.cursor = "pointer";
-            });
-            map.on("mouseleave", "vessels-pick", () => {
-              map.getCanvas().style.cursor = "";
-            });
-          }
         }
 
         if (!map.getSource("satellites")) {
@@ -1676,12 +1669,22 @@ export default function FlatMapView({
         if (projectionRef.current !== "globe") return;
         setCursorCoords({ lat: e.lngLat.lat, lng: e.lngLat.lng });
       });
+      const syncZoomState = () => {
+        setMapZoom(map.getZoom());
+        const bbox = bboxFromMapBounds(map.getBounds());
+        if (bbox) setViewBbox(bbox);
+      };
       map.on("moveend", () => {
         syncUrl();
         syncCountryLabels();
+        syncZoomState();
         if (projectionRef.current === "globe") syncHudPov();
       });
-      map.on("zoomend", syncCountryLabels);
+      map.on("zoomend", () => {
+        syncCountryLabels();
+        syncZoomState();
+      });
+      map.on("load", syncZoomState);
 
       const syncRadiusMeasure = () => {
         const src = map.getSource("radius-measure") as GeoJSONSource | undefined;
@@ -1773,10 +1776,25 @@ export default function FlatMapView({
   useEffect(() => {
     if (!mapReady || !layers.showShips) {
       setViewportVessels([]);
+      setOverviewVessels([]);
       viewportBboxKeyRef.current = null;
       return;
     }
-    // Ships come from zone-scoped parent fleet only (200 km per choke/port).
+
+    const pullOverview = () => {
+      const gen = ++overviewFetchGenRef.current;
+      void fetchGlobalVessels().then(({ vessels: list }) => {
+        if (gen !== overviewFetchGenRef.current) return;
+        if (list.length > 0) setOverviewVessels(list);
+      });
+    };
+
+    pullOverview();
+    const id = window.setInterval(pullOverview, 90_000);
+    return () => {
+      window.clearInterval(id);
+      overviewFetchGenRef.current += 1;
+    };
   }, [mapReady, layers.showShips]);
 
   useEffect(() => {

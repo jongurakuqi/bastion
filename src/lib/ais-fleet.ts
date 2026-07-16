@@ -13,13 +13,18 @@ import {
 import { MARITIME_AIS_RADIUS_KM } from "@/lib/maritime-zones";
 import {
   aisstreamConfigured,
+  ensureGlobalAisStream,
   getFleetNearZonesAisStream,
+  getGlobalCachedVessels,
   getVesselsInBboxAisStream,
   getVesselsNearZoneAisStream,
+  globalAisVesselCount,
 } from "@/lib/aisstream";
 import {
   axiomConfigured,
+  axiomGlobalCacheReady,
   getFleetNearZonesAxiom,
+  getGlobalVesselsAxiom,
   getVesselsNearZoneAxiom,
 } from "@/lib/axiom-overwatch";
 import {
@@ -246,3 +251,72 @@ export async function getVesselsInViewport(
 
   return { vessels: [], provider: null };
 }
+
+/** Worldwide dense fleet for the zoomed-out console — Axiom first, AISStream fallback. */
+export async function getGlobalOverviewVessels(): Promise<{
+  vessels: VesselPosition[];
+  provider: AisProvider;
+  cacheSize: number;
+  warming: boolean;
+  reason?: string;
+}> {
+  const pref = providerPreference();
+
+  if (pref === "axiom" || pref === "auto") {
+    if (axiomConfigured()) {
+      try {
+        const { vessels, totalFeatures } = await getGlobalVesselsAxiom();
+        if (vessels.length > 0 || pref === "axiom") {
+          return {
+            vessels,
+            provider: vessels.length > 0 ? "Axiom" : null,
+            cacheSize: totalFeatures,
+            warming: vessels.length === 0,
+            reason:
+              vessels.length === 0
+                ? "Axiom global snapshot empty — retry shortly"
+                : undefined,
+          };
+        }
+      } catch {
+        if (pref === "axiom") {
+          return {
+            vessels: [],
+            provider: null,
+            cacheSize: 0,
+            warming: true,
+            reason: "Axiom global snapshot unavailable",
+          };
+        }
+      }
+    }
+  }
+
+  if (pref === "aisstream" || pref === "auto") {
+    if (aisstreamConfigured()) {
+      ensureGlobalAisStream();
+      const vessels = getGlobalCachedVessels();
+      const cacheSize = globalAisVesselCount();
+      return {
+        vessels,
+        provider: vessels.length > 0 ? "AISStream" : null,
+        cacheSize,
+        warming: vessels.length === 0 && cacheSize < 50,
+        reason:
+          vessels.length === 0
+            ? "Global AIS cache warming — ships accumulate over 1–3 minutes"
+            : undefined,
+      };
+    }
+  }
+
+  return {
+    vessels: [],
+    provider: null,
+    cacheSize: 0,
+    warming: true,
+    reason: "No global AIS provider configured",
+  };
+}
+
+export { axiomGlobalCacheReady };

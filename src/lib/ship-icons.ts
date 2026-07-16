@@ -5,150 +5,83 @@ import {
 } from "@/lib/ship-categories";
 import { drawCategoryShipIcon, type ShipIconStyle } from "@/lib/ship-icon-draw";
 
-export const SHIP_ICON_PREFIX = "ship-icon-";
-export const SHIP_CORRIDOR_ICON_PREFIX = "ship-corridor-";
-export const VESSEL_LAYER_IDS = ["vessels-shine", "vessels-layer", "vessels-selected", "vessels-pick"] as const;
-export const CORRIDOR_VESSEL_LAYER_IDS = ["vessel-ships", "vessel-ships-selected", "vessel-ships-pick"] as const;
+export const SHIP_ICON_PREFIX = "ship-ax-";
+export const SHIP_CORRIDOR_ICON_PREFIX = "ship-axc-";
+export const VESSEL_LAYER_IDS = ["vessels-layer", "vessels-pick"] as const;
+export const CORRIDOR_VESSEL_LAYER_IDS = ["vessel-ships", "vessel-ships-pick"] as const;
 
-/** Muted steel-cyan — readable, not luminous. */
-export const VESSEL_DOT_COLOR = "#6aa6bd";
-export const VESSEL_DOT_OUTLINE = "rgba(2, 6, 23, 0.55)";
-export const VESSEL_DOT_SELECTED = "rgba(125, 211, 252, 0.85)";
-export const VESSEL_DOT_SHINE = "rgba(125, 211, 252, 1)";
+export const VESSEL_DOT_COLOR = "#6ec6e0";
+export const VESSEL_DOT_OUTLINE = "rgba(2, 6, 23, 0)";
+export const VESSEL_DOT_SELECTED = "rgba(125, 211, 252, 0)";
+export const VESSEL_DOT_SHINE = "rgba(125, 211, 252, 0)";
 
-/** Shine disabled — Axiom-style flat dots only (kept for layer id compatibility). */
-export const SHIP_DOT_SHINE_PAINT: CircleLayerSpecification["paint"] = {
-  "circle-radius": 0,
-  "circle-color": VESSEL_DOT_SHINE,
-  "circle-opacity": 0,
-  "circle-blur": 0,
-};
-
-/** Globe / overview — flat Axiom-style dots, category color, no bloom. */
+/**
+ * Zoomed-out Axiom look: tiny solid pixels, category color, zero stroke / glow.
+ * Radius is in screen px — keep ≤ ~2 at continental zoom to match Overwatch.
+ */
 export const SHIP_DOT_OVERVIEW_PAINT: CircleLayerSpecification["paint"] = {
   "circle-radius": [
     "interpolate",
     ["linear"],
     ["zoom"],
-    1,
-    1.4,
+    0.5,
+    1.05,
+    1.5,
+    1.15,
+    2.5,
+    1.35,
     4,
-    2,
-    8,
+    1.6,
+    5.5,
+    2.0,
+    7,
     2.6,
-    12,
-    3.2,
-    16,
-    3.8,
+    10,
+    3.4,
+    14,
+    4.2,
   ],
   "circle-color": ["coalesce", ["get", "color"], VESSEL_DOT_COLOR],
-  "circle-opacity": [
-    "case",
-    ["==", ["get", "selected"], true],
-    0.92,
-    0.78,
-  ],
-  "circle-stroke-width": 0.6,
-  "circle-stroke-color": VESSEL_DOT_OUTLINE,
-  "circle-stroke-opacity": 0.35,
-};
-
-/** Selection ring (overview) — only shows for selected vessel; soft at distance. */
-export const SHIP_DOT_SELECTED_PAINT: CircleLayerSpecification["paint"] = {
-  "circle-radius": [
-    "interpolate",
-    ["linear"],
-    ["zoom"],
-    1,
-    4,
-    4,
-    5.5,
-    8,
-    8,
-    12,
-    10,
-    16,
-    12,
-  ],
-  "circle-color": "transparent",
   "circle-opacity": 1,
-  "circle-stroke-width": [
-    "interpolate",
-    ["linear"],
-    ["zoom"],
-    1,
-    1,
-    8,
-    1.5,
-    14,
-    2,
-  ],
-  "circle-stroke-color": VESSEL_DOT_SELECTED,
-  "circle-stroke-opacity": [
-    "interpolate",
-    ["linear"],
-    ["zoom"],
-    1,
-    0.15,
-    6,
-    0.28,
-    12,
-    0.4,
-    16,
-    0.45,
-  ],
+  "circle-stroke-width": 0,
+  "circle-stroke-opacity": 0,
+  "circle-pitch-alignment": "map",
+  "circle-pitch-scale": "viewport",
 };
 
-/** Live corridor — flat category dots (Axiom-style). */
 export const SHIP_DOT_CORRIDOR_PAINT: CircleLayerSpecification["paint"] = {
   "circle-radius": [
     "interpolate",
     ["linear"],
     ["zoom"],
     4,
-    2.4,
+    3,
     8,
-    3.2,
+    3.8,
     12,
-    4,
+    4.6,
     16,
-    4.8,
+    5.4,
   ],
   "circle-color": ["coalesce", ["get", "color"], VESSEL_DOT_COLOR],
   "circle-opacity": [
     "case",
-    ["==", ["get", "pinned"], true],
-    0.95,
-    ["==", ["get", "selected"], true],
+    ["any", ["==", ["get", "pinned"], true], ["==", ["get", "selected"], true]],
+    0.96,
     0.9,
-    0.8,
   ],
-  "circle-stroke-width": 0.7,
-  "circle-stroke-color": VESSEL_DOT_OUTLINE,
-  "circle-stroke-opacity": 0.35,
+  "circle-stroke-width": 0,
+  "circle-stroke-opacity": 0,
 };
 
-/** Selection ring (corridor) — only shows for pinned/selected vessel. */
-export const SHIP_DOT_CORRIDOR_SELECTED_PAINT: CircleLayerSpecification["paint"] = {
-  "circle-radius": [
-    "interpolate",
-    ["linear"],
-    ["zoom"],
-    4,
-    10,
-    8,
-    13,
-    12,
-    16,
-    16,
-    18,
-  ],
-  "circle-color": "transparent",
-  "circle-opacity": 1,
-  "circle-stroke-width": 2.4,
-  "circle-stroke-color": VESSEL_DOT_SELECTED,
-  "circle-stroke-opacity": 0.55,
+/** Kept inert — no shine / selection rings. */
+export const SHIP_DOT_SHINE_PAINT: CircleLayerSpecification["paint"] = {
+  "circle-radius": 0,
+  "circle-opacity": 0,
+  "circle-stroke-width": 0,
 };
+export const SHIP_DOT_SELECTED_PAINT = SHIP_DOT_SHINE_PAINT;
+export const SHIP_DOT_CORRIDOR_SELECTED_PAINT = SHIP_DOT_SHINE_PAINT;
 
 export function shipIconId(category: ShipCategory, style: ShipIconStyle = "overview"): string {
   const prefix = style === "corridor" ? SHIP_CORRIDOR_ICON_PREFIX : SHIP_ICON_PREFIX;
@@ -159,25 +92,29 @@ export function shipIconImageData(
   category: ShipCategory,
   pixelRatio = 2,
   style: ShipIconStyle = "overview"
-): ImageData {
-  const size = (style === "corridor" ? 48 : 40) * pixelRatio;
+): { width: number; height: number; data: Uint8Array } {
+  const size = 64;
   const canvas = document.createElement("canvas");
   canvas.width = size;
   canvas.height = size;
-  const ctx = canvas.getContext("2d");
+  const ctx = canvas.getContext("2d", { alpha: true });
   if (!ctx) throw new Error("Canvas 2D unavailable");
   drawCategoryShipIcon(ctx, category, size, style);
-  return ctx.getImageData(0, 0, size, size);
+  const img = ctx.getImageData(0, 0, size, size);
+  return { width: size, height: size, data: new Uint8Array(img.data) };
 }
 
 function registerIconsForStyle(map: MapLibreMap, style: ShipIconStyle): void {
   if (typeof document === "undefined") return;
-  const dpr = typeof window !== "undefined" ? Math.min(2, window.devicePixelRatio || 1) : 2;
   for (const category of ALL_SHIP_CATEGORIES) {
     const id = shipIconId(category, style);
-    const data = shipIconImageData(category, dpr, style);
-    if (map.hasImage(id)) map.removeImage(id);
-    map.addImage(id, data, { pixelRatio: dpr });
+    try {
+      const data = shipIconImageData(category, 2, style);
+      if (map.hasImage(id)) map.removeImage(id);
+      map.addImage(id, data, { pixelRatio: 2, sdf: false });
+    } catch {
+      /* keep dots visible even if a sprite fails */
+    }
   }
 }
 
@@ -189,129 +126,125 @@ export function registerCorridorShipIconsOnMap(map: MapLibreMap): void {
   registerIconsForStyle(map, "corridor");
 }
 
-/** Globe / world map — Osiris chevrons, smaller/matte when zoomed out. */
+/** Optional heading triangles (used when symbol layer is active). */
 export const SHIP_OVERVIEW_LAYOUT: SymbolLayerSpecification["layout"] = {
   "icon-image": ["get", "icon"],
-  "icon-size": [
-    "interpolate",
-    ["linear"],
-    ["zoom"],
-    1,
-    0.18,
-    3,
-    0.24,
-    5,
-    0.34,
-    8,
-    0.46,
-    12,
-    0.58,
-    16,
-    0.7,
-  ],
-  "icon-rotate": ["get", "heading"],
+  "icon-size": ["interpolate", ["linear"], ["zoom"], 1, 0.45, 8, 0.6, 14, 0.75],
+  "icon-rotate": ["to-number", ["get", "heading"], 0],
   "icon-rotation-alignment": "map",
   "icon-allow-overlap": true,
   "icon-ignore-placement": true,
+  "icon-padding": 0,
 };
 
 export const SHIP_OVERVIEW_PAINT: SymbolLayerSpecification["paint"] = {
-  "icon-opacity": [
-    "interpolate",
-    ["linear"],
-    ["zoom"],
-    1,
-    0.42,
-    4,
-    0.55,
-    8,
-    0.72,
-    12,
-    0.85,
-    16,
-    0.92,
-  ],
+  "icon-opacity": 0.92,
 };
 
-/** Live corridor — slightly larger, still directional chevrons. */
 export const SHIP_CORRIDOR_LAYOUT: SymbolLayerSpecification["layout"] = {
   "icon-image": ["get", "icon"],
-  "icon-size": [
-    "interpolate",
-    ["linear"],
-    ["zoom"],
-    4,
-    0.48,
-    7,
-    0.58,
-    10,
-    0.7,
-    13,
-    0.82,
-    16,
-    0.92,
-  ],
-  "icon-rotate": ["get", "heading"],
+  "icon-size": ["interpolate", ["linear"], ["zoom"], 4, 0.55, 10, 0.7, 16, 0.85],
+  "icon-rotate": ["to-number", ["get", "heading"], 0],
   "icon-rotation-alignment": "map",
   "icon-allow-overlap": true,
   "icon-ignore-placement": true,
+  "icon-padding": 0,
 };
 
 export const SHIP_CORRIDOR_PAINT: SymbolLayerSpecification["paint"] = {
-  "icon-opacity": [
-    "case",
-    ["==", ["get", "pinned"], true],
-    1,
-    ["==", ["get", "selected"], true],
-    0.98,
-    0.88,
-  ],
+  "icon-opacity": 0.94,
 };
 
-/** @deprecated Use SHIP_OVERVIEW_LAYOUT */
 export const SHIP_SYMBOL_LAYOUT = SHIP_OVERVIEW_LAYOUT;
-/** @deprecated Use SHIP_OVERVIEW_PAINT */
 export const SHIP_SYMBOL_PAINT = SHIP_OVERVIEW_PAINT;
 
+/** Invisible hit target — must stay opacity 0. */
 export const SHIP_PICK_PAINT: CircleLayerSpecification["paint"] = {
-  "circle-radius": [
-    "interpolate",
-    ["linear"],
-    ["zoom"],
-    1,
-    12,
-    4,
-    16,
-    8,
-    22,
-    12,
-    28,
-    16,
-    34,
-  ],
-  "circle-color": "#ffffff",
-  "circle-opacity": 0.015,
+  "circle-radius": ["interpolate", ["linear"], ["zoom"], 1, 10, 8, 16, 16, 22],
+  "circle-color": "#000000",
+  "circle-opacity": 0,
   "circle-stroke-width": 0,
 };
 
 export const SHIP_CORRIDOR_PICK_PAINT: CircleLayerSpecification["paint"] = {
-  "circle-radius": [
-    "interpolate",
-    ["linear"],
-    ["zoom"],
-    6,
-    18,
-    10,
-    24,
-    14,
-    30,
-    16,
-    36,
-  ],
-  "circle-color": "#ffffff",
-  "circle-opacity": 0.02,
+  "circle-radius": ["interpolate", ["linear"], ["zoom"], 6, 14, 12, 20, 16, 26],
+  "circle-color": "#000000",
+  "circle-opacity": 0,
   "circle-stroke-width": 0,
 };
+
+const LEGACY_VESSEL_LAYER_IDS = [
+  "vessels-shine",
+  "vessels-selected",
+  "vessels-glow",
+  "vessel-ships-selected",
+  "vessel-focus-ring",
+] as const;
+
+export function stripLegacyVesselGlow(map: MapLibreMap): void {
+  for (const id of LEGACY_VESSEL_LAYER_IDS) {
+    if (map.getLayer(id)) map.removeLayer(id);
+  }
+  if (map.getSource("vessel-focus")) {
+    try {
+      map.removeSource("vessel-focus");
+    } catch {
+      /* in use */
+    }
+  }
+}
+
+/** Ensure vessel source + visible circle layer + invisible pick layer. */
+export function ensureVesselCircleLayers(
+  map: MapLibreMap,
+  opts: {
+    sourceId: string;
+    layerId: string;
+    pickId: string;
+    paint: CircleLayerSpecification["paint"];
+    pickPaint: CircleLayerSpecification["paint"];
+    emptyData?: GeoJSON.FeatureCollection;
+  }
+): void {
+  stripLegacyVesselGlow(map);
+  if (!map.getSource(opts.sourceId)) {
+    map.addSource(opts.sourceId, {
+      type: "geojson",
+      data: opts.emptyData ?? { type: "FeatureCollection", features: [] },
+    });
+  }
+
+  const existing = map.getLayer(opts.layerId);
+  if (existing && existing.type !== "circle") {
+    map.removeLayer(opts.layerId);
+  }
+  if (!map.getLayer(opts.layerId)) {
+    map.addLayer({
+      id: opts.layerId,
+      type: "circle",
+      source: opts.sourceId,
+      paint: opts.paint,
+    });
+  } else {
+    map.setPaintProperty(opts.layerId, "circle-radius", opts.paint["circle-radius"] as never);
+    map.setPaintProperty(opts.layerId, "circle-color", opts.paint["circle-color"] as never);
+    map.setPaintProperty(opts.layerId, "circle-opacity", opts.paint["circle-opacity"] as never);
+    map.setPaintProperty(opts.layerId, "circle-stroke-width", 0);
+    map.setPaintProperty(opts.layerId, "circle-stroke-opacity", 0);
+  }
+
+  if (!map.getLayer(opts.pickId)) {
+    map.addLayer({
+      id: opts.pickId,
+      type: "circle",
+      source: opts.sourceId,
+      paint: opts.pickPaint,
+    });
+  } else {
+    map.setPaintProperty(opts.pickId, "circle-opacity", 0);
+    map.setPaintProperty(opts.pickId, "circle-stroke-width", 0);
+  }
+}
 
 export function pinVesselLayersOnTop(map: MapLibreMap): void {
   for (const id of [...VESSEL_LAYER_IDS].reverse()) {
@@ -319,7 +252,7 @@ export function pinVesselLayersOnTop(map: MapLibreMap): void {
     try {
       map.moveLayer(id);
     } catch {
-      /* layer order race during style rebuild */
+      /* layer order race */
     }
   }
 }
