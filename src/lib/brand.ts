@@ -1,14 +1,14 @@
-/** Platform branding — single source of truth. */
+/**
+ * Platform branding — single source of truth for the Stellar Nuclear Wargame.
+ *
+ * This app is a strategic-stability analytical wargame built on open-source
+ * arsenal data.  Every performance number in the simulator comes from public
+ * sources (FAS Nuclear Notebook, SIPRI Yearbook, IISS Military Balance,
+ * CBO / CRS reports).  Nothing here is derived from classified material.
+ */
 export const BRAND = {
   name: "Stellar",
-  tagline: "Global Supply Chain Maritime Console",
-  fullTitle: "Stellar — Global Supply Chain Maritime Console",
-  userAgent: "Stellar/1.0",
-} as const;
-
-/** News drawer product name (distinct from the Stellar platform). */
-export const NEWS_PRODUCT = {
-  name: "Oraculum Daily",
-  shortLabel: "Oraculum Daily",
-  mobileLabel: "Oraculum",
+  tagline: "Nuclear Wargame",
+  fullTitle: "Stellar — Nuclear Wargame",
+  userAgent: "Stellar-Wargame/1.0",
 } as const;

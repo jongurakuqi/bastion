@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     template: `%s · ${BRAND.name}`,
   },
   description:
-    "Interactive 3D global economic console — nation assessments, maritime chokepoints, and live orbital layers.",
+    "Browser-native ICBM ballistic-trajectory simulator built on open-source arsenal data — a strategic-stability analytical wargame.",
   icons: {
     icon: [{ url: "/logo.svg", type: "image/svg+xml" }],
     apple: "/logo.svg",
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: BRAND.fullTitle,
     description:
-      "Interactive 3D global economic console — nation assessments, maritime chokepoints, and live orbital layers.",
+      "Browser-native ICBM ballistic-trajectory simulator built on open-source arsenal data — a strategic-stability analytical wargame.",
     images: [{ url: "/stellar-wordmark.png", width: 1024, height: 399, alt: BRAND.name }],
   },
 };
@@ -38,7 +38,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
-  themeColor: "#05070b",
+  themeColor: "#04060a",
   colorScheme: "dark",
 };
 
@@ -53,9 +53,7 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <head>
-        <link rel="dns-prefetch" href="https://unpkg.com" />
-        <link rel="preconnect" href="https://unpkg.com" crossOrigin="anonymous" />
-        <link rel="dns-prefetch" href="https://gibs.earthdata.nasa.gov" />
+        <link rel="dns-prefetch" href="https://demotiles.maplibre.org" />
       </head>
       <body className="min-h-full">{children}</body>
     </html>
