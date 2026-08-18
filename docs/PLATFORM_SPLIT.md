@@ -101,17 +101,30 @@ Env for maritime: AIS / Axiom / news / OFAC keys as before (see `.env.local.exam
 
 ---
 
-## 5. GitHub push checklist
+## 5. Cursor Origin hosting (primary)
+
+Codebase owner: **`stellar-1`**
+
+| Product | Origin repo | URL |
+|---------|-------------|-----|
+| Maritime | `stellar-1/stellar-maritime` | https://cursor.com/codebase/stellar-1/stellar-maritime |
+| ICBM Strategic Forces | `stellar-1/stellar-strategic-forces` | https://cursor.com/codebase/stellar-1/stellar-strategic-forces |
+
+Full operator steps: [ORIGIN_HOSTING.md](./ORIGIN_HOSTING.md)
+
+```bash
+# remotes (shared .git)
+git remote add origin-maritime https://origin.cursor.com/stellar-1/stellar-maritime.git
+git remote add origin-icbm https://origin.cursor.com/stellar-1/stellar-strategic-forces.git
+git push -u origin-maritime maritime:main
+git push -u origin-icbm main:main
+```
+
+## 5b. GitHub (optional mirror)
 
 1. `gh auth login` (or set `GH_TOKEN`)
-2. Ensure remote: `https://github.com/JonGurakuqi/Sovereign-Oracle-Platform.git` (or `Stellar-Platform`)
-3. Push both branches:
-   ```bash
-   git push -u origin main
-   git push -u origin maritime
-   ```
-4. Optional second repo for maritime-only consumers (see §1)
-5. In GitHub → About / README sections documenting both products (this file)
+2. Remote: `https://github.com/JonGurakuqi/Sovereign-Oracle-Platform.git`
+3. Push both branches; optionally **Sync from GitHub** into Origin instead of dual remotes.
 
 ---
 
