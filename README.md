@@ -8,7 +8,9 @@ Built on the UI language, MapLibre patterns, and C2 HUD of the original **Stella
 |--|--|
 | **This branch (`main`)** | ICBM Strategic Forces Simulator |
 | **Branch `maritime`** | Frozen maritime / supply-chain console |
-| **Dual-platform guide** | [docs/PLATFORM_SPLIT.md](./docs/PLATFORM_SPLIT.md) |
+| **Cursor Origin (maritime)** | [stellar-1/stellar-maritime](https://cursor.com/codebase/stellar-1/stellar-maritime) |
+| **Cursor Origin (ICBM)** | [stellar-1/stellar-strategic-forces](https://cursor.com/codebase/stellar-1/stellar-strategic-forces) |
+| **Dual-platform guide** | [docs/PLATFORM_SPLIT.md](./docs/PLATFORM_SPLIT.md) · [docs/ORIGIN_HOSTING.md](./docs/ORIGIN_HOSTING.md) |
 | **Maritime live** | [stellar-jongurakuqis-projects.vercel.app](https://stellar-jongurakuqis-projects.vercel.app/) |
 
 ---

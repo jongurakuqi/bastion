@@ -99,7 +99,7 @@ See [SCOPE_STRATEGIC_FORCES.md](./SCOPE_STRATEGIC_FORCES.md).
 - [x] Origin CLI installed (`~/.local/bin/origin`)
 - [x] `origin auth login` completed (`jgurakuqi@uet.edu.al`)
 - [x] Origin repos created (`stellar-1/stellar-maritime`, `stellar-1/stellar-strategic-forces`)
-- [ ] Origin remotes pushed
+- [x] Origin remotes pushed (`stellar-maritime` + `stellar-strategic-forces`)
 - [ ] Vercel production branch for maritime locked to maritime
 - [ ] New Vercel project for ICBM
 
