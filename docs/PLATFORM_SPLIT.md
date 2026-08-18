@@ -1,11 +1,13 @@
 # Stellar — Dual Platform Architecture
 
-This repository maintains **two products** from one git history.
+**HARD RULE:** Maritime and ICBM are completely separate on **Cursor Origin** and **Vercel**. Shared local git history is for convenience only — never mix deploys.
 
-| Product | Git branch | Local path | Live URL (Vercel) | Purpose |
-|---------|------------|------------|-------------------|---------|
-| **Stellar Maritime** | `maritime` | `/Projects/stellar-maritime` (worktree) | [stellar-jongurakuqis-projects.vercel.app](https://stellar-jongurakuqis-projects.vercel.app/) | Supply-chain / maritime OSINT console |
-| **Stellar Strategic Forces** | `main` | `/Projects/sovereign-oracle` | *new Vercel project* | ICBM / nuclear ballistic simulation platform |
+| Product | Local branch | Cursor Origin | Vercel |
+|---------|--------------|---------------|--------|
+| **Stellar Maritime** | `maritime` | [`stellar-1/stellar-maritime`](https://cursor.com/codebase/stellar-1/stellar-maritime) | Existing **`stellar`** only → [live](https://stellar-jongurakuqis-projects.vercel.app/) |
+| **Stellar Strategic Forces** | `main` | [`stellar-1/stellar-strategic-forces`](https://cursor.com/codebase/stellar-1/stellar-strategic-forces) | **NEW** project only (`stellar-strategic` / `stellar-wargame`) |
+
+Operator guide: [ORIGIN_HOSTING.md](./ORIGIN_HOSTING.md)
 
 They share ancestry (UI language, MapLibre patterns, C2 HUD chrome) but **must not be mixed in one deploy**.
 
@@ -16,22 +18,17 @@ They share ancestry (UI language, MapLibre patterns, C2 HUD chrome) but **must n
 - **Commit frozen at:** `2b4b1c0` — *Fix vessel layer paint typing for production build.*
 - **Contents:** full console (`/console`), AIS/vessels, chokepoints, ports, OFAC, satellites, country dossiers, GlobeView, etc.
 - **Worktree:** `git worktree` checkout of branch `maritime` at `../stellar-maritime`
+- **Origin home:** `stellar-1/stellar-maritime` only
 - **Do not delete this branch.** It is the source of truth for the maritime product.
 
 ### Preserve / redeploy maritime on Vercel
 
 1. In Vercel → existing project **`stellar`** (`prj_fSF1As7hg27BqJTM4EnlpcpOwrwn`)
-2. Set **Production Branch** = `maritime`
-3. Keep env vars from the maritime stack (AIS, Axiom, OFAC, etc.)
-4. Redeploy — the public maritime URL stays the maritime product
-
-Optional: create a dedicated GitHub repo `Stellar-Maritime` by pushing only the `maritime` branch:
-
-```bash
-# from sovereign-oracle, with dugite PATH if needed
-git push https://github.com/JonGurakuqi/Stellar-Maritime.git maritime:main
-```
-
+2. Connect **`stellar-maritime`** (Origin) — **not** strategic-forces
+3. Production Branch = `main` of that maritime repo
+4. Keep env vars from the maritime stack (AIS, Axiom, OFAC, etc.)
+5. Redeploy — the public maritime URL stays the maritime product
+6. **Never** point this project at ICBM `main`
 ---
 
 ## 2. Strategic Forces (ICBM) — active development on `main`
