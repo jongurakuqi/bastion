@@ -1,32 +1,31 @@
-# Stellar — Strategic Forces Simulator
+# Stellar — Strategic Forces Simulator (Environment B)
 
-Unclassified **ICBM / nuclear ballistic** simulation platform for strategic-stability analysis and education.
+Unclassified **ICBM / nuclear ballistic** simulation platform.
 
-Built on the UI language, MapLibre patterns, and C2 HUD of the original **Stellar Maritime** console — now a separate product line.
+**This Origin environment is separate from Maritime.**  
+It is built **on top of** Stellar Maritime’s UI and pattern-inheritance logic (C2 HUD, MapLibre, 2D/3D), not inside the maritime product.
 
 | | |
 |--|--|
-| **This branch (`main`)** | ICBM Strategic Forces Simulator |
-| **Branch `maritime`** | Frozen maritime / supply-chain console |
-| **Cursor Origin (maritime)** | [stellar-1/stellar-maritime](https://cursor.com/codebase/stellar-1/stellar-maritime) |
-| **Cursor Origin (ICBM)** | [stellar-1/stellar-strategic-forces](https://cursor.com/codebase/stellar-1/stellar-strategic-forces) |
-| **Dual-platform guide** | [docs/PLATFORM_SPLIT.md](./docs/PLATFORM_SPLIT.md) · [docs/ORIGIN_HOSTING.md](./docs/ORIGIN_HOSTING.md) |
-| **Maritime live** | [stellar-jongurakuqis-projects.vercel.app](https://stellar-jongurakuqis-projects.vercel.app/) |
+| **This product (B)** | ICBM Strategic Forces — [Origin](https://cursor.com/codebase/stellar-1/stellar-strategic-forces) |
+| **Foundation (A)** | Stellar Maritime — [Origin](https://cursor.com/codebase/stellar-1/stellar-maritime) · [Live](https://stellar-jongurakuqis-projects.vercel.app/) |
+| **Architecture** | [docs/DUAL_ENVIRONMENT.md](./docs/DUAL_ENVIRONMENT.md) |
+| **What we inherit from A** | [docs/PATTERN_INHERITANCE.md](./docs/PATTERN_INHERITANCE.md) |
+| **Hosting** | [docs/ORIGIN_HOSTING.md](./docs/ORIGIN_HOSTING.md) |
+| **Scope** | [docs/SCOPE_STRATEGIC_FORCES.md](./docs/SCOPE_STRATEGIC_FORCES.md) |
 
 ---
 
 ## Latest scope
 
-- Deterministic simulation clock + time scaling
-- Open-source ICBM/SLBM arsenal & launcher locations
-- Ballistic trajectories on MapLibre (plans, trails, heads, MIRV, impacts)
-- Nation colors: USA blue · Russia red · flag-aligned peers
-- **2D / 3D** projection toggle
-- High-zoom street-detail basemap (label-light C2 style)
-- Scenario sandbox with combinatorial launches
-- Explicit unclassified / non-targeting framing
+- Deterministic sim clock + time scaling
+- Open-source ICBM/SLBM arsenal & launchers
+- Nation-colored arcs (USA blue · Russia red · flag-aligned peers)
+- 2D / 3D MapLibre projection (pattern from A)
+- Street-detail basemap; restrained labels
+- Scenario sandbox; unclassified framing
 
-Maritime features (ships, ports, chokepoints, OFAC, trade routes) live **only** on branch `maritime`.
+Maritime domain (ships, ports, OFAC, chokepoints) lives **only** in Environment A.
 
 ---
 
@@ -37,22 +36,10 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
-
-If macOS `git` fails with `xcode-select`, use the bundled dugite binary (see `scripts/push-to-github.sh`) or install Xcode CLT.
-
----
-
-## Documentation
-
-| Doc | Purpose |
-|-----|---------|
-| [docs/PLATFORM_SPLIT.md](./docs/PLATFORM_SPLIT.md) | **Maritime vs ICBM**, Git branches, Vercel envs |
-| [docs/GITHUB_SETUP.md](./docs/GITHUB_SETUP.md) | Publishing to GitHub |
-| [docs/SCOPE_STRATEGIC_FORCES.md](./docs/SCOPE_STRATEGIC_FORCES.md) | Detailed ICBM product scope |
+Open http://localhost:3000/
 
 ---
 
 ## Disclaimer
 
-Open-source analytical model. Parameters from public sources. Illustrative aim points. **Not** a war plan, targeting system, or source of classified information.
+Open-source analytical model. Illustrative aim points. **Not** a war plan or targeting system.
