@@ -3,6 +3,9 @@
 /**
  * PreparednessMap — MapLibre canvas for civilian epidemic preparedness.
  * Inherits Maritime/C2 patterns: 2D/3D toggle, imperative setData, layer visibility.
+ *
+ * Hospitals: clustered global sample from /data/hospitals.geojson (best-effort —
+ * not every facility on Earth) plus scenario stress markers from the SEIR drill.
  */
 
 import { useCallback, useEffect, useImperativeHandle, useRef } from "react";
@@ -10,6 +13,10 @@ import type { GeoJSONSource, MapLayerMouseEvent, Map as MapLibreMap } from "mapl
 import "maplibre-gl/dist/maplibre-gl.css";
 
 import {
+  GLOBAL_HOSPITAL_PAINT,
+  HOSPITAL_CLUSTER_COUNT_LAYOUT,
+  HOSPITAL_CLUSTER_COUNT_PAINT,
+  HOSPITAL_CLUSTER_PAINT,
   HOSPITAL_PAINT,
   PREPAREDNESS_STYLE,
   REGION_HEAT_PAINT,
@@ -21,14 +28,28 @@ import type { WorldSnapshot } from "@/lib/preparedness/types";
 import type { LayerId } from "./LayerRail";
 import type { MapViewMode } from "./ViewModeToggle";
 
-const SRC = { regions: "pp-regions", hospitals: "pp-hospitals", supplies: "pp-supplies" } as const;
-const LYR = { regions: "pp-region-heat", hospitals: "pp-hospitals", supplies: "pp-supplies" } as const;
+const SRC = {
+  regions: "pp-regions",
+  hospitals: "pp-hospitals",
+  hospitalsGlobal: "pp-hospitals-global",
+  supplies: "pp-supplies",
+} as const;
 
-const LAYER_TO_LYR: Record<LayerId, string> = {
-  incidence: LYR.regions,
-  hospitals: LYR.hospitals,
-  supplies: LYR.supplies,
-};
+const LYR = {
+  regions: "pp-region-heat",
+  hospitals: "pp-hospitals",
+  hospitalsGlobal: "pp-hospitals-global",
+  hospitalClusters: "pp-hospital-clusters",
+  hospitalClusterCount: "pp-hospital-cluster-count",
+  supplies: "pp-supplies",
+} as const;
+
+const HOSPITAL_LYRS = [
+  LYR.hospitals,
+  LYR.hospitalsGlobal,
+  LYR.hospitalClusters,
+  LYR.hospitalClusterCount,
+] as const;
 
 const EMPTY = { type: "FeatureCollection", features: [] } as unknown as GeoJSON.GeoJSON;
 const GLOBE_MAX_ZOOM = 5.5;
@@ -72,16 +93,19 @@ function applyViewProjection(map: ProjectableMap, viewMode: MapViewMode) {
   }
 }
 
-function applyLayerVisibility(map: MapLibreMap, layers: Record<LayerId, boolean>) {
-  for (const id of Object.keys(LAYER_TO_LYR) as LayerId[]) {
-    const lyrId = LAYER_TO_LYR[id];
-    if (!map.getLayer(lyrId)) continue;
-    try {
-      map.setLayoutProperty(lyrId, "visibility", layers[id] ? "visible" : "none");
-    } catch {
-      /* ignore */
-    }
+function setVis(map: MapLibreMap, lyrId: string, on: boolean) {
+  if (!map.getLayer(lyrId)) return;
+  try {
+    map.setLayoutProperty(lyrId, "visibility", on ? "visible" : "none");
+  } catch {
+    /* ignore */
   }
+}
+
+function applyLayerVisibility(map: MapLibreMap, layers: Record<LayerId, boolean>) {
+  setVis(map, LYR.regions, layers.incidence);
+  setVis(map, LYR.supplies, layers.supplies);
+  for (const id of HOSPITAL_LYRS) setVis(map, id, layers.hospitals);
 }
 
 type Props = {
@@ -140,20 +164,66 @@ export default function PreparednessMap({
 
       const onStyleLoad = () => {
         applyViewProjection(map as ProjectableMap, viewModeRef.current);
-        for (const id of Object.values(SRC)) {
-          if (!map.getSource(id)) {
-            map.addSource(id, { type: "geojson", data: EMPTY });
-          }
+
+        if (!map.getSource(SRC.regions)) {
+          map.addSource(SRC.regions, { type: "geojson", data: EMPTY });
         }
+        if (!map.getSource(SRC.supplies)) {
+          map.addSource(SRC.supplies, { type: "geojson", data: EMPTY });
+        }
+        if (!map.getSource(SRC.hospitals)) {
+          map.addSource(SRC.hospitals, { type: "geojson", data: EMPTY });
+        }
+        // Global hospital sample — MapLibre client clustering (not millions of raw points).
+        if (!map.getSource(SRC.hospitalsGlobal)) {
+          map.addSource(SRC.hospitalsGlobal, {
+            type: "geojson",
+            data: "/data/hospitals.geojson",
+            cluster: true,
+            clusterMaxZoom: 9,
+            clusterRadius: 48,
+          });
+        }
+
         if (!map.getLayer(LYR.regions)) {
           map.addLayer({ id: LYR.regions, type: "circle", source: SRC.regions, paint: REGION_HEAT_PAINT });
         }
         if (!map.getLayer(LYR.supplies)) {
           map.addLayer({ id: LYR.supplies, type: "circle", source: SRC.supplies, paint: SUPPLY_PAINT });
         }
+        if (!map.getLayer(LYR.hospitalClusters)) {
+          map.addLayer({
+            id: LYR.hospitalClusters,
+            type: "circle",
+            source: SRC.hospitalsGlobal,
+            filter: ["has", "point_count"],
+            paint: HOSPITAL_CLUSTER_PAINT,
+          });
+        }
+        if (!map.getLayer(LYR.hospitalClusterCount)) {
+          map.addLayer({
+            id: LYR.hospitalClusterCount,
+            type: "symbol",
+            source: SRC.hospitalsGlobal,
+            filter: ["has", "point_count"],
+            layout: HOSPITAL_CLUSTER_COUNT_LAYOUT,
+            paint: HOSPITAL_CLUSTER_COUNT_PAINT,
+          });
+        }
+        if (!map.getLayer(LYR.hospitalsGlobal)) {
+          map.addLayer({
+            id: LYR.hospitalsGlobal,
+            type: "circle",
+            source: SRC.hospitalsGlobal,
+            filter: ["!", ["has", "point_count"]],
+            paint: GLOBAL_HOSPITAL_PAINT,
+          });
+        }
+        // Scenario stress markers on top of global sample.
         if (!map.getLayer(LYR.hospitals)) {
           map.addLayer({ id: LYR.hospitals, type: "circle", source: SRC.hospitals, paint: HOSPITAL_PAINT });
         }
+
         applyLayerVisibility(map, layersRef.current);
         readyRef.current = true;
         try {
@@ -184,10 +254,33 @@ export default function PreparednessMap({
       map.on("click", (e: MapLayerMouseEvent) => {
         const visibleHosp = layersRef.current.hospitals;
         const visibleInc = layersRef.current.incidence;
+
         if (visibleHosp) {
-          const hosp = map.queryRenderedFeatures(e.point, { layers: [LYR.hospitals] });
-          if (hosp[0]?.properties?.id) {
-            onHospitalPick?.(String(hosp[0].properties.id));
+          const clusters = map.queryRenderedFeatures(e.point, { layers: [LYR.hospitalClusters] });
+          if (clusters[0] && clusters[0].properties?.cluster_id != null) {
+            const source = map.getSource(SRC.hospitalsGlobal) as GeoJSONSource & {
+              getClusterExpansionZoom?: (
+                clusterId: number,
+                cb: (err: Error | null, zoom: number) => void
+              ) => void;
+            };
+            const clusterId = Number(clusters[0].properties.cluster_id);
+            const coords = (clusters[0].geometry as GeoJSON.Point).coordinates as [number, number];
+            source.getClusterExpansionZoom?.(clusterId, (err, zoom) => {
+              if (err) return;
+              map.easeTo({ center: coords, zoom });
+            });
+            return;
+          }
+
+          const stress = map.queryRenderedFeatures(e.point, { layers: [LYR.hospitals] });
+          if (stress[0]?.properties?.id) {
+            onHospitalPick?.(String(stress[0].properties.id));
+            return;
+          }
+          const global = map.queryRenderedFeatures(e.point, { layers: [LYR.hospitalsGlobal] });
+          if (global[0]?.properties?.id) {
+            onHospitalPick?.(String(global[0].properties.id));
             return;
           }
         }

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 168 40" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 168 40" fill="none" role="img" aria-label="Bastion">
   <text
     x="0"
     y="30"
@@ -7,5 +7,5 @@
     font-weight="700"
     font-family='system-ui, "Helvetica Neue", Helvetica, Arial, sans-serif'
     letter-spacing="0.14em"
-  >STELLAR</text>
+  >BASTION</text>
 </svg>

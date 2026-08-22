@@ -12,8 +12,8 @@
                   │ inherit patterns only
                   ▼
 ┌─────────────────────────────────────┐
-│  ENVIRONMENT B — Pandemic           │
-│  Preparedness (civilian)            │
+│  ENVIRONMENT B — Bastion            │
+│  Pandemic Preparedness (civilian)   │
 │  Origin: stellar-1/                 │
 │          stellar-strategic-forces   │
 │  Vercel: NEW separate project       │
@@ -35,5 +35,7 @@
 |-----|--------|
 | A Maritime | https://cursor.com/codebase/stellar-1/stellar-maritime |
 | B Preparedness | https://cursor.com/codebase/stellar-1/stellar-strategic-forces |
+
+**Product (B):** Bastion — Pandemic Preparedness Console
 
 See [PATTERN_INHERITANCE.md](./PATTERN_INHERITANCE.md) and [ORIGIN_HOSTING.md](./ORIGIN_HOSTING.md).

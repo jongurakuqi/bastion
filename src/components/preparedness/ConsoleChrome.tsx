@@ -1,7 +1,7 @@
 "use client";
 
 import { memo, useLayoutEffect, useRef } from "react";
-import StellarLogo from "@/components/StellarLogo";
+import BastionLogo from "@/components/BastionLogo";
 import { BRAND } from "@/lib/brand";
 
 /** Same chrome placement as Maritime ConsoleChrome. */
@@ -23,7 +23,7 @@ function ConsoleChrome() {
   return (
     <header ref={ref} className="stellar-console-header fixed inset-x-0 top-0 z-50">
       <div className="stellar-console-brand">
-        <StellarLogo size={18} className="text-[var(--accent)]" />
+        <BastionLogo size={18} className="text-[var(--accent)]" />
         <span className="stellar-console-tagline">{BRAND.tagline}</span>
       </div>
       <span className="stellar-console-live">

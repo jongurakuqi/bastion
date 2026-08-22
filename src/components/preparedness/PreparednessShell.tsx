@@ -2,7 +2,7 @@
 
 /**
  * PreparednessShell — Maritime C2 chrome + civilian pandemic preparedness domain.
- * Header · layer rail · tool strip · slideouts · status bar over full-bleed map.
+ * Header · layer rail · pathogen table · tool strip · slideouts · status bar over full-bleed map.
  */
 
 import dynamic from "next/dynamic";
@@ -11,6 +11,7 @@ import type { PreparednessMapHandle } from "./PreparednessMap";
 import ConsoleChrome from "./ConsoleChrome";
 import ConsoleStatusBar from "./ConsoleStatusBar";
 import LayerRail, { type LayerId } from "./LayerRail";
+import PathogenTable from "./PathogenTable";
 import ToolStrip, { type DesktopPanel } from "./ToolStrip";
 import TimeControl from "./TimeControl";
 import ScenarioPicker from "./ScenarioPicker";
@@ -27,6 +28,13 @@ import {
   type ClockState,
 } from "@/lib/preparedness/sim-clock";
 import { demoImportationWave } from "@/lib/preparedness/scenarios";
+import {
+  applyPathogenToScenario,
+  DEFAULT_PATHOGEN_ID,
+  getPathogen,
+  PATHOGENS,
+} from "@/lib/preparedness/pathogens";
+import { getWhoContext, WHO_ATTRIBUTION } from "@/lib/preparedness/who-context";
 import { snapshotAt, withPolicy } from "@/lib/preparedness/world-state";
 import type { PolicyLevers, Scenario, TimeScale } from "@/lib/preparedness/types";
 
@@ -48,8 +56,20 @@ const DEFAULT_LAYERS: Record<LayerId, boolean> = {
   supplies: true,
 };
 
+function initialEnabled(): Record<string, boolean> {
+  const out: Record<string, boolean> = {};
+  for (const p of PATHOGENS) {
+    out[p.id] = p.id === DEFAULT_PATHOGEN_ID || p.id === "influenza_seasonal" || p.id === "measles";
+  }
+  return out;
+}
+
 export default function PreparednessShell() {
-  const [scenario, setScenario] = useState<Scenario>(() => demoImportationWave());
+  const [scenario, setScenario] = useState<Scenario>(() => {
+    const base = demoImportationWave();
+    const pathogen = getPathogen(DEFAULT_PATHOGEN_ID)!;
+    return applyPathogenToScenario(base, pathogen);
+  });
   const clockRef = useRef<ClockState>(createClock({ playing: true, scale: 3600 }));
   const [hudClock, setHudClock] = useState<HudClock>({
     simTimeSec: 0,
@@ -62,6 +82,8 @@ export default function PreparednessShell() {
   const [layers, setLayers] = useState<Record<LayerId, boolean>>(DEFAULT_LAYERS);
   const [layersRailOpen, setLayersRailOpen] = useState(true);
   const [desktopSlideout, setDesktopSlideout] = useState<DesktopPanel>(null);
+  const [activePathogenId, setActivePathogenId] = useState(DEFAULT_PATHOGEN_ID);
+  const [pathogenEnabled, setPathogenEnabled] = useState<Record<string, boolean>>(initialEnabled);
 
   const mapHandleRef = useRef<PreparednessMapHandle | null>(null);
   const scenarioRef = useRef(scenario);
@@ -114,14 +136,19 @@ export default function PreparednessShell() {
     setHudClock({ simTimeSec: 0, scale: next.scale, playing: next.playing });
   }, []);
 
-  const handlePickScenario = useCallback((s: Scenario) => {
-    setScenario(s);
-    setSelectedRegionId(null);
-    setSelectedHospitalId(null);
-    const next = seek(clockRef.current, 0, performance.now());
-    clockRef.current = next;
-    setHudClock({ simTimeSec: 0, scale: next.scale, playing: next.playing });
-  }, []);
+  const handlePickScenario = useCallback(
+    (s: Scenario) => {
+      const pathogen = getPathogen(activePathogenId);
+      const nextScenario = pathogen ? applyPathogenToScenario(s, pathogen) : s;
+      setScenario(nextScenario);
+      setSelectedRegionId(null);
+      setSelectedHospitalId(null);
+      const next = seek(clockRef.current, 0, performance.now());
+      clockRef.current = next;
+      setHudClock({ simTimeSec: 0, scale: next.scale, playing: next.playing });
+    },
+    [activePathogenId]
+  );
 
   const onPolicyChange = useCallback((p: Partial<PolicyLevers>) => {
     setScenario((prev) => withPolicy(prev, p));
@@ -131,12 +158,29 @@ export default function PreparednessShell() {
     setLayers((prev) => ({ ...prev, [id]: !prev[id] }));
   }, []);
 
+  const togglePathogen = useCallback((id: string) => {
+    setPathogenEnabled((prev) => ({ ...prev, [id]: !prev[id] }));
+  }, []);
+
+  const setActivePathogen = useCallback((id: string) => {
+    const pathogen = getPathogen(id);
+    if (!pathogen) return;
+    setActivePathogenId(id);
+    setPathogenEnabled((prev) => ({ ...prev, [id]: true }));
+    setScenario((prev) => applyPathogenToScenario(prev, pathogen));
+    const next = seek(clockRef.current, 0, performance.now());
+    clockRef.current = next;
+    setHudClock({ simTimeSec: 0, scale: next.scale, playing: next.playing });
+  }, []);
+
   const handleDesktopSelect = useCallback((panel: DesktopPanel) => {
     setDesktopSlideout(panel);
   }, []);
 
+  const activePathogen = getPathogen(activePathogenId);
+  const whoContext = getWhoContext(activePathogen?.whoContextId);
   const snap = snapshotAt(scenario, hudClock.simTimeSec);
-  const dayLabel = `T+ ${formatSimTime(hudClock.simTimeSec)} · ${scenario.name}`;
+  const dayLabel = `T+ ${formatSimTime(hudClock.simTimeSec)} · ${activePathogen?.name ?? scenario.name}`;
 
   const regionRows = useMemo(() => {
     return scenario.regions
@@ -209,7 +253,16 @@ export default function PreparednessShell() {
 
       <ConsoleChrome />
 
-      <LayerRail layers={layers} onToggle={toggleLayer} visible={layersRailOpen} />
+      <div className="bastion-left-stack pointer-events-none">
+        <LayerRail layers={layers} onToggle={toggleLayer} visible={layersRailOpen} />
+        <PathogenTable
+          enabled={pathogenEnabled}
+          activeId={activePathogenId}
+          onToggle={togglePathogen}
+          onSetActive={setActivePathogen}
+          visible={layersRailOpen}
+        />
+      </div>
 
       <ToolStrip
         active={desktopSlideout}
@@ -250,6 +303,21 @@ export default function PreparednessShell() {
                   simTimeSec={hudClock.simTimeSec}
                   onReset={onReset}
                 />
+                {whoContext && (
+                  <div className="osiris-map-panel-section bastion-who-blurb">
+                    <div className="osiris-map-panel-label">WHO context</div>
+                    <p className="bastion-who-summary">{whoContext.summary}</p>
+                    <ul className="bastion-who-stats">
+                      {whoContext.stats.map((s) => (
+                        <li key={s.label}>
+                          <span>{s.label}</span>
+                          <strong>{s.value}</strong>
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="bastion-who-attr">{WHO_ATTRIBUTION}</p>
+                  </div>
+                )}
               </div>
             )}
 
@@ -318,6 +386,10 @@ export default function PreparednessShell() {
                     </li>
                   );
                 })}
+                <li className="bastion-hospital-footnote">
+                  Map also shows a clustered global hospital sample (~3.8k points). Drill stress
+                  markers above are scenario campuses only — not a complete Earth inventory.
+                </li>
               </ul>
             )}
 

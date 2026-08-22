@@ -64,7 +64,7 @@ export default function SiteFooter() {
               </li>
               <li>
                 <Link href="/console" className="hover:text-[var(--aapex-ink)]">
-                  Stellar console
+                  Bastion console
                 </Link>
               </li>
             </ul>

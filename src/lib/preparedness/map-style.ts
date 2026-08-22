@@ -133,6 +133,41 @@ export const HOSPITAL_PAINT: CircleLayerSpecification["paint"] = {
   "circle-opacity": 0.95,
 };
 
+/** Global hospital sample — unclustered points (stress-neutral teal). */
+export const GLOBAL_HOSPITAL_PAINT: CircleLayerSpecification["paint"] = {
+  "circle-radius": ["interpolate", ["linear"], ["zoom"], 0, 2.5, 5, 4, 10, 7],
+  "circle-color": "#5eead4",
+  "circle-stroke-color": "#0b1218",
+  "circle-stroke-width": 0.8,
+  "circle-opacity": 0.9,
+};
+
+export const HOSPITAL_CLUSTER_PAINT: CircleLayerSpecification["paint"] = {
+  "circle-color": [
+    "step",
+    ["get", "point_count"],
+    "#0f766e",
+    25,
+    "#14b8a6",
+    100,
+    "#5eead4",
+  ],
+  "circle-radius": ["step", ["get", "point_count"], 14, 25, 18, 100, 24],
+  "circle-opacity": 0.85,
+  "circle-stroke-color": "#042f2e",
+  "circle-stroke-width": 1.5,
+};
+
+export const HOSPITAL_CLUSTER_COUNT_LAYOUT: SymbolLayerSpecification["layout"] = {
+  "text-field": ["get", "point_count_abbreviated"],
+  "text-font": ["Open Sans Regular"],
+  "text-size": 11,
+};
+
+export const HOSPITAL_CLUSTER_COUNT_PAINT: SymbolLayerSpecification["paint"] = {
+  "text-color": "#041016",
+};
+
 export const SUPPLY_PAINT: CircleLayerSpecification["paint"] = {
   "circle-radius": ["interpolate", ["linear"], ["zoom"], 0, 3.5, 4, 6, 8, 9],
   "circle-color": "#60a5fa",

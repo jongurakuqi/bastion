@@ -5,7 +5,7 @@
 | Product | Local branch | Cursor Origin | Vercel |
 |---------|--------------|---------------|--------|
 | **Stellar Maritime** | `maritime` | [`stellar-1/stellar-maritime`](https://cursor.com/codebase/stellar-1/stellar-maritime) | Existing **`stellar`** only → [live](https://stellar-jongurakuqis-projects.vercel.app/) |
-| **Stellar Strategic Forces** | `main` | [`stellar-1/stellar-strategic-forces`](https://cursor.com/codebase/stellar-1/stellar-strategic-forces) | **NEW** project only (`stellar-strategic` / `stellar-wargame`) |
+| **Bastion (Preparedness)** | `main` | [`stellar-1/stellar-strategic-forces`](https://cursor.com/codebase/stellar-1/stellar-strategic-forces) | **NEW** project only (never existing `stellar` maritime) |
 
 Operator guide: [ORIGIN_HOSTING.md](./ORIGIN_HOSTING.md)
 
@@ -31,45 +31,47 @@ They share ancestry (UI language, MapLibre patterns, C2 HUD chrome) but **must n
 6. **Never** point this project at ICBM `main`
 ---
 
-## 2. Strategic Forces (ICBM) — active development on `main`
+## 2. Bastion — Pandemic Preparedness (Environment B) — active on `main`
 
 ### Latest scope (Aug 2026)
 
-**Product name:** Stellar — Strategic Forces Simulator  
-**Framing:** Unclassified strategic-stability / analytical wargame (not operational targeting)
+**Product name:** Bastion — Pandemic Preparedness Console  
+**Framing:** Civilian epidemic education & policy drills (not bioweapon / warfare)
+
+See [SCOPE_STRATEGIC_FORCES.md](./SCOPE_STRATEGIC_FORCES.md) for current in/out of scope.
+The former ICBM / Strategic Forces framing has been removed from this product.
 
 #### In scope
-- Browser-native **ICBM / SLBM** ballistic trajectory simulation
-- Open-source arsenal + launcher dataset (FAS / SIPRI / IISS-class public sources)
-- Deterministic sim clock with time scaling
-- Nation-colored arcs: **USA blue**, **Russia red**, others flag-aligned
-- **2D (mercator chart) / 3D (globe)** projection toggle (maritime pattern)
-- Street-detail basemap at high zoom (`CARTO dark_nolabels` + restrained country labels)
-- HUD: time control, launcher / missile inspectors, scenario picker, status bar
-- Combinatorial sandbox launches (hundreds of launcher × missile × aim combinations)
-- Epistemic disclaimers in UI and docs
+- SEIR-lite multi-region epidemic drills + pathogen catalog
+- Clustered global hospital sample + surge stress markers
+- WHO / GHO–aligned curated context themes
+- MCM logistics, policy levers, scenario picker
+- **2D / 3D** MapLibre C2 chrome parity with Maritime
 
 #### Out of scope / removed from this branch
 - Trade routes, OFAC UI, live ships, major ports board, chokepoint corridors
 - Maritime API routes and vessel/port/chokepoint lib code (live only on `maritime`)
+- ICBM / nuclear / WMD domain (removed)
+- Bioweapon framing, weaponization, attack planning
 
 #### Explicit non-goals
-- Live SSBN tracks (not publicly available — use notional patrol zones only)
-- Classified performance data / Restricted Data
-- Marketing as a Pentagon targeting system
+- Clinical decision support or official public-health authority claims
+- Literal complete coverage of every hospital on Earth
+- Live GHO OData in-browser (static WHO-aligned seed instead)
 
 #### UI lineage from maritime
 - Dark C2 console aesthetic, mono HUD typography
 - MapLibre imperative `setData` update pattern
 - 2D/3D mode switch
 - Side panels + bottom status bar composition
+- Layer rail + adjacent PathogenTable glass panel
 
 ---
 
 ## 3. Git layout
 
 ```
-sovereign-oracle/          ← main = ICBM (this checkout)
+sovereign-oracle/          ← main = Bastion preparedness (this checkout)
 stellar-maritime/          ← worktree = maritime branch (full old app)
 ```
 

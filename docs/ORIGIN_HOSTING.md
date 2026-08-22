@@ -5,7 +5,7 @@
 | Environment | Product | Origin repo | Vercel |
 |-------------|---------|-------------|--------|
 | **A** | Stellar Maritime | `stellar-1/stellar-maritime` | Existing `stellar` |
-| **B** | Pandemic Preparedness (civilian) | `stellar-1/stellar-strategic-forces` | **New** project only |
+| **B** | Bastion — Pandemic Preparedness (civilian) | `stellar-1/stellar-strategic-forces` | **New** project only |
 
 ```bash
 # A

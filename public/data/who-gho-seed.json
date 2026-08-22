@@ -1,0 +1,29 @@
+/**
+ * WHO / GHO–aligned static seed (JSON mirror of src/lib/preparedness/who-context.ts themes).
+ * Teaching snapshots only — not a live GHO OData feed.
+ * API reference: https://ghoapi.azureedge.net/api
+ */
+{
+  "attribution": "Curated from WHO / Global Health Observatory public materials. Not live surveillance.",
+  "ghoApi": "https://ghoapi.azureedge.net/api",
+  "entries": [
+    {
+      "id": "hospital_beds",
+      "title": "Hospital bed density (GHO theme)",
+      "ghoIndicators": ["WHS6_102"],
+      "sourceUrl": "https://www.who.int/data/gho"
+    },
+    {
+      "id": "measles",
+      "title": "Measles immunization (MCV1)",
+      "ghoIndicators": ["WHS4_100"],
+      "sourceUrl": "https://www.who.int/teams/immunization-vaccines-and-biologicals/diseases/measles"
+    },
+    {
+      "id": "tuberculosis",
+      "title": "Tuberculosis",
+      "ghoIndicators": ["MDG_0000000020"],
+      "sourceUrl": "https://www.who.int/teams/global-tuberculosis-programme"
+    }
+  ]
+}

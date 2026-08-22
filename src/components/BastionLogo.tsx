@@ -1,7 +1,7 @@
 "use client";
 
-/** Stellar wordmark — text only (no star mark). Same as Maritime. */
-export default function StellarLogo({
+/** Bastion wordmark — text only (no mark). Maritime-chrome parity. */
+export default function BastionLogo({
   size = 22,
   className = "",
 }: {
@@ -18,7 +18,7 @@ export default function StellarLogo({
       viewBox="0 0 168 40"
       className={`block shrink-0 leading-none ${className}`}
       role="img"
-      aria-label="Stellar"
+      aria-label="Bastion"
     >
       <text
         x={0}
@@ -29,7 +29,7 @@ export default function StellarLogo({
         fontFamily='var(--font-geist-sans), system-ui, "Helvetica Neue", Helvetica, Arial, sans-serif'
         letterSpacing="0.14em"
       >
-        STELLAR
+        BASTION
       </text>
     </svg>
   );

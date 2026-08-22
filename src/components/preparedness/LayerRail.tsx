@@ -12,7 +12,7 @@ type Props = {
 
 const ROWS: { id: LayerId; label: string; hint: string; color: string }[] = [
   { id: "incidence", label: "Incidence heat", hint: "Regional case incidence", color: "#eab308" },
-  { id: "hospitals", label: "Hospitals", hint: "Bed / ICU stress", color: "#5eead4" },
+  { id: "hospitals", label: "Hospitals", hint: "Global facilities + surge stress", color: "#5eead4" },
   { id: "supplies", label: "MCM logistics", hint: "Countermeasure stock nodes", color: "#60a5fa" },
 ];
 

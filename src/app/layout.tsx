@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     title: BRAND.fullTitle,
     description:
       "Civilian pandemic preparedness simulator — SEIR spread, hospitals, MCM logistics, and policy drills on a C2 map.",
-    images: [{ url: "/stellar-wordmark.png", width: 1024, height: 399, alt: BRAND.name }],
+    images: [{ url: "/logo.svg", width: 168, height: 40, alt: BRAND.name }],
   },
 };
 
