@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     template: `%s · ${BRAND.name}`,
   },
   description:
-    "Browser-native ICBM ballistic-trajectory simulator built on open-source arsenal data — a strategic-stability analytical wargame.",
+    "Civilian pandemic preparedness simulator — SEIR spread, hospitals, MCM logistics, and policy drills on a C2 map.",
   icons: {
     icon: [{ url: "/logo.svg", type: "image/svg+xml" }],
     apple: "/logo.svg",
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: BRAND.fullTitle,
     description:
-      "Browser-native ICBM ballistic-trajectory simulator built on open-source arsenal data — a strategic-stability analytical wargame.",
+      "Civilian pandemic preparedness simulator — SEIR spread, hospitals, MCM logistics, and policy drills on a C2 map.",
     images: [{ url: "/stellar-wordmark.png", width: 1024, height: 399, alt: BRAND.name }],
   },
 };

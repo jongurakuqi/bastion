@@ -1,10 +1,5 @@
 "use client";
 
-/**
- * ViewModeToggle — 2D (flat mercator) / 3D (globe) switch.
- * Mirrors the maritime console map-mode control pattern, restyled for C2.
- */
-
 export type MapViewMode = "2d" | "3d";
 
 type Props = {

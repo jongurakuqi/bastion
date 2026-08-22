@@ -1,54 +1,27 @@
-# Scope — Stellar Strategic Forces Simulator
+# Scope — Stellar Pandemic Preparedness (Environment B)
 
-**Status:** Active development (`main`)  
-**Audience:** Analysts, educators, media, policy researchers  
-**Classification posture:** Unclassified only · open sources · illustrative scenarios
+**Status:** Active (`main` on Origin `stellar-strategic-forces`)  
+**Framing:** Civilian education & policy drills only
 
----
+## In scope
 
-## Problem
+- Multi-region SEIR-lite model (illustrative parameters)
+- Incidence heat on map
+- Hospital bed/ICU stress
+- Abstract MCM stock logistics
+- Policy levers: distancing, school closure, travel reduction, campaign rate
+- Scenarios: importation wave, hospital surge, policy drill, sandbox
+- Maritime-inherited C2 UI (2D/3D, MapLibre, HUD)
 
-Nuclear risk is the dominant strategic anxiety, but most public tools are either effects calculators (blast rings) or entertainment games. There is little browser-native **trajectory / force-posture** software with a professional C2 UX.
+## Out of scope / refused
 
-## Solution
-
-A MapLibre-based **ballistic missile wargame** that reuses Stellar Maritime’s console craft:
-
-- Globe + chart (2D/3D)
-- Imperative high-FPS map updates
-- Dense but readable HUD
-- Scenario load / sandbox fire / inspect entity
-
-## Functional scope
-
-| Area | Capability |
-|------|------------|
-| Physics | Great-circle ground track, range-scaled apogee/flight time, boost/coast/terminal phases |
-| Forces | Public ICBM/SLBM types; silo fields, SSBN bases, bomber bases, mobile TELs |
-| Interaction | Pick launcher → aim → launch; pick in-flight missile; time scale 1× → 1 hr/s |
-| Visualization | Nation-colored arcs; impacts; MIRV footprint (terminal) |
-| Map | CARTO dark_nolabels + small vector country labels; street detail at high zoom |
-| Epistemics | On-screen disclaimer; ocean / illustrative aim points in demos |
+- Biological warfare scenarios
+- Pathogen weaponization or enhancement
+- Attack / dispersal planning
+- Lab synthesis or reverse genetics
+- ICBM / nuclear domain (removed)
 
 ## Non-goals
 
-- Operational targeting or target lists against real populated sites as product intent
-- Live nuclear submarine positions
-- Classified CEP / yield / warhead design data
-- Claiming DoD accreditation
-
-## Relationship to Maritime Stellar
-
-Maritime remains a **separate Vercel environment** on branch `maritime` (see [PLATFORM_SPLIT.md](./PLATFORM_SPLIT.md)). ICBM borrows patterns, not product surface.
-
-## Monetization posture (product note)
-
-Sell as strategic-stability / education / media viz SaaS — not as classified planning software. See conversation notes: think tanks, universities, media licenses, grants.
-
-## Changelog snapshot (Aug 2026)
-
-- Pivot root `/` to wargame; delete maritime surface from `main`
-- Freeze maritime at `2b4b1c0` on branch `maritime` + worktree `../stellar-maritime`
-- Nation color system (USA blue / RUS red)
-- Combinatorial scenarios; street-detail basemap; 2D/3D toggle
-- Professional briefing HUD language
+- Clinical decision support
+- Claiming public-health authority accuracy
