@@ -2,7 +2,7 @@
 
 /**
  * PreparednessMap — MapLibre canvas for civilian epidemic preparedness.
- * Inherits Maritime/C2 patterns: 2D/3D toggle, imperative setData, street detail.
+ * Inherits Maritime/C2 patterns: 2D/3D toggle, imperative setData, layer visibility.
  */
 
 import { useCallback, useEffect, useImperativeHandle, useRef } from "react";
@@ -18,10 +18,17 @@ import {
 import { buildLiveSources } from "@/lib/preparedness/map-features";
 import type { Scenario } from "@/lib/preparedness/types";
 import type { WorldSnapshot } from "@/lib/preparedness/types";
+import type { LayerId } from "./LayerRail";
 import type { MapViewMode } from "./ViewModeToggle";
 
 const SRC = { regions: "pp-regions", hospitals: "pp-hospitals", supplies: "pp-supplies" } as const;
 const LYR = { regions: "pp-region-heat", hospitals: "pp-hospitals", supplies: "pp-supplies" } as const;
+
+const LAYER_TO_LYR: Record<LayerId, string> = {
+  incidence: LYR.regions,
+  hospitals: LYR.hospitals,
+  supplies: LYR.supplies,
+};
 
 const EMPTY = { type: "FeatureCollection", features: [] } as unknown as GeoJSON.GeoJSON;
 const GLOBE_MAX_ZOOM = 5.5;
@@ -65,15 +72,35 @@ function applyViewProjection(map: ProjectableMap, viewMode: MapViewMode) {
   }
 }
 
+function applyLayerVisibility(map: MapLibreMap, layers: Record<LayerId, boolean>) {
+  for (const id of Object.keys(LAYER_TO_LYR) as LayerId[]) {
+    const lyrId = LAYER_TO_LYR[id];
+    if (!map.getLayer(lyrId)) continue;
+    try {
+      map.setLayoutProperty(lyrId, "visibility", layers[id] ? "visible" : "none");
+    } catch {
+      /* ignore */
+    }
+  }
+}
+
 type Props = {
   viewMode?: MapViewMode;
+  layers?: Record<LayerId, boolean>;
   onRegionPick?: (id: string) => void;
   onHospitalPick?: (id: string) => void;
   handleRef?: React.Ref<PreparednessMapHandle>;
 };
 
+const DEFAULT_LAYERS: Record<LayerId, boolean> = {
+  incidence: true,
+  hospitals: true,
+  supplies: true,
+};
+
 export default function PreparednessMap({
   viewMode = "3d",
+  layers = DEFAULT_LAYERS,
   onRegionPick,
   onHospitalPick,
   handleRef,
@@ -82,7 +109,9 @@ export default function PreparednessMap({
   const mapRef = useRef<MapLibreMap | null>(null);
   const readyRef = useRef(false);
   const viewModeRef = useRef(viewMode);
+  const layersRef = useRef(layers);
   viewModeRef.current = viewMode;
+  layersRef.current = layers;
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -125,6 +154,7 @@ export default function PreparednessMap({
         if (!map.getLayer(LYR.hospitals)) {
           map.addLayer({ id: LYR.hospitals, type: "circle", source: SRC.hospitals, paint: HOSPITAL_PAINT });
         }
+        applyLayerVisibility(map, layersRef.current);
         readyRef.current = true;
         try {
           map.resize();
@@ -152,13 +182,19 @@ export default function PreparednessMap({
       (map as unknown as { __ppZoom?: () => void }).__ppZoom = onZoom;
 
       map.on("click", (e: MapLayerMouseEvent) => {
-        const hosp = map.queryRenderedFeatures(e.point, { layers: [LYR.hospitals] });
-        if (hosp[0]?.properties?.id) {
-          onHospitalPick?.(String(hosp[0].properties.id));
-          return;
+        const visibleHosp = layersRef.current.hospitals;
+        const visibleInc = layersRef.current.incidence;
+        if (visibleHosp) {
+          const hosp = map.queryRenderedFeatures(e.point, { layers: [LYR.hospitals] });
+          if (hosp[0]?.properties?.id) {
+            onHospitalPick?.(String(hosp[0].properties.id));
+            return;
+          }
         }
-        const reg = map.queryRenderedFeatures(e.point, { layers: [LYR.regions] });
-        if (reg[0]?.properties?.id) onRegionPick?.(String(reg[0].properties.id));
+        if (visibleInc) {
+          const reg = map.queryRenderedFeatures(e.point, { layers: [LYR.regions] });
+          if (reg[0]?.properties?.id) onRegionPick?.(String(reg[0].properties.id));
+        }
       });
     })();
 
@@ -189,6 +225,12 @@ export default function PreparednessMap({
       }
     }
   }, [viewMode]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !readyRef.current) return;
+    applyLayerVisibility(map, layers);
+  }, [layers]);
 
   const renderSnapshot = useCallback((scenario: Scenario, snap: WorldSnapshot) => {
     const map = mapRef.current;

@@ -1,15 +1,18 @@
 "use client";
 
 /**
- * PreparednessShell — civilian pandemic preparedness operational picture.
- * UI/pattern inheritance from Maritime C2; domain is epidemic modeling only.
+ * PreparednessShell — Maritime C2 chrome + civilian pandemic preparedness domain.
+ * Header · layer rail · tool strip · slideouts · status bar over full-bleed map.
  */
 
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { PreparednessMapHandle } from "./PreparednessMap";
+import ConsoleChrome from "./ConsoleChrome";
+import ConsoleStatusBar from "./ConsoleStatusBar";
+import LayerRail, { type LayerId } from "./LayerRail";
+import ToolStrip, { type DesktopPanel } from "./ToolStrip";
 import TimeControl from "./TimeControl";
-import StatusBar from "./StatusBar";
 import ScenarioPicker from "./ScenarioPicker";
 import PolicyPanel from "./PolicyPanel";
 import ViewModeToggle, { type MapViewMode } from "./ViewModeToggle";
@@ -17,6 +20,7 @@ import ViewModeToggle, { type MapViewMode } from "./ViewModeToggle";
 import {
   advance,
   createClock,
+  formatSimTime,
   seek,
   setPlaying,
   setScale,
@@ -30,6 +34,20 @@ const PreparednessMap = dynamic(() => import("./PreparednessMap"), { ssr: false 
 
 type HudClock = { simTimeSec: number; scale: TimeScale; playing: boolean };
 
+const PANEL_TITLES: Record<Exclude<DesktopPanel, "layers" | null>, string> = {
+  map: "VIEW & TIME",
+  regions: "REGIONS",
+  hospitals: "HOSPITAL STRESS",
+  policy: "POLICY LEVERS",
+  scenarios: "SCENARIOS",
+};
+
+const DEFAULT_LAYERS: Record<LayerId, boolean> = {
+  incidence: true,
+  hospitals: true,
+  supplies: true,
+};
+
 export default function PreparednessShell() {
   const [scenario, setScenario] = useState<Scenario>(() => demoImportationWave());
   const clockRef = useRef<ClockState>(createClock({ playing: true, scale: 3600 }));
@@ -40,7 +58,10 @@ export default function PreparednessShell() {
   });
   const [viewMode, setViewMode] = useState<MapViewMode>("3d");
   const [selectedRegionId, setSelectedRegionId] = useState<string | null>(null);
-  const [pickerOpen, setPickerOpen] = useState(false);
+  const [selectedHospitalId, setSelectedHospitalId] = useState<string | null>(null);
+  const [layers, setLayers] = useState<Record<LayerId, boolean>>(DEFAULT_LAYERS);
+  const [layersRailOpen, setLayersRailOpen] = useState(true);
+  const [desktopSlideout, setDesktopSlideout] = useState<DesktopPanel>(null);
 
   const mapHandleRef = useRef<PreparednessMapHandle | null>(null);
   const scenarioRef = useRef(scenario);
@@ -96,6 +117,7 @@ export default function PreparednessShell() {
   const handlePickScenario = useCallback((s: Scenario) => {
     setScenario(s);
     setSelectedRegionId(null);
+    setSelectedHospitalId(null);
     const next = seek(clockRef.current, 0, performance.now());
     clockRef.current = next;
     setHudClock({ simTimeSec: 0, scale: next.scale, playing: next.playing });
@@ -105,101 +127,217 @@ export default function PreparednessShell() {
     setScenario((prev) => withPolicy(prev, p));
   }, []);
 
+  const toggleLayer = useCallback((id: LayerId) => {
+    setLayers((prev) => ({ ...prev, [id]: !prev[id] }));
+  }, []);
+
+  const handleDesktopSelect = useCallback((panel: DesktopPanel) => {
+    setDesktopSlideout(panel);
+  }, []);
+
   const snap = snapshotAt(scenario, hudClock.simTimeSec);
-  const selectedRegion = selectedRegionId
-    ? snap.regions.find((r) => r.regionId === selectedRegionId)
-    : null;
-  const selectedMeta = selectedRegionId
-    ? scenario.regions.find((r) => r.id === selectedRegionId)
-    : null;
+  const dayLabel = `T+ ${formatSimTime(hudClock.simTimeSec)} · ${scenario.name}`;
+
+  const regionRows = useMemo(() => {
+    return scenario.regions
+      .map((meta) => {
+        const st = snap.regions.find((r) => r.regionId === meta.id);
+        return {
+          id: meta.id,
+          name: meta.name,
+          country: meta.country,
+          infectious: st?.I ?? 0,
+          hospitalized: st?.hospitalized ?? 0,
+          deaths: st?.deaths ?? 0,
+          incidence: st?.incidence ?? 0,
+          lng: meta.position.lng,
+          lat: meta.position.lat,
+        };
+      })
+      .sort((a, b) => b.infectious - a.infectious);
+  }, [scenario.regions, snap.regions]);
+
+  const hospitalRows = useMemo(() => {
+    return scenario.hospitals
+      .map((h) => {
+        const st = snap.hospitals.find((x) => x.hospitalId === h.id);
+        const stress = st?.stress ?? 0;
+        return {
+          id: h.id,
+          name: h.name,
+          regionId: h.regionId,
+          beds: h.beds,
+          occupied: st?.occupiedBeds ?? 0,
+          icuOccupied: st?.occupiedIcu ?? 0,
+          icuBeds: h.icuBeds,
+          stress,
+          lng: h.position.lng,
+          lat: h.position.lat,
+        };
+      })
+      .sort((a, b) => b.stress - a.stress);
+  }, [scenario.hospitals, snap.hospitals]);
+
+  const flyTo = useCallback((lng: number, lat: number) => {
+    mapHandleRef.current?.flyToRegion(lng, lat);
+  }, []);
+
+  const slideoutTab =
+    desktopSlideout && desktopSlideout !== "layers" ? desktopSlideout : null;
 
   return (
-    <main className="wg-root">
-      <div className="wg-map-wrap">
+    <main className="relative h-[100dvh] w-screen overflow-hidden bg-[#04060a]">
+      <div className="absolute inset-0">
         <PreparednessMap
           viewMode={viewMode}
+          layers={layers}
           handleRef={mapHandleRef}
           onRegionPick={(id) => {
             setSelectedRegionId(id);
+            setDesktopSlideout("regions");
             const r = scenario.regions.find((x) => x.id === id);
-            if (r) mapHandleRef.current?.flyToRegion(r.position.lng, r.position.lat);
+            if (r) flyTo(r.position.lng, r.position.lat);
+          }}
+          onHospitalPick={(id) => {
+            setSelectedHospitalId(id);
+            setDesktopSlideout("hospitals");
+            const h = scenario.hospitals.find((x) => x.id === id);
+            if (h) flyTo(h.position.lng, h.position.lat);
           }}
         />
       </div>
 
-      <header className="wg-header">
-        <div className="wg-brand">
-          <span className="wg-brand-name">STELLAR</span>
-          <span className="wg-brand-tag">Pandemic Preparedness</span>
-        </div>
-        <div className="wg-header-right">
-          <ViewModeToggle mode={viewMode} onChange={setViewMode} />
-          <button type="button" className="wg-btn wg-btn-ghost" onClick={() => setPickerOpen(true)}>
-            Scenarios
-          </button>
-        </div>
-      </header>
+      <ConsoleChrome />
 
-      <div className="wg-time-slot">
-        <TimeControl
-          playing={hudClock.playing}
-          onPlayToggle={onPlayToggle}
-          scale={hudClock.scale}
-          onScaleChange={onScaleChange}
-          simTimeSec={hudClock.simTimeSec}
-          onReset={onReset}
-        />
-      </div>
+      <LayerRail layers={layers} onToggle={toggleLayer} visible={layersRailOpen} />
 
-      <aside className="wg-side-slot">
-        <PolicyPanel scenario={scenario} onPolicyChange={onPolicyChange} />
-        {selectedMeta && selectedRegion && (
-          <div className="wg-panel" style={{ marginTop: 10 }}>
-            <div className="wg-panel-brief-kicker">{selectedMeta.country}</div>
-            <h2 className="wg-panel-name">{selectedMeta.name}</h2>
-            <div className="wg-panel-grid">
-              <div>
-                <div className="wg-panel-label">Infectious</div>
-                <div className="wg-panel-value">{Math.round(selectedRegion.I).toLocaleString()}</div>
-              </div>
-              <div>
-                <div className="wg-panel-label">Hospitalized</div>
-                <div className="wg-panel-value">
-                  {Math.round(selectedRegion.hospitalized).toLocaleString()}
+      <ToolStrip
+        active={desktopSlideout}
+        onSelect={handleDesktopSelect}
+        layersVisible={layersRailOpen}
+        onToggleLayersRail={() => setLayersRailOpen((v) => !v)}
+      />
+
+      {slideoutTab && (
+        <aside
+          className="osiris-slideout glass-panel pointer-events-auto"
+          role="dialog"
+          aria-label={PANEL_TITLES[slideoutTab]}
+        >
+          <header className="osiris-slideout-head">
+            <h2>{PANEL_TITLES[slideoutTab]}</h2>
+            <button
+              type="button"
+              aria-label="Close panel"
+              onClick={() => setDesktopSlideout(null)}
+              className="osiris-slideout-close"
+            >
+              ×
+            </button>
+          </header>
+          <div className="osiris-slideout-body styled-scrollbar">
+            {slideoutTab === "map" && (
+              <div className="osiris-map-panel">
+                <div className="osiris-map-panel-section">
+                  <div className="osiris-map-panel-label">Projection</div>
+                  <ViewModeToggle mode={viewMode} onChange={setViewMode} />
                 </div>
+                <TimeControl
+                  playing={hudClock.playing}
+                  onPlayToggle={onPlayToggle}
+                  scale={hudClock.scale}
+                  onScaleChange={onScaleChange}
+                  simTimeSec={hudClock.simTimeSec}
+                  onReset={onReset}
+                />
               </div>
-              <div>
-                <div className="wg-panel-label">Recovered</div>
-                <div className="wg-panel-value">{Math.round(selectedRegion.R).toLocaleString()}</div>
-              </div>
-              <div>
-                <div className="wg-panel-label">Deaths</div>
-                <div className="wg-panel-value">{Math.round(selectedRegion.deaths).toLocaleString()}</div>
-              </div>
-            </div>
-          </div>
-        )}
-        {!selectedRegionId && (
-          <div className="wg-panel wg-panel-brief" style={{ marginTop: 10 }}>
-            <div className="wg-panel-brief-kicker">Briefing</div>
-            <p className="wg-panel-brief-body">
-              Civilian SEIR drill. Heat = regional incidence. Teal→amber→red hospitals show bed
-              stress. Blue markers are MCM logistics nodes. Adjust policy levers and load scenarios.
-            </p>
-          </div>
-        )}
-      </aside>
+            )}
 
-      <StatusBar
+            {slideoutTab === "regions" && (
+              <ul className="flex flex-col gap-1">
+                {regionRows.map((r) => {
+                  const on = selectedRegionId === r.id;
+                  return (
+                    <li key={r.id}>
+                      <button
+                        type="button"
+                        className={`osiris-layer-row w-full text-left ${on ? "osiris-layer-row-on" : ""}`}
+                        onClick={() => {
+                          setSelectedRegionId(r.id);
+                          flyTo(r.lng, r.lat);
+                        }}
+                      >
+                        <span className="osiris-layer-glyph" style={{ color: "#eab308" }}>
+                          ●
+                        </span>
+                        <span className="osiris-layer-copy">
+                          <span className="osiris-layer-name">
+                            {r.name}
+                            <span className="ml-1 text-[var(--accent-dim)]">· {r.country}</span>
+                          </span>
+                          <span className="osiris-layer-hint">
+                            {Math.round(r.infectious).toLocaleString()} infectious ·{" "}
+                            {Math.round(r.hospitalized).toLocaleString()} hosp ·{" "}
+                            {Math.round(r.deaths).toLocaleString()} deaths
+                          </span>
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+
+            {slideoutTab === "hospitals" && (
+              <ul className="flex flex-col gap-1">
+                {hospitalRows.map((h) => {
+                  const on = selectedHospitalId === h.id;
+                  const pct = Math.round(h.stress * 100);
+                  const color = pct >= 85 ? "#f87171" : pct >= 60 ? "#fbbf24" : "#5eead4";
+                  return (
+                    <li key={h.id}>
+                      <button
+                        type="button"
+                        className={`osiris-layer-row w-full text-left ${on ? "osiris-layer-row-on" : ""}`}
+                        onClick={() => {
+                          setSelectedHospitalId(h.id);
+                          flyTo(h.lng, h.lat);
+                        }}
+                      >
+                        <span className="osiris-layer-glyph" style={{ color }}>
+                          ●
+                        </span>
+                        <span className="osiris-layer-copy">
+                          <span className="osiris-layer-name">{h.name}</span>
+                          <span className="osiris-layer-hint">
+                            {h.occupied}/{h.beds} beds · {h.icuOccupied}/{h.icuBeds} ICU · {pct}%
+                            stress
+                          </span>
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+
+            {slideoutTab === "policy" && (
+              <PolicyPanel scenario={scenario} onPolicyChange={onPolicyChange} />
+            )}
+
+            {slideoutTab === "scenarios" && (
+              <ScenarioPicker embedded onPick={handlePickScenario} />
+            )}
+          </div>
+        </aside>
+      )}
+
+      <ConsoleStatusBar
         infectious={snap.totals.infectious}
         hospitalized={snap.totals.hospitalized}
         deaths={snap.totals.deaths}
-        supplyUnits={snap.totals.supplyUnits}
-        scenarioName={scenario.name}
-        onLoadScenario={() => setPickerOpen(true)}
+        dayLabel={dayLabel}
       />
-
-      <ScenarioPicker open={pickerOpen} onClose={() => setPickerOpen(false)} onPick={handlePickScenario} />
     </main>
   );
 }

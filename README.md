@@ -2,7 +2,7 @@
 
 Civilian **epidemic / pandemic preparedness** simulator.
 
-Built on Maritime (Environment A) **UI and pattern inheritance** — separate Origin + Vercel home.
+Built on Maritime (Environment A) **console chrome parity** (header · layer rail · tool strip · slideouts · status bar) with pandemic domain content only — separate Origin + Vercel home.
 
 | | |
 |--|--|

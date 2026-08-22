@@ -6,10 +6,10 @@ import type { TimeScale } from "@/lib/preparedness/types";
 const SCALES: { value: TimeScale; label: string }[] = [
   { value: 1, label: "1×" },
   { value: 15, label: "15×" },
-  { value: 60, label: "1 min/s" },
-  { value: 300, label: "5 min/s" },
-  { value: 900, label: "15 min/s" },
-  { value: 3600, label: "1 hr/s" },
+  { value: 60, label: "1m/s" },
+  { value: 300, label: "5m/s" },
+  { value: 900, label: "15m/s" },
+  { value: 3600, label: "1h/s" },
 ];
 
 type Props = {
@@ -21,6 +21,7 @@ type Props = {
   onReset: () => void;
 };
 
+/** Sim clock controls for Map slideout — maritime button grammar. */
 export default function TimeControl({
   playing,
   onPlayToggle,
@@ -30,27 +31,36 @@ export default function TimeControl({
   onReset,
 }: Props) {
   return (
-    <div className="wg-timectl">
-      <button type="button" className="wg-btn wg-btn-primary" onClick={onPlayToggle} aria-label={playing ? "Pause" : "Play"}>
-        {playing ? "Pause" : "Play"}
-      </button>
-      <button type="button" className="wg-btn" onClick={onReset} aria-label="Reset">
-        Reset
-      </button>
-      <div className="wg-timectl-clock">
-        <span className="wg-timectl-clock-label">T+</span>
-        <span className="wg-timectl-clock-value">{formatSimTime(simTimeSec)}</span>
+    <div className="osiris-map-panel-section">
+      <div className="osiris-map-panel-label">Simulation time</div>
+      <div className="flex items-center gap-2 font-mono text-xs text-[var(--foreground)]">
+        <span className="text-[var(--accent-dim)]">T+</span>
+        <span className="tabular-nums tracking-wide">{formatSimTime(simTimeSec)}</span>
       </div>
-      <div className="wg-timectl-scale" role="group" aria-label="Time scale">
+      <div className="map-mode-switch grid grid-cols-2 gap-2">
+        <button
+          type="button"
+          className={`map-mode-btn ${playing ? "map-mode-btn-active" : ""}`}
+          onClick={onPlayToggle}
+          aria-pressed={playing}
+        >
+          <span className="map-mode-label">{playing ? "Pause" : "Play"}</span>
+        </button>
+        <button type="button" className="map-mode-btn" onClick={onReset} aria-label="Reset">
+          <span className="map-mode-label">Reset</span>
+        </button>
+      </div>
+      <div className="osiris-map-panel-label">Time scale</div>
+      <div className="grid grid-cols-3 gap-1.5" role="group" aria-label="Time scale">
         {SCALES.map((s) => (
           <button
             key={s.value}
             type="button"
-            className={`wg-timectl-scale-btn${scale === s.value ? " is-active" : ""}`}
+            className={`map-mode-btn ${scale === s.value ? "map-mode-btn-active" : ""}`}
             aria-pressed={scale === s.value}
             onClick={() => onScaleChange(s.value)}
           >
-            {s.label}
+            <span className="map-mode-label">{s.label}</span>
           </button>
         ))}
       </div>

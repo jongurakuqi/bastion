@@ -9,8 +9,10 @@ import {
 import type { Scenario } from "@/lib/preparedness/types";
 
 type Props = {
-  open: boolean;
-  onClose: () => void;
+  /** When true, render list only (slideout). When false, full modal. */
+  embedded?: boolean;
+  open?: boolean;
+  onClose?: () => void;
   onPick: (s: Scenario) => void;
 };
 
@@ -37,7 +39,45 @@ const CHOICES: { label: string; desc: string; build: () => Scenario }[] = [
   },
 ];
 
-export default function ScenarioPicker({ open, onClose, onPick }: Props) {
+function ScenarioList({ onPick }: { onPick: (s: Scenario) => void }) {
+  return (
+    <ul className="flex flex-col gap-2">
+      {CHOICES.map((c) => (
+        <li key={c.label}>
+          <button
+            type="button"
+            className="osiris-layer-row w-full text-left"
+            onClick={() => onPick(c.build())}
+          >
+            <span className="osiris-layer-copy">
+              <span className="osiris-layer-name">{c.label}</span>
+              <span className="osiris-layer-hint">{c.desc}</span>
+            </span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export default function ScenarioPicker({ embedded, open = true, onClose, onPick }: Props) {
+  const handlePick = (s: Scenario) => {
+    onPick(s);
+    onClose?.();
+  };
+
+  if (embedded) {
+    return (
+      <div className="osiris-map-panel">
+        <ScenarioList onPick={handlePick} />
+        <p className="font-mono text-[9px] leading-relaxed text-[var(--accent-dim)]">
+          Civilian pandemic-preparedness drills only. Illustrative SEIR parameters for education and
+          policy rehearsal.
+        </p>
+      </div>
+    );
+  }
+
   if (!open) return null;
   return (
     <div className="wg-modal-backdrop" role="presentation" onClick={onClose}>
@@ -54,25 +94,8 @@ export default function ScenarioPicker({ open, onClose, onPick }: Props) {
           </button>
         </div>
         <div className="wg-modal-list">
-          {CHOICES.map((c) => (
-            <button
-              key={c.label}
-              type="button"
-              className="wg-scen-card"
-              onClick={() => {
-                onPick(c.build());
-                onClose();
-              }}
-            >
-              <div className="wg-scen-label">{c.label}</div>
-              <div className="wg-scen-desc">{c.desc}</div>
-            </button>
-          ))}
+          <ScenarioList onPick={handlePick} />
         </div>
-        <p className="wg-modal-footnote">
-          Civilian pandemic-preparedness drills only. Models use illustrative SEIR parameters for
-          education and policy rehearsal — not clinical or operational targeting of any kind.
-        </p>
       </div>
     </div>
   );

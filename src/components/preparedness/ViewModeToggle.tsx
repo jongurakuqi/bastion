@@ -7,24 +7,25 @@ type Props = {
   onChange: (mode: MapViewMode) => void;
 };
 
+/** Maritime map-mode-btn pattern — 2D / 3D projection. */
 export default function ViewModeToggle({ mode, onChange }: Props) {
   return (
-    <div className="wg-view-toggle" role="group" aria-label="Map projection">
+    <div className="map-mode-switch grid grid-cols-2 gap-2" role="group" aria-label="Map projection">
       <button
         type="button"
-        className={`wg-view-btn${mode === "2d" ? " is-active" : ""}`}
-        aria-pressed={mode === "2d"}
-        onClick={() => onChange("2d")}
-      >
-        2D
-      </button>
-      <button
-        type="button"
-        className={`wg-view-btn${mode === "3d" ? " is-active" : ""}`}
+        className={`map-mode-btn ${mode === "3d" ? "map-mode-btn-active" : ""}`}
         aria-pressed={mode === "3d"}
         onClick={() => onChange("3d")}
       >
-        3D
+        <span className="map-mode-label">3D Globe</span>
+      </button>
+      <button
+        type="button"
+        className={`map-mode-btn ${mode === "2d" ? "map-mode-btn-active" : ""}`}
+        aria-pressed={mode === "2d"}
+        onClick={() => onChange("2d")}
+      >
+        <span className="map-mode-label">2D Map</span>
       </button>
     </div>
   );

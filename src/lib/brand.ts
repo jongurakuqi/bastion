@@ -5,7 +5,7 @@
  */
 export const BRAND = {
   name: "Stellar",
-  tagline: "Pandemic Preparedness",
-  fullTitle: "Stellar — Pandemic Preparedness",
+  tagline: "Pandemic Preparedness Console",
+  fullTitle: "Stellar — Pandemic Preparedness Console",
   userAgent: "Stellar-Preparedness/1.0",
 } as const;
