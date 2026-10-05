@@ -65,11 +65,11 @@ export function demoImportationWave(): Scenario {
     "Importation wave — multi-city",
     "Civilian drill: sequential natural importations into high-connectivity metros. Practice hospital surge and MCM logistics.",
     [
-      { id: "seed1", regionId: "sgp", day: 0, initialExposed: 40, label: "Importation — Singapore" },
-      { id: "seed2", regionId: "lon", day: 3, initialExposed: 25, label: "Importation — London" },
-      { id: "seed3", regionId: "nyc", day: 5, initialExposed: 30, label: "Importation — New York" },
+      { id: "seed1", regionId: "sgp", day: 0, initialExposed: 220, label: "Importation — Singapore" },
+      { id: "seed2", regionId: "lon", day: 2, initialExposed: 180, label: "Importation — London" },
+      { id: "seed3", regionId: "nyc", day: 4, initialExposed: 200, label: "Importation — New York" },
     ],
-    { distancing: 0.2, schoolClosed: false, travelReduction: 0.1, campaignRate: 0.001 }
+    { distancing: 0.15, schoolClosed: false, travelReduction: 0.05, campaignRate: 0.0005 }
   );
 }
 
@@ -78,8 +78,8 @@ export function demoHospitalSurge(): Scenario {
     "hospital_surge",
     "Hospital surge stress test",
     "Concentrated early exposure in one metro to stress bed/ICU capacity and supply burn.",
-    [{ id: "seed_nyc", regionId: "nyc", day: 0, initialExposed: 800, label: "Cluster — New York Metro" }],
-    { distancing: 0.35, schoolClosed: true, travelReduction: 0.25, campaignRate: 0.002 }
+    [{ id: "seed_nyc", regionId: "nyc", day: 0, initialExposed: 4_500, label: "Cluster — New York Metro" }],
+    { distancing: 0.2, schoolClosed: false, travelReduction: 0.1, campaignRate: 0.001 }
   );
 }
 

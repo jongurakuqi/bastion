@@ -4,12 +4,11 @@ import { formatSimTime } from "@/lib/preparedness/sim-clock";
 import type { TimeScale } from "@/lib/preparedness/types";
 
 const SCALES: { value: TimeScale; label: string }[] = [
-  { value: 1, label: "1×" },
-  { value: 15, label: "15×" },
   { value: 60, label: "1m/s" },
-  { value: 300, label: "5m/s" },
   { value: 900, label: "15m/s" },
   { value: 3600, label: "1h/s" },
+  { value: 21600, label: "Fast" },
+  { value: 86400, label: "Very Fast" },
 ];
 
 type Props = {
@@ -19,6 +18,7 @@ type Props = {
   onScaleChange: (s: TimeScale) => void;
   simTimeSec: number;
   onReset: () => void;
+  onStressDrill?: () => void;
 };
 
 /** Sim clock controls for Map slideout — maritime button grammar. */
@@ -29,6 +29,7 @@ export default function TimeControl({
   onScaleChange,
   simTimeSec,
   onReset,
+  onStressDrill,
 }: Props) {
   return (
     <div className="osiris-map-panel-section">
@@ -50,6 +51,15 @@ export default function TimeControl({
           <span className="map-mode-label">Reset</span>
         </button>
       </div>
+      {onStressDrill && (
+        <button
+          type="button"
+          className="map-mode-btn map-mode-btn-active bastion-stress-drill-btn"
+          onClick={onStressDrill}
+        >
+          <span className="map-mode-label">Run stress drill</span>
+        </button>
+      )}
       <div className="osiris-map-panel-label">Time scale</div>
       <div className="grid grid-cols-3 gap-1.5" role="group" aria-label="Time scale">
         {SCALES.map((s) => (
@@ -64,6 +74,9 @@ export default function TimeControl({
           </button>
         ))}
       </div>
+      <p className="bastion-focus-cities-hint" style={{ marginTop: 6 }}>
+        Fast = 6h/s · Very Fast = 1 day/s — heat &amp; hospital stress should shift within seconds.
+      </p>
     </div>
   );
 }

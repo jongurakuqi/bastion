@@ -26,10 +26,6 @@ function ConsoleChrome() {
         <BastionLogo size={18} className="text-[var(--accent)]" />
         <span className="stellar-console-tagline">{BRAND.tagline}</span>
       </div>
-      <span className="stellar-console-live">
-        <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
-        LIVE
-      </span>
     </header>
   );
 }

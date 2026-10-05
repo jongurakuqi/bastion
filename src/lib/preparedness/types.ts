@@ -7,7 +7,8 @@ export type LatLng = { lat: number; lng: number };
 export type SimTime = number; // seconds from scenario t0
 export type EntityId = string;
 
-export type TimeScale = 1 | 15 | 60 | 300 | 900 | 3600;
+/** Sim seconds advanced per wall-clock second. Includes Fast (6h/s) and Very Fast (1d/s). */
+export type TimeScale = 1 | 15 | 60 | 300 | 900 | 3600 | 21600 | 86400;
 
 export type RegionId = string;
 

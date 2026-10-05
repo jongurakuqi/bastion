@@ -2520,6 +2520,203 @@ body {
   opacity: 0.8;
 }
 
+/* City focus inspector */
+.bastion-city-panel {
+  position: fixed;
+  top: calc(var(--console-chrome-h, 44px) + 10px);
+  right: 58px;
+  z-index: 250;
+  width: min(300px, calc(100vw - 90px));
+  max-height: calc(100dvh - var(--console-chrome-h, 44px) - var(--status-bar-h, 22px) - 28px);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: right 0.18s ease-out;
+}
+
+.bastion-city-panel-shifted {
+  right: calc(58px + min(320px, calc(100vw - 90px)) + 10px);
+}
+
+.bastion-city-panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 12px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.bastion-city-kicker {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent-dim);
+  margin-bottom: 2px;
+}
+
+.bastion-city-title {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+}
+
+.bastion-city-sub {
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  color: var(--accent-dim);
+}
+
+.bastion-city-panel-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 10px 12px 12px;
+}
+
+.bastion-city-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 10px;
+  margin: 0 0 12px;
+}
+
+.bastion-city-stats dt {
+  font-family: var(--font-mono);
+  font-size: 7px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent-dim);
+}
+
+.bastion-city-stats dd {
+  margin: 2px 0 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.bastion-city-block {
+  margin-bottom: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.bastion-city-stress-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0;
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+
+.bastion-city-stress-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.bastion-city-stress-meta {
+  margin-left: auto;
+  font-size: 8px;
+  color: var(--accent-dim);
+}
+
+.bastion-city-bar {
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(94, 234, 212, 0.12);
+  overflow: hidden;
+}
+
+.bastion-city-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.35s ease;
+}
+
+.bastion-city-pathogen-name {
+  margin: 4px 0 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.bastion-city-pathogen-blurb {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  line-height: 1.4;
+  color: var(--foreground);
+  opacity: 0.8;
+}
+
+.bastion-city-footnote {
+  margin: 0 0 10px;
+  font-family: var(--font-mono);
+  font-size: 7px;
+  letter-spacing: 0.03em;
+  line-height: 1.4;
+  color: var(--accent-dim);
+  opacity: 0.85;
+}
+
+.bastion-city-refocus {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid rgba(94, 234, 212, 0.28);
+  border-radius: 8px;
+  background: rgba(94, 234, 212, 0.08);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.bastion-city-refocus:hover {
+  background: rgba(94, 234, 212, 0.16);
+}
+
+.bastion-focus-cities {
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+
+.bastion-focus-cities-hint {
+  margin: 0 0 8px;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  color: var(--accent-dim);
+  line-height: 1.35;
+}
+
+.bastion-stress-drill-btn {
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+.bastion-focus-city-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: min(36vh, 320px);
+  overflow-y: auto;
+}
+
 .osiris-layer-panel {
   display: flex;
   flex-direction: column;
@@ -2550,11 +2747,11 @@ body {
   color: var(--accent-dim);
 }
 
-.osiris-layer-panel-scroll {
+  .osiris-layer-panel-scroll {
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 6px 0 8px;
-  max-height: min(28vh, 220px);
+  max-height: min(36vh, 300px);
 }
 
 .osiris-layer-group-head {
@@ -2967,6 +3164,7 @@ body {
   }
 
   .bastion-left-stack,
+  .bastion-city-panel,
   .osiris-layer-rail,
   .osiris-tool-strip,
   .osiris-slideout {

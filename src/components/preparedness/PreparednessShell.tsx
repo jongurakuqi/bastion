@@ -6,7 +6,7 @@
  */
 
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { PreparednessMapHandle } from "./PreparednessMap";
 import ConsoleChrome from "./ConsoleChrome";
 import ConsoleStatusBar from "./ConsoleStatusBar";
@@ -17,6 +17,7 @@ import TimeControl from "./TimeControl";
 import ScenarioPicker from "./ScenarioPicker";
 import PolicyPanel from "./PolicyPanel";
 import ViewModeToggle, { type MapViewMode } from "./ViewModeToggle";
+import CityDetailPanel from "./CityDetailPanel";
 
 import {
   advance,
@@ -27,7 +28,7 @@ import {
   setScale,
   type ClockState,
 } from "@/lib/preparedness/sim-clock";
-import { demoImportationWave } from "@/lib/preparedness/scenarios";
+import { demoHospitalSurge, demoImportationWave } from "@/lib/preparedness/scenarios";
 import {
   applyPathogenToScenario,
   DEFAULT_PATHOGEN_ID,
@@ -36,9 +37,13 @@ import {
 } from "@/lib/preparedness/pathogens";
 import { getWhoContext, WHO_ATTRIBUTION } from "@/lib/preparedness/who-context";
 import { snapshotAt, withPolicy } from "@/lib/preparedness/world-state";
+import { MAJOR_CITIES, getMajorCity } from "@/lib/preparedness/major-cities";
+import { computeCityMetrics } from "@/lib/preparedness/map-features";
 import type { PolicyLevers, Scenario, TimeScale } from "@/lib/preparedness/types";
 
-const PreparednessMap = dynamic(() => import("./PreparednessMap"), { ssr: false });
+const PreparednessMap = dynamic(() => import("./PreparednessMap"), {
+  ssr: false,
+});
 
 type HudClock = { simTimeSec: number; scale: TimeScale; playing: boolean };
 
@@ -54,6 +59,8 @@ const DEFAULT_LAYERS: Record<LayerId, boolean> = {
   incidence: true,
   hospitals: true,
   supplies: true,
+  cities: true,
+  mobility: true,
 };
 
 function initialEnabled(): Record<string, boolean> {
@@ -70,15 +77,17 @@ export default function PreparednessShell() {
     const pathogen = getPathogen(DEFAULT_PATHOGEN_ID)!;
     return applyPathogenToScenario(base, pathogen);
   });
-  const clockRef = useRef<ClockState>(createClock({ playing: true, scale: 3600 }));
+  const clockRef = useRef<ClockState>(createClock({ playing: true, scale: 21600 }));
   const [hudClock, setHudClock] = useState<HudClock>({
     simTimeSec: 0,
-    scale: 3600,
+    scale: 21600,
     playing: true,
   });
+  const lastMapDayRef = useRef(-1);
   const [viewMode, setViewMode] = useState<MapViewMode>("3d");
   const [selectedRegionId, setSelectedRegionId] = useState<string | null>(null);
   const [selectedHospitalId, setSelectedHospitalId] = useState<string | null>(null);
+  const [selectedCityId, setSelectedCityId] = useState<string | null>(null);
   const [layers, setLayers] = useState<Record<LayerId, boolean>>(DEFAULT_LAYERS);
   const [layersRailOpen, setLayersRailOpen] = useState(true);
   const [desktopSlideout, setDesktopSlideout] = useState<DesktopPanel>(null);
@@ -95,13 +104,19 @@ export default function PreparednessShell() {
     let raf = 0;
     let mounted = true;
     let lastHud = 0;
+    let lastMap = 0;
     const frame = (nowMs: number) => {
       if (!mounted) return;
       const advanced = advance(clockRef.current, nowMs);
       clockRef.current = advanced;
-      const snap = snapshotAt(scenarioRef.current, advanced.simTimeSec);
-      mapHandleRef.current?.renderSnapshot(scenarioRef.current, snap);
-      if (nowMs - lastHud > 240) {
+      // Map layers refresh on a short cadence so incidence/hospital paint tracks the clock.
+      if (nowMs - lastMap > 90 || lastMapDayRef.current < 0) {
+        lastMap = nowMs;
+        lastMapDayRef.current = Math.floor(advanced.simTimeSec / 2_160);
+        const snap = snapshotAt(scenarioRef.current, advanced.simTimeSec);
+        mapHandleRef.current?.renderSnapshot(scenarioRef.current, snap);
+      }
+      if (nowMs - lastHud > 160) {
         lastHud = nowMs;
         setHudClock({
           simTimeSec: advanced.simTimeSec,
@@ -121,18 +136,27 @@ export default function PreparednessShell() {
   const onPlayToggle = useCallback(() => {
     const next = setPlaying(clockRef.current, !clockRef.current.playing, performance.now());
     clockRef.current = next;
-    setHudClock({ simTimeSec: next.simTimeSec, scale: next.scale, playing: next.playing });
+    setHudClock({
+      simTimeSec: next.simTimeSec,
+      scale: next.scale,
+      playing: next.playing,
+    });
   }, []);
 
   const onScaleChange = useCallback((s: TimeScale) => {
     const next = setScale(clockRef.current, s);
     clockRef.current = next;
-    setHudClock({ simTimeSec: next.simTimeSec, scale: next.scale, playing: next.playing });
+    setHudClock({
+      simTimeSec: next.simTimeSec,
+      scale: next.scale,
+      playing: next.playing,
+    });
   }, []);
 
   const onReset = useCallback(() => {
     const next = seek(clockRef.current, 0, performance.now());
     clockRef.current = next;
+    lastMapDayRef.current = -1;
     setHudClock({ simTimeSec: 0, scale: next.scale, playing: next.playing });
   }, []);
 
@@ -143,11 +167,14 @@ export default function PreparednessShell() {
       setScenario(nextScenario);
       setSelectedRegionId(null);
       setSelectedHospitalId(null);
+      setSelectedCityId(null);
+      mapHandleRef.current?.clearCityFocus();
       const next = seek(clockRef.current, 0, performance.now());
       clockRef.current = next;
+      lastMapDayRef.current = -1;
       setHudClock({ simTimeSec: 0, scale: next.scale, playing: next.playing });
     },
-    [activePathogenId]
+    [activePathogenId],
   );
 
   const onPolicyChange = useCallback((p: Partial<PolicyLevers>) => {
@@ -170,6 +197,7 @@ export default function PreparednessShell() {
     setScenario((prev) => applyPathogenToScenario(prev, pathogen));
     const next = seek(clockRef.current, 0, performance.now());
     clockRef.current = next;
+    lastMapDayRef.current = -1;
     setHudClock({ simTimeSec: 0, scale: next.scale, playing: next.playing });
   }, []);
 
@@ -177,57 +205,96 @@ export default function PreparednessShell() {
     setDesktopSlideout(panel);
   }, []);
 
+  const focusCity = useCallback((id: string) => {
+    setSelectedCityId(id);
+    mapHandleRef.current?.flyToCity(id);
+  }, []);
+
+  const clearCity = useCallback(() => {
+    setSelectedCityId(null);
+    mapHandleRef.current?.clearCityFocus();
+  }, []);
+
+  const runStressDrill = useCallback(() => {
+    const pathogen = getPathogen(activePathogenId) ?? getPathogen(DEFAULT_PATHOGEN_ID)!;
+    const surge = applyPathogenToScenario(demoHospitalSurge(), pathogen);
+    setScenario(surge);
+    setLayers((prev) => ({
+      ...prev,
+      incidence: true,
+      hospitals: true,
+      cities: true,
+      mobility: true,
+    }));
+    setSelectedRegionId("nyc");
+    setSelectedHospitalId(null);
+    setDesktopSlideout("map");
+    lastMapDayRef.current = -1;
+    const next = setScale(
+      setPlaying(seek(clockRef.current, 0, performance.now()), true, performance.now()),
+      86400,
+    );
+    clockRef.current = next;
+    setHudClock({ simTimeSec: 0, scale: 86400, playing: true });
+    // Fly after a tick so map handle + scenario refs are ready.
+    requestAnimationFrame(() => {
+      focusCity("city_nyc");
+      const snap = snapshotAt(surge, 0);
+      mapHandleRef.current?.renderSnapshot(surge, snap);
+    });
+  }, [activePathogenId, focusCity]);
+
   const activePathogen = getPathogen(activePathogenId);
   const whoContext = getWhoContext(activePathogen?.whoContextId);
   const snap = snapshotAt(scenario, hudClock.simTimeSec);
   const dayLabel = `T+ ${formatSimTime(hudClock.simTimeSec)} · ${activePathogen?.name ?? scenario.name}`;
 
-  const regionRows = useMemo(() => {
-    return scenario.regions
-      .map((meta) => {
-        const st = snap.regions.find((r) => r.regionId === meta.id);
-        return {
-          id: meta.id,
-          name: meta.name,
-          country: meta.country,
-          infectious: st?.I ?? 0,
-          hospitalized: st?.hospitalized ?? 0,
-          deaths: st?.deaths ?? 0,
-          incidence: st?.incidence ?? 0,
-          lng: meta.position.lng,
-          lat: meta.position.lat,
-        };
-      })
-      .sort((a, b) => b.infectious - a.infectious);
-  }, [scenario.regions, snap.regions]);
+  const selectedCity = selectedCityId ? getMajorCity(selectedCityId) : undefined;
+  const cityMetrics = selectedCity
+    ? computeCityMetrics(selectedCity, scenario, snap, activePathogen)
+    : null;
 
-  const hospitalRows = useMemo(() => {
-    return scenario.hospitals
-      .map((h) => {
-        const st = snap.hospitals.find((x) => x.hospitalId === h.id);
-        const stress = st?.stress ?? 0;
-        return {
-          id: h.id,
-          name: h.name,
-          regionId: h.regionId,
-          beds: h.beds,
-          occupied: st?.occupiedBeds ?? 0,
-          icuOccupied: st?.occupiedIcu ?? 0,
-          icuBeds: h.icuBeds,
-          stress,
-          lng: h.position.lng,
-          lat: h.position.lat,
-        };
-      })
-      .sort((a, b) => b.stress - a.stress);
-  }, [scenario.hospitals, snap.hospitals]);
+  const regionRows = scenario.regions
+    .map((meta) => {
+      const st = snap.regions.find((r) => r.regionId === meta.id);
+      return {
+        id: meta.id,
+        name: meta.name,
+        country: meta.country,
+        infectious: st?.I ?? 0,
+        hospitalized: st?.hospitalized ?? 0,
+        deaths: st?.deaths ?? 0,
+        incidence: st?.incidence ?? 0,
+        lng: meta.position.lng,
+        lat: meta.position.lat,
+      };
+    })
+    .sort((a, b) => b.infectious - a.infectious);
+
+  const hospitalRows = scenario.hospitals
+    .map((h) => {
+      const st = snap.hospitals.find((x) => x.hospitalId === h.id);
+      const stress = st?.stress ?? 0;
+      return {
+        id: h.id,
+        name: h.name,
+        regionId: h.regionId,
+        beds: h.beds,
+        occupied: st?.occupiedBeds ?? 0,
+        icuOccupied: st?.occupiedIcu ?? 0,
+        icuBeds: h.icuBeds,
+        stress,
+        lng: h.position.lng,
+        lat: h.position.lat,
+      };
+    })
+    .sort((a, b) => b.stress - a.stress);
 
   const flyTo = useCallback((lng: number, lat: number) => {
     mapHandleRef.current?.flyToRegion(lng, lat);
   }, []);
 
-  const slideoutTab =
-    desktopSlideout && desktopSlideout !== "layers" ? desktopSlideout : null;
+  const slideoutTab = desktopSlideout && desktopSlideout !== "layers" ? desktopSlideout : null;
 
   return (
     <main className="relative h-[100dvh] w-screen overflow-hidden bg-[#04060a]">
@@ -235,6 +302,7 @@ export default function PreparednessShell() {
         <PreparednessMap
           viewMode={viewMode}
           layers={layers}
+          focusedCityId={selectedCityId}
           handleRef={mapHandleRef}
           onRegionPick={(id) => {
             setSelectedRegionId(id);
@@ -247,6 +315,9 @@ export default function PreparednessShell() {
             setDesktopSlideout("hospitals");
             const h = scenario.hospitals.find((x) => x.id === id);
             if (h) flyTo(h.position.lng, h.position.lat);
+          }}
+          onCityPick={(id) => {
+            focusCity(id);
           }}
         />
       </div>
@@ -270,6 +341,15 @@ export default function PreparednessShell() {
         layersVisible={layersRailOpen}
         onToggleLayersRail={() => setLayersRailOpen((v) => !v)}
       />
+
+      {cityMetrics && (
+        <CityDetailPanel
+          metrics={cityMetrics}
+          onClose={clearCity}
+          onRefocus={() => focusCity(cityMetrics.cityId)}
+          shifted={Boolean(slideoutTab)}
+        />
+      )}
 
       {slideoutTab && (
         <aside
@@ -302,7 +382,45 @@ export default function PreparednessShell() {
                   onScaleChange={onScaleChange}
                   simTimeSec={hudClock.simTimeSec}
                   onReset={onReset}
+                  onStressDrill={runStressDrill}
                 />
+                <div className="osiris-map-panel-section bastion-focus-cities">
+                  <div className="osiris-map-panel-label">Focus city</div>
+                  <p className="bastion-focus-cities-hint">
+                    Fly to street/city level · district mobility corridors
+                  </p>
+                  <ul className="bastion-focus-city-list">
+                    {MAJOR_CITIES.map((c) => {
+                      const on = selectedCityId === c.id;
+                      return (
+                        <li key={c.id}>
+                          <button
+                            type="button"
+                            className={`osiris-layer-row w-full text-left ${on ? "osiris-layer-row-on" : ""}`}
+                            onClick={() => focusCity(c.id)}
+                          >
+                            <span className="osiris-layer-glyph" style={{ color: "#14b8a6" }}>
+                              ●
+                            </span>
+                            <span className="osiris-layer-copy">
+                              <span className="osiris-layer-name">
+                                {c.name}
+                                <span className="ml-1 text-[var(--accent-dim)]">
+                                  · {c.countryCode}
+                                </span>
+                              </span>
+                              <span className="osiris-layer-hint">
+                                {Math.round(c.population / 1_000_000)}M pop · mobility{" "}
+                                {Math.round(c.mobilityIndex * 100)}%
+                                {c.scenarioRegionId ? " · drill-linked" : ""}
+                              </span>
+                            </span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
                 {whoContext && (
                   <div className="osiris-map-panel-section bastion-who-blurb">
                     <div className="osiris-map-panel-label">WHO context</div>
@@ -397,9 +515,7 @@ export default function PreparednessShell() {
               <PolicyPanel scenario={scenario} onPolicyChange={onPolicyChange} />
             )}
 
-            {slideoutTab === "scenarios" && (
-              <ScenarioPicker embedded onPick={handlePickScenario} />
-            )}
+            {slideoutTab === "scenarios" && <ScenarioPicker embedded onPick={handlePickScenario} />}
           </div>
         </aside>
       )}

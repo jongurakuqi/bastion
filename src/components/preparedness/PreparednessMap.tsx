@@ -6,23 +6,37 @@
  *
  * Hospitals: clustered global sample from /data/hospitals.geojson (best-effort —
  * not every facility on Earth) plus scenario stress markers from the SEIR drill.
+ * Major cities: curated capitals/megacities with fly-to + in-city mobility metaphor.
  */
 
-import { useCallback, useEffect, useImperativeHandle, useRef } from "react";
+import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef } from "react";
 import type { GeoJSONSource, MapLayerMouseEvent, Map as MapLibreMap } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 
 import {
+  CITY_HALO_PAINT,
+  CITY_LABEL_LAYOUT,
+  CITY_LABEL_PAINT,
+  CITY_PAINT,
   GLOBAL_HOSPITAL_PAINT,
   HOSPITAL_CLUSTER_COUNT_LAYOUT,
   HOSPITAL_CLUSTER_COUNT_PAINT,
   HOSPITAL_CLUSTER_PAINT,
   HOSPITAL_PAINT,
+  MOBILITY_HUB_PAINT,
+  MOBILITY_LINE_PAINT,
   PREPAREDNESS_STYLE,
   REGION_HEAT_PAINT,
   SUPPLY_PAINT,
 } from "@/lib/preparedness/map-style";
-import { buildLiveSources } from "@/lib/preparedness/map-features";
+import {
+  citiesToGeoJson,
+  cityMobilityToGeoJson,
+  hospitalsToGeoJson,
+  regionsToGeoJson,
+  suppliesToGeoJson,
+} from "@/lib/preparedness/map-features";
+import { getMajorCity } from "@/lib/preparedness/major-cities";
 import type { Scenario } from "@/lib/preparedness/types";
 import type { WorldSnapshot } from "@/lib/preparedness/types";
 import type { LayerId } from "./LayerRail";
@@ -33,6 +47,9 @@ const SRC = {
   hospitals: "pp-hospitals",
   hospitalsGlobal: "pp-hospitals-global",
   supplies: "pp-supplies",
+  cities: "pp-cities",
+  mobilityHubs: "pp-mobility-hubs",
+  mobilityCorridors: "pp-mobility-corridors",
 } as const;
 
 const LYR = {
@@ -42,6 +59,11 @@ const LYR = {
   hospitalClusters: "pp-hospital-clusters",
   hospitalClusterCount: "pp-hospital-cluster-count",
   supplies: "pp-supplies",
+  cityHalo: "pp-city-halo",
+  cities: "pp-cities",
+  cityLabels: "pp-city-labels",
+  mobilityCorridors: "pp-mobility-corridors",
+  mobilityHubs: "pp-mobility-hubs",
 } as const;
 
 const HOSPITAL_LYRS = [
@@ -51,12 +73,25 @@ const HOSPITAL_LYRS = [
   LYR.hospitalClusterCount,
 ] as const;
 
+const CITY_LYRS = [LYR.cityHalo, LYR.cities, LYR.cityLabels] as const;
+const MOBILITY_LYRS = [LYR.mobilityCorridors, LYR.mobilityHubs] as const;
+
 const EMPTY = { type: "FeatureCollection", features: [] } as unknown as GeoJSON.GeoJSON;
 const GLOBE_MAX_ZOOM = 5.5;
+const CITY_ZOOM = 11.2;
+
+// MapLibre's line atlas stores every distinct dasharray and stops resolving new ones once
+// full, so the flow animation cycles a fixed set of patterns instead of continuous offsets.
+const MOBILITY_DASH_FRAMES: number[][] = Array.from({ length: 24 }, (_, i) => {
+  const o = (i / 24) * 18;
+  return [0, Math.max(0.05, o), 2.4, Math.max(0.05, 18 - o)];
+});
 
 export type PreparednessMapHandle = {
   renderSnapshot(scenario: Scenario, snapshot: WorldSnapshot): void;
   flyToRegion(lng: number, lat: number): void;
+  flyToCity(id: string): void;
+  clearCityFocus(): void;
 };
 
 type ProjectableMap = MapLibreMap & {
@@ -102,17 +137,25 @@ function setVis(map: MapLibreMap, lyrId: string, on: boolean) {
   }
 }
 
-function applyLayerVisibility(map: MapLibreMap, layers: Record<LayerId, boolean>) {
+function applyLayerVisibility(
+  map: MapLibreMap,
+  layers: Record<LayerId, boolean>,
+  mobilityActive: boolean
+) {
   setVis(map, LYR.regions, layers.incidence);
   setVis(map, LYR.supplies, layers.supplies);
   for (const id of HOSPITAL_LYRS) setVis(map, id, layers.hospitals);
+  for (const id of CITY_LYRS) setVis(map, id, layers.cities);
+  for (const id of MOBILITY_LYRS) setVis(map, id, layers.mobility && mobilityActive);
 }
 
 type Props = {
   viewMode?: MapViewMode;
   layers?: Record<LayerId, boolean>;
+  focusedCityId?: string | null;
   onRegionPick?: (id: string) => void;
   onHospitalPick?: (id: string) => void;
+  onCityPick?: (id: string) => void;
   handleRef?: React.Ref<PreparednessMapHandle>;
 };
 
@@ -120,13 +163,17 @@ const DEFAULT_LAYERS: Record<LayerId, boolean> = {
   incidence: true,
   hospitals: true,
   supplies: true,
+  cities: true,
+  mobility: true,
 };
 
 export default function PreparednessMap({
   viewMode = "3d",
   layers = DEFAULT_LAYERS,
+  focusedCityId = null,
   onRegionPick,
   onHospitalPick,
+  onCityPick,
   handleRef,
 }: Props) {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -134,8 +181,44 @@ export default function PreparednessMap({
   const readyRef = useRef(false);
   const viewModeRef = useRef(viewMode);
   const layersRef = useRef(layers);
-  viewModeRef.current = viewMode;
-  layersRef.current = layers;
+  const focusedCityRef = useRef(focusedCityId);
+  const onCityPickRef = useRef(onCityPick);
+  const onRegionPickRef = useRef(onRegionPick);
+  const onHospitalPickRef = useRef(onHospitalPick);
+  const dashOffsetRef = useRef(0);
+  const dashRafRef = useRef(0);
+  useLayoutEffect(() => {
+    viewModeRef.current = viewMode;
+    layersRef.current = layers;
+    focusedCityRef.current = focusedCityId;
+    onCityPickRef.current = onCityPick;
+    onRegionPickRef.current = onRegionPick;
+    onHospitalPickRef.current = onHospitalPick;
+  });
+
+  const applyMobility = useCallback((cityId: string | null | undefined) => {
+    const map = mapRef.current;
+    if (!map || !readyRef.current) return;
+    const city = cityId ? getMajorCity(cityId) : undefined;
+    const { hubs, corridors } = cityMobilityToGeoJson(city);
+    (map.getSource(SRC.mobilityHubs) as GeoJSONSource | undefined)?.setData(hubs as GeoJSON.GeoJSON);
+    (map.getSource(SRC.mobilityCorridors) as GeoJSONSource | undefined)?.setData(
+      corridors as GeoJSON.GeoJSON
+    );
+    (map.getSource(SRC.cities) as GeoJSONSource | undefined)?.setData(
+      citiesToGeoJson(cityId) as GeoJSON.GeoJSON
+    );
+    applyLayerVisibility(map, layersRef.current, Boolean(cityId));
+  }, []);
+
+  const ensureMercatorForCity = useCallback((map: ProjectableMap) => {
+    try {
+      map.setProjection?.({ type: "mercator" });
+      map.setSky?.(undefined);
+    } catch {
+      /* ignore */
+    }
+  }, []);
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -173,6 +256,18 @@ export default function PreparednessMap({
         }
         if (!map.getSource(SRC.hospitals)) {
           map.addSource(SRC.hospitals, { type: "geojson", data: EMPTY });
+        }
+        if (!map.getSource(SRC.cities)) {
+          map.addSource(SRC.cities, {
+            type: "geojson",
+            data: citiesToGeoJson(focusedCityRef.current) as GeoJSON.GeoJSON,
+          });
+        }
+        if (!map.getSource(SRC.mobilityHubs)) {
+          map.addSource(SRC.mobilityHubs, { type: "geojson", data: EMPTY });
+        }
+        if (!map.getSource(SRC.mobilityCorridors)) {
+          map.addSource(SRC.mobilityCorridors, { type: "geojson", data: EMPTY });
         }
         // Global hospital sample — MapLibre client clustering (not millions of raw points).
         if (!map.getSource(SRC.hospitalsGlobal)) {
@@ -219,12 +314,59 @@ export default function PreparednessMap({
             paint: GLOBAL_HOSPITAL_PAINT,
           });
         }
-        // Scenario stress markers on top of global sample.
         if (!map.getLayer(LYR.hospitals)) {
           map.addLayer({ id: LYR.hospitals, type: "circle", source: SRC.hospitals, paint: HOSPITAL_PAINT });
         }
 
-        applyLayerVisibility(map, layersRef.current);
+        // City hotspots under mobility so corridors draw on top at city zoom.
+        if (!map.getLayer(LYR.cityHalo)) {
+          map.addLayer({
+            id: LYR.cityHalo,
+            type: "circle",
+            source: SRC.cities,
+            paint: CITY_HALO_PAINT,
+          });
+        }
+        if (!map.getLayer(LYR.cities)) {
+          map.addLayer({
+            id: LYR.cities,
+            type: "circle",
+            source: SRC.cities,
+            paint: CITY_PAINT,
+          });
+        }
+        if (!map.getLayer(LYR.cityLabels)) {
+          map.addLayer({
+            id: LYR.cityLabels,
+            type: "symbol",
+            source: SRC.cities,
+            minzoom: 2.2,
+            layout: CITY_LABEL_LAYOUT,
+            paint: CITY_LABEL_PAINT,
+          });
+        }
+        if (!map.getLayer(LYR.mobilityCorridors)) {
+          map.addLayer({
+            id: LYR.mobilityCorridors,
+            type: "line",
+            source: SRC.mobilityCorridors,
+            minzoom: 8,
+            paint: MOBILITY_LINE_PAINT,
+            layout: { "line-cap": "round", "line-join": "round" },
+          });
+        }
+        if (!map.getLayer(LYR.mobilityHubs)) {
+          map.addLayer({
+            id: LYR.mobilityHubs,
+            type: "circle",
+            source: SRC.mobilityHubs,
+            minzoom: 8,
+            paint: MOBILITY_HUB_PAINT,
+          });
+        }
+
+        applyLayerVisibility(map, layersRef.current, Boolean(focusedCityRef.current));
+        if (focusedCityRef.current) applyMobility(focusedCityRef.current);
         readyRef.current = true;
         try {
           map.resize();
@@ -240,6 +382,53 @@ export default function PreparednessMap({
       map.on("zoom", onZoom);
       map.on("zoomend", onZoom);
 
+      // Dashed-line flow + city halo pulse — obvious motion when city-focused / layers on.
+      let lastDashFrame = -1;
+      const tickDash = (tMs: number) => {
+        dashOffsetRef.current = (dashOffsetRef.current + 1.35) % 18;
+        const o = dashOffsetRef.current;
+        const mapReady = Boolean(map.getLayer(LYR.mobilityCorridors));
+        const cityFocused = Boolean(focusedCityRef.current);
+        const layersOn = layersRef.current;
+
+        const dashFrame = Math.floor((o / 18) * MOBILITY_DASH_FRAMES.length);
+        if (mapReady && cityFocused && layersOn.mobility && dashFrame !== lastDashFrame) {
+          lastDashFrame = dashFrame;
+          try {
+            map.setPaintProperty(
+              LYR.mobilityCorridors,
+              "line-dasharray",
+              MOBILITY_DASH_FRAMES[dashFrame]!
+            );
+          } catch {
+            /* ignore */
+          }
+        }
+
+        // Pulsing city halos (always-on soft breath so the map never feels static).
+        if (map.getLayer(LYR.cityHalo) && layersOn.cities) {
+          const pulse = 0.14 + 0.16 * (0.5 + 0.5 * Math.sin(tMs * 0.0042));
+          const focusBoost = cityFocused ? 0.12 : 0;
+          try {
+            map.setPaintProperty(LYR.cityHalo, "circle-opacity", pulse + focusBoost);
+          } catch {
+            /* ignore */
+          }
+        }
+
+        if (map.getLayer(LYR.mobilityHubs) && cityFocused && layersOn.mobility) {
+          const hubPulse = 0.75 + 0.2 * (0.5 + 0.5 * Math.sin(tMs * 0.0055));
+          try {
+            map.setPaintProperty(LYR.mobilityHubs, "circle-opacity", hubPulse);
+          } catch {
+            /* ignore */
+          }
+        }
+
+        dashRafRef.current = requestAnimationFrame(tickDash);
+      };
+      dashRafRef.current = requestAnimationFrame(tickDash);
+
       const ro = new ResizeObserver(() => {
         try {
           map.resize();
@@ -254,6 +443,17 @@ export default function PreparednessMap({
       map.on("click", (e: MapLayerMouseEvent) => {
         const visibleHosp = layersRef.current.hospitals;
         const visibleInc = layersRef.current.incidence;
+        const visibleCities = layersRef.current.cities;
+
+        if (visibleCities) {
+          const cityHit = map.queryRenderedFeatures(e.point, {
+            layers: [LYR.cities, LYR.cityHalo].filter((id) => map.getLayer(id)),
+          });
+          if (cityHit[0]?.properties?.id) {
+            onCityPickRef.current?.(String(cityHit[0].properties.id));
+            return;
+          }
+        }
 
         if (visibleHosp) {
           const clusters = map.queryRenderedFeatures(e.point, { layers: [LYR.hospitalClusters] });
@@ -275,25 +475,33 @@ export default function PreparednessMap({
 
           const stress = map.queryRenderedFeatures(e.point, { layers: [LYR.hospitals] });
           if (stress[0]?.properties?.id) {
-            onHospitalPick?.(String(stress[0].properties.id));
+            onHospitalPickRef.current?.(String(stress[0].properties.id));
             return;
           }
           const global = map.queryRenderedFeatures(e.point, { layers: [LYR.hospitalsGlobal] });
           if (global[0]?.properties?.id) {
-            onHospitalPick?.(String(global[0].properties.id));
+            onHospitalPickRef.current?.(String(global[0].properties.id));
             return;
           }
         }
         if (visibleInc) {
           const reg = map.queryRenderedFeatures(e.point, { layers: [LYR.regions] });
-          if (reg[0]?.properties?.id) onRegionPick?.(String(reg[0].properties.id));
+          if (reg[0]?.properties?.id) onRegionPickRef.current?.(String(reg[0].properties.id));
         }
+      });
+
+      map.on("mouseenter", LYR.cities, () => {
+        map.getCanvas().style.cursor = "pointer";
+      });
+      map.on("mouseleave", LYR.cities, () => {
+        map.getCanvas().style.cursor = "";
       });
     })();
 
     return () => {
       cancelled = true;
       readyRef.current = false;
+      if (dashRafRef.current) cancelAnimationFrame(dashRafRef.current);
       const map = mapRef.current as (MapLibreMap & { __ppRo?: ResizeObserver; __ppZoom?: () => void }) | null;
       if (map?.__ppZoom) {
         map.off("zoom", map.__ppZoom);
@@ -322,34 +530,80 @@ export default function PreparednessMap({
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !readyRef.current) return;
-    applyLayerVisibility(map, layers);
-  }, [layers]);
+    applyLayerVisibility(map, layers, Boolean(focusedCityId));
+  }, [layers, focusedCityId]);
+
+  useEffect(() => {
+    if (!readyRef.current) return;
+    applyMobility(focusedCityId);
+  }, [focusedCityId, applyMobility]);
+
+  const lastUploadRef = useRef<{
+    map: MapLibreMap;
+    scenario: Scenario;
+    regions: WorldSnapshot["regions"];
+  } | null>(null);
 
   const renderSnapshot = useCallback((scenario: Scenario, snap: WorldSnapshot) => {
     const map = mapRef.current;
     if (!map || !readyRef.current) return;
-    const sources = buildLiveSources(scenario, snap);
-    (map.getSource(SRC.regions) as GeoJSONSource | undefined)?.setData(sources.regions as GeoJSON.GeoJSON);
-    (map.getSource(SRC.hospitals) as GeoJSONSource | undefined)?.setData(sources.hospitals as GeoJSON.GeoJSON);
-    (map.getSource(SRC.supplies) as GeoJSONSource | undefined)?.setData(sources.supplies as GeoJSON.GeoJSON);
+    // snapshotAt reuses the same arrays until the sim takes another step, so identity
+    // tells us whether the GeoJSON would change; setData re-serializes to the worker.
+    const last = lastUploadRef.current;
+    const sameTarget = last?.map === map && last.scenario === scenario;
+    if (sameTarget && last.regions === snap.regions) return;
+
+    (map.getSource(SRC.regions) as GeoJSONSource | undefined)?.setData(
+      regionsToGeoJson(scenario, snap) as GeoJSON.GeoJSON
+    );
+    (map.getSource(SRC.hospitals) as GeoJSONSource | undefined)?.setData(
+      hospitalsToGeoJson(scenario, snap) as GeoJSON.GeoJSON
+    );
+    if (!sameTarget) {
+      (map.getSource(SRC.supplies) as GeoJSONSource | undefined)?.setData(
+        suppliesToGeoJson(scenario) as GeoJSON.GeoJSON
+      );
+    }
+    lastUploadRef.current = { map, scenario, regions: snap.regions };
   }, []);
 
   const flyToRegion = useCallback((lng: number, lat: number) => {
     const map = mapRef.current as ProjectableMap | null;
     if (!map) return;
     const z = Math.max(map.getZoom(), 5);
-    if (z >= GLOBE_MAX_ZOOM) {
-      try {
-        map.setProjection?.({ type: "mercator" });
-        map.setSky?.(undefined);
-      } catch {
-        /* ignore */
-      }
-    }
+    if (z >= GLOBE_MAX_ZOOM) ensureMercatorForCity(map);
     map.flyTo({ center: [lng, lat], zoom: Math.max(z, 5), speed: 0.9, pitch: 0 });
-  }, []);
+  }, [ensureMercatorForCity]);
 
-  useImperativeHandle(handleRef, () => ({ renderSnapshot, flyToRegion }), [renderSnapshot, flyToRegion]);
+  const flyToCity = useCallback(
+    (id: string) => {
+      const map = mapRef.current as ProjectableMap | null;
+      const city = getMajorCity(id);
+      if (!map || !city) return;
+      ensureMercatorForCity(map);
+      applyMobility(id);
+      map.flyTo({
+        center: [city.position.lng, city.position.lat],
+        zoom: CITY_ZOOM,
+        speed: 0.85,
+        curve: 1.4,
+        pitch: viewModeRef.current === "3d" ? 48 : 0,
+        bearing: viewModeRef.current === "3d" ? 12 : 0,
+        essential: true,
+      });
+    },
+    [applyMobility, ensureMercatorForCity]
+  );
+
+  const clearCityFocus = useCallback(() => {
+    applyMobility(null);
+  }, [applyMobility]);
+
+  useImperativeHandle(
+    handleRef,
+    () => ({ renderSnapshot, flyToRegion, flyToCity, clearCityFocus }),
+    [renderSnapshot, flyToRegion, flyToCity, clearCityFocus]
+  );
 
   return (
     <div ref={containerRef} style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />
