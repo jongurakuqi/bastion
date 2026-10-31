@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; background: transparent; }
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 40px;
+    padding: 40px;
+    font-family: -apple-system, "SF Pro Display", "Helvetica Neue", Inter, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .dark { background: #05070b; }
+  .center { display: grid; place-items: center; }
+  .lockup { display: flex; align-items: center; gap: 0.32em; color: #e8fff9; font-weight: 700; letter-spacing: -0.01em; }
+  .og {
+    position: relative;
+    overflow: hidden;
+    padding: 64px;
+    color: #e8fff9;
+    background: radial-gradient(ellipse 70% 60% at 85% 50%, rgba(94, 234, 212, 0.12), transparent 70%), #05070b;
+  }
+  .og h1 { margin: 44px 0 0; font-size: 58px; line-height: 1.06; letter-spacing: -0.03em; max-width: 520px; }
+  .og h1 span { color: #5eead4; }
+  .og p { margin: 20px 0 0; color: #8ba8a0; font-size: 22px; max-width: 470px; line-height: 1.45; }
+  .og .shot {
+    position: absolute;
+    right: -120px;
+    top: 70px;
+    width: 680px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 40px 100px -30px rgba(94, 234, 212, 0.35);
+  }
+  .banner { color: #e8fff9; }
+  .banner p { margin: 0 0 0 4px; color: #8ba8a0; font-size: 26px; }
+</style>
+</head>
+<body>
+  <!-- Square profile logo (LinkedIn, Crunchbase) -->
+  <div data-export="bastion-logo-square.png" class="dark center" style="width:1024px;height:1024px">
+    <img src="../public/bastion-mark.svg" width="560" height="560" alt="">
+  </div>
+
+  <div data-export="bastion-mark-transparent.png" data-transparent="true" class="center" style="width:1024px;height:1024px">
+    <img src="../public/bastion-mark.svg" width="1024" height="1024" alt="">
+  </div>
+
+  <div data-export="bastion-lockup-dark.png" class="dark center" style="width:2400px;height:800px">
+    <div class="lockup" style="font-size:250px"><img src="../public/bastion-mark.svg" width="300" height="300" alt="">Bastion</div>
+  </div>
+
+  <div data-export="bastion-lockup-transparent.png" data-transparent="true" class="center" style="width:2400px;height:800px">
+    <div class="lockup" style="font-size:250px"><img src="../public/bastion-mark.svg" width="300" height="300" alt="">Bastion</div>
+  </div>
+
+  <!-- LinkedIn company page cover -->
+  <div data-export="bastion-linkedin-banner.jpg" class="dark banner" style="width:1584px;height:396px;display:flex;flex-direction:column;justify-content:center;padding-left:120px;box-sizing:border-box;background:radial-gradient(ellipse 60% 120% at 90% 50%, rgba(94,234,212,0.12), transparent 70%), #05070b">
+    <div class="lockup" style="font-size:84px"><img src="../public/bastion-mark.svg" width="100" height="100" alt="">Bastion</div>
+    <p style="margin-top:18px">Rehearse the outbreak before it happens.</p>
+  </div>
+
+  <div data-export="public/apple-touch-icon.png" class="dark center" style="width:180px;height:180px">
+    <img src="../public/bastion-mark.svg" width="112" height="112" alt="">
+  </div>
+
+  <!-- Link preview for the landing page -->
+  <div data-export="public/og-image.png" class="og" style="width:1200px;height:630px;box-sizing:border-box">
+    <div class="lockup" style="font-size:34px"><img src="../public/bastion-mark.svg" width="44" height="44" alt="">Bastion</div>
+    <h1>Rehearse the outbreak <span>before it happens.</span></h1>
+    <p>Pandemic preparedness simulation on a live 3D globe.</p>
+    <img class="shot" src="shots/city.jpg" alt="">
+  </div>
+</body>
+</html>

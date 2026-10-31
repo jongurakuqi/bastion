@@ -15,6 +15,7 @@ const geistMono = Geist_Mono({
 import { BRAND } from "@/lib/brand";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://stellar-strategic-forces.vercel.app"),
   title: {
     default: BRAND.fullTitle,
     template: `%s · ${BRAND.name}`,
@@ -22,14 +23,14 @@ export const metadata: Metadata = {
   description:
     "Civilian pandemic preparedness simulator — SEIR spread, hospitals, MCM logistics, and policy drills on a C2 map.",
   icons: {
-    icon: [{ url: "/logo.svg", type: "image/svg+xml" }],
-    apple: "/logo.svg",
+    icon: [{ url: "/bastion-mark.svg", type: "image/svg+xml" }],
+    apple: "/apple-touch-icon.png",
   },
   openGraph: {
     title: BRAND.fullTitle,
     description:
       "Civilian pandemic preparedness simulator — SEIR spread, hospitals, MCM logistics, and policy drills on a C2 map.",
-    images: [{ url: "/logo.svg", width: 168, height: 40, alt: BRAND.name }],
+    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: BRAND.name }],
   },
 };
 

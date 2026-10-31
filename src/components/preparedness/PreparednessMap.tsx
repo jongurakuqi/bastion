@@ -375,8 +375,22 @@ export default function PreparednessMap({
         }
       };
 
-      if (map.isStyleLoaded()) onStyleLoad();
-      else map.once("load", onStyleLoad);
+      // "load" waits for every basemap tile and glyph, which leaves the sim layers missing
+      // for a long time on slow links; "style.load" is earlier but can fire before this
+      // listener is attached, so whichever arrives first initializes.
+      let initialized = false;
+      const init = () => {
+        if (initialized) return;
+        initialized = true;
+        onStyleLoad();
+      };
+      map.once("style.load", init);
+      map.once("load", () => {
+        init();
+        // A projection set during style.load is reset once loading completes.
+        applyViewProjection(map as ProjectableMap, viewModeRef.current);
+      });
+      if (map.isStyleLoaded()) init();
 
       const onZoom = () => applyViewProjection(map as ProjectableMap, viewModeRef.current);
       map.on("zoom", onZoom);

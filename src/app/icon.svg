@@ -1,11 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 168 40" fill="none" role="img" aria-label="Bastion">
-  <text
-    x="0"
-    y="30"
-    fill="#5eead4"
-    font-size="28"
-    font-weight="700"
-    font-family='system-ui, "Helvetica Neue", Helvetica, Arial, sans-serif'
-    letter-spacing="0.14em"
-  >BASTION</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Bastion">
+  <path d="M256 44 L456 192 L382 468 L130 468 L56 192 Z" fill="#5eead4" stroke="#5eead4" stroke-width="24" stroke-linejoin="round"/>
+  <g fill="none" stroke="#05070b">
+    <circle cx="256" cy="294" r="92" stroke-width="26"/>
+    <ellipse cx="256" cy="294" rx="36" ry="92" stroke-width="18"/>
+    <line x1="164" y1="294" x2="348" y2="294" stroke-width="18"/>
+  </g>
 </svg>
