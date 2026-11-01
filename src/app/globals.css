@@ -1400,8 +1400,7 @@ body {
   gap: 12px;
   padding: 8px 12px 10px;
   padding-top: max(8px, env(safe-area-inset-top, 0px));
-  background: rgba(5, 7, 11, 0.94);
-  backdrop-filter: blur(16px);
+  background: rgba(5, 7, 11, 0.96);
   border-bottom: 1px solid rgba(167, 139, 250, 0.15);
 }
 
@@ -2368,8 +2367,8 @@ body {
 
 /* ── OSIRIS glass + unified console shell ── */
 .glass-panel {
-  background: rgba(8, 12, 18, 0.72);
-  backdrop-filter: blur(14px) saturate(1.2);
+  /* Solid, not backdrop-filter: blurring the WebGL map forces a readback on every frame. */
+  background: rgba(8, 12, 18, 0.94);
   border: 1px solid rgba(94, 234, 212, 0.12);
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
 }
@@ -3052,8 +3051,7 @@ body {
   padding: 5px 11px;
   border-radius: 8px;
   border: 1px solid rgba(148, 163, 184, 0.14);
-  background: rgba(8, 12, 18, 0.82);
-  backdrop-filter: blur(12px);
+  background: rgba(8, 12, 18, 0.94);
   font-family: var(--font-mono);
   font-size: 9px;
   letter-spacing: 0.1em;

@@ -50,18 +50,6 @@ export const PREPAREDNESS_STYLE: StyleSpecification = {
       },
     },
     {
-      id: "countries-outline",
-      type: "line",
-      source: "maplibre-demotiles",
-      "source-layer": "countries",
-      maxzoom: 7,
-      paint: {
-        "line-color": "#2a3a52",
-        "line-width": ["interpolate", ["linear"], ["zoom"], 0, 0.35, 4, 0.7, 7, 1.0],
-        "line-opacity": 0.45,
-      },
-    },
-    {
       id: "countries-label",
       type: "symbol",
       source: "maplibre-demotiles",
@@ -84,6 +72,14 @@ export const PREPAREDNESS_STYLE: StyleSpecification = {
   ],
 };
 
+/**
+ * Prefer feature-state so a ticking sim can recolor dots without rebuilding tiles.
+ * The GeoJSON property is the fallback before the first state write.
+ */
+function liveMetric(name: string): ExpressionSpecification {
+  return ["coalesce", ["feature-state", name], ["get", name]] as ExpressionSpecification;
+}
+
 /** Epidemic heat (region centroids) — keyed on infectious so growth is visible over time. */
 export const REGION_HEAT_PAINT: CircleLayerSpecification["paint"] = {
   "circle-radius": [
@@ -94,7 +90,7 @@ export const REGION_HEAT_PAINT: CircleLayerSpecification["paint"] = {
     [
       "interpolate",
       ["linear"],
-      ["get", "infectious"],
+      liveMetric("infectious"),
       0,
       5,
       100,
@@ -110,7 +106,7 @@ export const REGION_HEAT_PAINT: CircleLayerSpecification["paint"] = {
     [
       "interpolate",
       ["linear"],
-      ["get", "infectious"],
+      liveMetric("infectious"),
       0,
       9,
       100,
@@ -126,7 +122,7 @@ export const REGION_HEAT_PAINT: CircleLayerSpecification["paint"] = {
   "circle-color": [
     "interpolate",
     ["linear"],
-    ["get", "infectious"],
+    liveMetric("infectious"),
     0,
     "#1e3a5f",
     50,
@@ -143,7 +139,7 @@ export const REGION_HEAT_PAINT: CircleLayerSpecification["paint"] = {
   "circle-opacity": [
     "interpolate",
     ["linear"],
-    ["get", "infectious"],
+    liveMetric("infectious"),
     0,
     0.35,
     50,
@@ -158,7 +154,7 @@ export const REGION_HEAT_PAINT: CircleLayerSpecification["paint"] = {
   "circle-stroke-color": [
     "interpolate",
     ["linear"],
-    ["get", "infectious"],
+    liveMetric("infectious"),
     0,
     "rgba(30,58,95,0.2)",
     500,
@@ -169,7 +165,7 @@ export const REGION_HEAT_PAINT: CircleLayerSpecification["paint"] = {
   "circle-stroke-width": [
     "interpolate",
     ["linear"],
-    ["get", "infectious"],
+    liveMetric("infectious"),
     0,
     0,
     100,
@@ -185,16 +181,16 @@ export const HOSPITAL_PAINT: CircleLayerSpecification["paint"] = {
     ["linear"],
     ["zoom"],
     0,
-    ["interpolate", ["linear"], ["get", "stress"], 0, 3.5, 0.5, 5.5, 1, 8],
+    ["interpolate", ["linear"], liveMetric("stress"), 0, 3.5, 0.5, 5.5, 1, 8],
     4,
-    ["interpolate", ["linear"], ["get", "stress"], 0, 5.5, 0.5, 8, 1, 12],
+    ["interpolate", ["linear"], liveMetric("stress"), 0, 5.5, 0.5, 8, 1, 12],
     8,
-    ["interpolate", ["linear"], ["get", "stress"], 0, 8, 0.5, 11, 1, 16],
+    ["interpolate", ["linear"], liveMetric("stress"), 0, 8, 0.5, 11, 1, 16],
   ] as unknown as ExpressionSpecification,
   "circle-color": [
     "interpolate",
     ["linear"],
-    ["get", "stress"],
+    liveMetric("stress"),
     0,
     "#5eead4",
     0.35,

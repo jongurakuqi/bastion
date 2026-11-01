@@ -5,6 +5,8 @@
  * Glass panel consistent with Maritime / Bastion chrome.
  */
 
+import { memo } from "react";
+
 import type { CityLocalMetrics } from "@/lib/preparedness/map-features";
 
 type Props = {
@@ -29,7 +31,7 @@ function stressLabel(s: number): { text: string; color: string } {
   return { text: "Stable", color: "#14b8a6" };
 }
 
-export default function CityDetailPanel({ metrics, onClose, onRefocus, shifted }: Props) {
+function CityDetailPanel({ metrics, onClose, onRefocus, shifted }: Props) {
   const stress = stressLabel(metrics.hospitalStress);
   const bedPct =
     metrics.hospitalBeds > 0
@@ -119,3 +121,5 @@ export default function CityDetailPanel({ metrics, onClose, onRefocus, shifted }
     </aside>
   );
 }
+
+export default memo(CityDetailPanel);

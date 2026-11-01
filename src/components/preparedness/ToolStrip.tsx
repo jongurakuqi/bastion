@@ -1,5 +1,7 @@
 "use client";
 
+import { memo } from "react";
+
 /** Right tool strip — same places as Maritime OsirisToolStrip; pandemic tools. */
 
 export type DesktopPanel = "layers" | "map" | "regions" | "hospitals" | "policy" | "scenarios" | null;
@@ -20,7 +22,7 @@ const BTNS: { id: DesktopPanel; label: string; glyph: string }[] = [
   { id: "scenarios", label: "Scenarios", glyph: "▤" },
 ];
 
-export default function ToolStrip({
+function ToolStrip({
   active,
   onSelect,
   layersVisible,
@@ -59,3 +61,5 @@ export default function ToolStrip({
     </aside>
   );
 }
+
+export default memo(ToolStrip);

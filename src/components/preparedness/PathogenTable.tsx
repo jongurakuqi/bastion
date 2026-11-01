@@ -5,6 +5,8 @@
  * Civilian educational catalog; toggles overlay awareness + primary SEIR driver.
  */
 
+import { memo } from "react";
+
 import { PATHOGENS, type PathogenProfile } from "@/lib/preparedness/pathogens";
 
 type Props = {
@@ -27,7 +29,12 @@ const CATEGORY_LABEL: Record<PathogenProfile["category"], string> = {
   historical: "Historical / natural profiles",
 };
 
-export default function PathogenTable({
+const GROUPS = PATHOGENS.reduce<Record<string, PathogenProfile[]>>((acc, p) => {
+  (acc[p.category] ??= []).push(p);
+  return acc;
+}, {});
+
+function PathogenTable({
   enabled,
   activeId,
   onToggle,
@@ -36,10 +43,7 @@ export default function PathogenTable({
 }: Props) {
   if (!visible) return null;
 
-  const groups = PATHOGENS.reduce<Record<string, PathogenProfile[]>>((acc, p) => {
-    (acc[p.category] ??= []).push(p);
-    return acc;
-  }, {});
+  const groups = GROUPS;
 
   return (
     <aside className="bastion-pathogen-rail pointer-events-auto" aria-label="Pathogen catalog">
@@ -112,3 +116,5 @@ export default function PathogenTable({
     </aside>
   );
 }
+
+export default memo(PathogenTable);

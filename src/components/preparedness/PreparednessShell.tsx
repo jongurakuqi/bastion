@@ -47,6 +47,9 @@ const PreparednessMap = dynamic(() => import("./PreparednessMap"), {
 
 type HudClock = { simTimeSec: number; scale: TimeScale; playing: boolean };
 
+/** Readouts (time, totals) refresh at 4 Hz; the map itself is driven separately. */
+const HUD_INTERVAL_MS = 250;
+
 const PANEL_TITLES: Record<Exclude<DesktopPanel, "layers" | null>, string> = {
   map: "VIEW & TIME",
   regions: "REGIONS",
@@ -83,7 +86,6 @@ export default function PreparednessShell() {
     scale: 21600,
     playing: true,
   });
-  const lastMapDayRef = useRef(-1);
   const [viewMode, setViewMode] = useState<MapViewMode>("3d");
   const [selectedRegionId, setSelectedRegionId] = useState<string | null>(null);
   const [selectedHospitalId, setSelectedHospitalId] = useState<string | null>(null);
@@ -96,42 +98,49 @@ export default function PreparednessShell() {
 
   const mapHandleRef = useRef<PreparednessMapHandle | null>(null);
   const scenarioRef = useRef(scenario);
+
+  /** Draws the current world state on the map. Cheap when nothing changed (identity-checked). */
+  const pushSnapshot = useCallback(() => {
+    const sc = scenarioRef.current;
+    mapHandleRef.current?.renderSnapshot(sc, snapshotAt(sc, clockRef.current.simTimeSec));
+  }, []);
+
+  // A new scenario (pathogen, policy lever, drill) redraws immediately, playing or paused.
   useEffect(() => {
     scenarioRef.current = scenario;
-  }, [scenario]);
+    pushSnapshot();
+  }, [scenario, pushSnapshot]);
 
+  // The clock only needs a frame loop while playing; a paused console does no work at all.
+  const playing = hudClock.playing;
   useEffect(() => {
+    if (!playing) return;
     let raf = 0;
-    let mounted = true;
     let lastHud = 0;
     let lastMap = 0;
     const frame = (nowMs: number) => {
-      if (!mounted) return;
       const advanced = advance(clockRef.current, nowMs);
       clockRef.current = advanced;
-      // Map layers refresh on a short cadence so incidence/hospital paint tracks the clock.
-      if (nowMs - lastMap > 90 || lastMapDayRef.current < 0) {
+      // Map layers follow the clock; the upload is skipped unless the sim took a new step.
+      if (nowMs - lastMap > 90) {
         lastMap = nowMs;
-        lastMapDayRef.current = Math.floor(advanced.simTimeSec / 2_160);
-        const snap = snapshotAt(scenarioRef.current, advanced.simTimeSec);
-        mapHandleRef.current?.renderSnapshot(scenarioRef.current, snap);
+        pushSnapshot();
       }
-      if (nowMs - lastHud > 160) {
+      if (nowMs - lastHud > HUD_INTERVAL_MS) {
         lastHud = nowMs;
-        setHudClock({
-          simTimeSec: advanced.simTimeSec,
-          scale: advanced.scale,
-          playing: advanced.playing,
-        });
+        setHudClock((prev) =>
+          prev.simTimeSec === advanced.simTimeSec &&
+          prev.scale === advanced.scale &&
+          prev.playing === advanced.playing
+            ? prev
+            : { simTimeSec: advanced.simTimeSec, scale: advanced.scale, playing: advanced.playing },
+        );
       }
       raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);
-    return () => {
-      mounted = false;
-      cancelAnimationFrame(raf);
-    };
-  }, []);
+    return () => cancelAnimationFrame(raf);
+  }, [playing, pushSnapshot]);
 
   const onPlayToggle = useCallback(() => {
     const next = setPlaying(clockRef.current, !clockRef.current.playing, performance.now());
@@ -156,9 +165,9 @@ export default function PreparednessShell() {
   const onReset = useCallback(() => {
     const next = seek(clockRef.current, 0, performance.now());
     clockRef.current = next;
-    lastMapDayRef.current = -1;
     setHudClock({ simTimeSec: 0, scale: next.scale, playing: next.playing });
-  }, []);
+    pushSnapshot();
+  }, [pushSnapshot]);
 
   const handlePickScenario = useCallback(
     (s: Scenario) => {
@@ -171,7 +180,6 @@ export default function PreparednessShell() {
       mapHandleRef.current?.clearCityFocus();
       const next = seek(clockRef.current, 0, performance.now());
       clockRef.current = next;
-      lastMapDayRef.current = -1;
       setHudClock({ simTimeSec: 0, scale: next.scale, playing: next.playing });
     },
     [activePathogenId],
@@ -197,7 +205,6 @@ export default function PreparednessShell() {
     setScenario((prev) => applyPathogenToScenario(prev, pathogen));
     const next = seek(clockRef.current, 0, performance.now());
     clockRef.current = next;
-    lastMapDayRef.current = -1;
     setHudClock({ simTimeSec: 0, scale: next.scale, playing: next.playing });
   }, []);
 
@@ -229,19 +236,14 @@ export default function PreparednessShell() {
     setSelectedRegionId("nyc");
     setSelectedHospitalId(null);
     setDesktopSlideout("map");
-    lastMapDayRef.current = -1;
     const next = setScale(
       setPlaying(seek(clockRef.current, 0, performance.now()), true, performance.now()),
       86400,
     );
     clockRef.current = next;
     setHudClock({ simTimeSec: 0, scale: 86400, playing: true });
-    // Fly after a tick so map handle + scenario refs are ready.
-    requestAnimationFrame(() => {
-      focusCity("city_nyc");
-      const snap = snapshotAt(surge, 0);
-      mapHandleRef.current?.renderSnapshot(surge, snap);
-    });
+    // Fly after a tick so the map handle is ready; the scenario effect redraws the data.
+    requestAnimationFrame(() => focusCity("city_nyc"));
   }, [activePathogenId, focusCity]);
 
   const activePathogen = getPathogen(activePathogenId);
@@ -254,47 +256,75 @@ export default function PreparednessShell() {
     ? computeCityMetrics(selectedCity, scenario, snap, activePathogen)
     : null;
 
-  const regionRows = scenario.regions
-    .map((meta) => {
-      const st = snap.regions.find((r) => r.regionId === meta.id);
-      return {
-        id: meta.id,
-        name: meta.name,
-        country: meta.country,
-        infectious: st?.I ?? 0,
-        hospitalized: st?.hospitalized ?? 0,
-        deaths: st?.deaths ?? 0,
-        incidence: st?.incidence ?? 0,
-        lng: meta.position.lng,
-        lat: meta.position.lat,
-      };
-    })
-    .sort((a, b) => b.infectious - a.infectious);
+  const slideoutTab = desktopSlideout && desktopSlideout !== "layers" ? desktopSlideout : null;
 
-  const hospitalRows = scenario.hospitals
-    .map((h) => {
-      const st = snap.hospitals.find((x) => x.hospitalId === h.id);
-      const stress = st?.stress ?? 0;
-      return {
-        id: h.id,
-        name: h.name,
-        regionId: h.regionId,
-        beds: h.beds,
-        occupied: st?.occupiedBeds ?? 0,
-        icuOccupied: st?.occupiedIcu ?? 0,
-        icuBeds: h.icuBeds,
-        stress,
-        lng: h.position.lng,
-        lat: h.position.lat,
-      };
-    })
-    .sort((a, b) => b.stress - a.stress);
+  const regionRows =
+    slideoutTab !== "regions"
+      ? []
+      : scenario.regions
+          .map((meta) => {
+            const st = snap.regions.find((r) => r.regionId === meta.id);
+            return {
+              id: meta.id,
+              name: meta.name,
+              country: meta.country,
+              infectious: st?.I ?? 0,
+              hospitalized: st?.hospitalized ?? 0,
+              deaths: st?.deaths ?? 0,
+              incidence: st?.incidence ?? 0,
+              lng: meta.position.lng,
+              lat: meta.position.lat,
+            };
+          })
+          .sort((a, b) => b.infectious - a.infectious);
+
+  const hospitalRows =
+    slideoutTab !== "hospitals"
+      ? []
+      : scenario.hospitals
+          .map((h) => {
+            const st = snap.hospitals.find((x) => x.hospitalId === h.id);
+            const stress = st?.stress ?? 0;
+            return {
+              id: h.id,
+              name: h.name,
+              regionId: h.regionId,
+              beds: h.beds,
+              occupied: st?.occupiedBeds ?? 0,
+              icuOccupied: st?.occupiedIcu ?? 0,
+              icuBeds: h.icuBeds,
+              stress,
+              lng: h.position.lng,
+              lat: h.position.lat,
+            };
+          })
+          .sort((a, b) => b.stress - a.stress);
 
   const flyTo = useCallback((lng: number, lat: number) => {
     mapHandleRef.current?.flyToRegion(lng, lat);
   }, []);
 
-  const slideoutTab = desktopSlideout && desktopSlideout !== "layers" ? desktopSlideout : null;
+  const onMapRegionPick = useCallback(
+    (id: string) => {
+      setSelectedRegionId(id);
+      setDesktopSlideout("regions");
+      const r = scenarioRef.current.regions.find((x) => x.id === id);
+      if (r) flyTo(r.position.lng, r.position.lat);
+    },
+    [flyTo],
+  );
+
+  const onMapHospitalPick = useCallback(
+    (id: string) => {
+      setSelectedHospitalId(id);
+      setDesktopSlideout("hospitals");
+      const h = scenarioRef.current.hospitals.find((x) => x.id === id);
+      if (h) flyTo(h.position.lng, h.position.lat);
+    },
+    [flyTo],
+  );
+
+  const toggleLayersRail = useCallback(() => setLayersRailOpen((v) => !v), []);
 
   return (
     <main className="relative h-[100dvh] w-screen overflow-hidden bg-[#04060a]">
@@ -304,21 +334,10 @@ export default function PreparednessShell() {
           layers={layers}
           focusedCityId={selectedCityId}
           handleRef={mapHandleRef}
-          onRegionPick={(id) => {
-            setSelectedRegionId(id);
-            setDesktopSlideout("regions");
-            const r = scenario.regions.find((x) => x.id === id);
-            if (r) flyTo(r.position.lng, r.position.lat);
-          }}
-          onHospitalPick={(id) => {
-            setSelectedHospitalId(id);
-            setDesktopSlideout("hospitals");
-            const h = scenario.hospitals.find((x) => x.id === id);
-            if (h) flyTo(h.position.lng, h.position.lat);
-          }}
-          onCityPick={(id) => {
-            focusCity(id);
-          }}
+          onReady={pushSnapshot}
+          onRegionPick={onMapRegionPick}
+          onHospitalPick={onMapHospitalPick}
+          onCityPick={focusCity}
         />
       </div>
 
@@ -339,7 +358,7 @@ export default function PreparednessShell() {
         active={desktopSlideout}
         onSelect={handleDesktopSelect}
         layersVisible={layersRailOpen}
-        onToggleLayersRail={() => setLayersRailOpen((v) => !v)}
+        onToggleLayersRail={toggleLayersRail}
       />
 
       {cityMetrics && (

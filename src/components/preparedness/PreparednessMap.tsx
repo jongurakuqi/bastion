@@ -9,7 +9,7 @@
  * Major cities: curated capitals/megacities with fly-to + in-city mobility metaphor.
  */
 
-import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef } from "react";
+import { memo, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef } from "react";
 import type { GeoJSONSource, MapLayerMouseEvent, Map as MapLibreMap } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 
@@ -80,13 +80,6 @@ const EMPTY = { type: "FeatureCollection", features: [] } as unknown as GeoJSON.
 const GLOBE_MAX_ZOOM = 5.5;
 const CITY_ZOOM = 11.2;
 
-// MapLibre's line atlas stores every distinct dasharray and stops resolving new ones once
-// full, so the flow animation cycles a fixed set of patterns instead of continuous offsets.
-const MOBILITY_DASH_FRAMES: number[][] = Array.from({ length: 24 }, (_, i) => {
-  const o = (i / 24) * 18;
-  return [0, Math.max(0.05, o), 2.4, Math.max(0.05, 18 - o)];
-});
-
 export type PreparednessMapHandle = {
   renderSnapshot(scenario: Scenario, snapshot: WorldSnapshot): void;
   flyToRegion(lng: number, lat: number): void;
@@ -153,6 +146,8 @@ type Props = {
   viewMode?: MapViewMode;
   layers?: Record<LayerId, boolean>;
   focusedCityId?: string | null;
+  /** Fired once the data layers exist, so the owner can push the first snapshot. */
+  onReady?: () => void;
   onRegionPick?: (id: string) => void;
   onHospitalPick?: (id: string) => void;
   onCityPick?: (id: string) => void;
@@ -167,10 +162,11 @@ const DEFAULT_LAYERS: Record<LayerId, boolean> = {
   mobility: true,
 };
 
-export default function PreparednessMap({
+function PreparednessMap({
   viewMode = "3d",
   layers = DEFAULT_LAYERS,
   focusedCityId = null,
+  onReady,
   onRegionPick,
   onHospitalPick,
   onCityPick,
@@ -182,15 +178,25 @@ export default function PreparednessMap({
   const viewModeRef = useRef(viewMode);
   const layersRef = useRef(layers);
   const focusedCityRef = useRef(focusedCityId);
+  const onReadyRef = useRef(onReady);
   const onCityPickRef = useRef(onCityPick);
   const onRegionPickRef = useRef(onRegionPick);
   const onHospitalPickRef = useRef(onHospitalPick);
-  const dashOffsetRef = useRef(0);
-  const dashRafRef = useRef(0);
+  /** Latest world state waiting to be drawn. Newer steps replace older ones. */
+  const pendingUploadRef = useRef<{ scenario: Scenario; snap: WorldSnapshot } | null>(null);
+  const flushUploadRef = useRef<() => void>(() => {});
+  const seededRef = useRef(false);
+  const lastUploadRef = useRef<{
+    map: MapLibreMap;
+    scenario: Scenario;
+    regions: WorldSnapshot["regions"];
+    snap: WorldSnapshot;
+  } | null>(null);
   useLayoutEffect(() => {
     viewModeRef.current = viewMode;
     layersRef.current = layers;
     focusedCityRef.current = focusedCityId;
+    onReadyRef.current = onReady;
     onCityPickRef.current = onCityPick;
     onRegionPickRef.current = onRegionPick;
     onHospitalPickRef.current = onHospitalPick;
@@ -228,6 +234,9 @@ export default function PreparednessMap({
       const mod = await import("maplibre-gl");
       if (cancelled || !containerRef.current) return;
       const maplibregl = mod.default;
+      // Chrome keeps a single worker, so country outlines and the outbreak share
+      // one queue. A second worker lets the dots parse while the basemap does.
+      mod.setWorkerCount?.(2);
       const map = new maplibregl.Map({
         container: containerRef.current,
         style: PREPAREDNESS_STYLE,
@@ -244,18 +253,22 @@ export default function PreparednessMap({
         "top-left"
       );
       mapRef.current = map;
+      // Profiling hook: /console?debug exposes the map so perf scripts can probe it.
+      if (new URLSearchParams(window.location.search).has("debug")) {
+        (window as unknown as { __map?: MapLibreMap }).__map = map;
+      }
 
       const onStyleLoad = () => {
         applyViewProjection(map as ProjectableMap, viewModeRef.current);
 
         if (!map.getSource(SRC.regions)) {
-          map.addSource(SRC.regions, { type: "geojson", data: EMPTY });
+          map.addSource(SRC.regions, { type: "geojson", data: EMPTY, promoteId: "id" });
         }
         if (!map.getSource(SRC.supplies)) {
-          map.addSource(SRC.supplies, { type: "geojson", data: EMPTY });
+          map.addSource(SRC.supplies, { type: "geojson", data: EMPTY, promoteId: "id" });
         }
         if (!map.getSource(SRC.hospitals)) {
-          map.addSource(SRC.hospitals, { type: "geojson", data: EMPTY });
+          map.addSource(SRC.hospitals, { type: "geojson", data: EMPTY, promoteId: "id" });
         }
         if (!map.getSource(SRC.cities)) {
           map.addSource(SRC.cities, {
@@ -270,16 +283,17 @@ export default function PreparednessMap({
           map.addSource(SRC.mobilityCorridors, { type: "geojson", data: EMPTY });
         }
         // Global hospital sample — MapLibre client clustering (not millions of raw points).
+        // The cluster index is the heavy worker job. Keep it out of the queue
+        // until the outbreak dots have actually painted.
         if (!map.getSource(SRC.hospitalsGlobal)) {
           map.addSource(SRC.hospitalsGlobal, {
             type: "geojson",
-            data: "/data/hospitals.geojson",
+            data: EMPTY,
             cluster: true,
             clusterMaxZoom: 9,
             clusterRadius: 48,
           });
         }
-
         if (!map.getLayer(LYR.regions)) {
           map.addLayer({ id: LYR.regions, type: "circle", source: SRC.regions, paint: REGION_HEAT_PAINT });
         }
@@ -291,6 +305,7 @@ export default function PreparednessMap({
             id: LYR.hospitalClusters,
             type: "circle",
             source: SRC.hospitalsGlobal,
+            maxzoom: 10,
             filter: ["has", "point_count"],
             paint: HOSPITAL_CLUSTER_PAINT,
           });
@@ -300,6 +315,7 @@ export default function PreparednessMap({
             id: LYR.hospitalClusterCount,
             type: "symbol",
             source: SRC.hospitalsGlobal,
+            maxzoom: 10,
             filter: ["has", "point_count"],
             layout: HOSPITAL_CLUSTER_COUNT_LAYOUT,
             paint: HOSPITAL_CLUSTER_COUNT_PAINT,
@@ -310,6 +326,7 @@ export default function PreparednessMap({
             id: LYR.hospitalsGlobal,
             type: "circle",
             source: SRC.hospitalsGlobal,
+            maxzoom: 10,
             filter: ["!", ["has", "point_count"]],
             paint: GLOBAL_HOSPITAL_PAINT,
           });
@@ -373,75 +390,157 @@ export default function PreparednessMap({
         } catch {
           /* ignore */
         }
+        onReadyRef.current?.();
+        flushUploadRef.current();
       };
 
-      // "load" waits for every basemap tile and glyph, which leaves the sim layers missing
-      // for a long time on slow links; "style.load" is earlier but can fire before this
-      // listener is attached, so whichever arrives first initializes.
+      // One GeoJSON upload at a time. setData rebuilds tiles on the worker; a second
+      // call before those tiles paint cancels the work and the globe stays blank.
+      let uploadBusy = false;
+      let uploadSawBusy = false;
+      // After the first real upload, wait until those tiles have painted.
+      // Before that, only wait until the worker has accepted the data — waiting
+      // for tiles of a placeholder collection delays the first dots by a full cycle.
+      const workerIdle = () => {
+        const regions = map.getSource(SRC.regions) as GeoJSONSource | undefined;
+        const hospitals = map.getSource(SRC.hospitals) as GeoJSONSource | undefined;
+        return Boolean(regions?.loaded() && hospitals?.loaded());
+      };
+      const liveSourcesReady = () => {
+        if (!map.getSource(SRC.regions) || !map.getSource(SRC.hospitals)) return false;
+        try {
+          return map.isSourceLoaded(SRC.regions) && map.isSourceLoaded(SRC.hospitals);
+        } catch {
+          return false;
+        }
+      };
+      // Positions don't move during a run. Pushing new numbers through setData
+      // rebuilds every tile; feature-state only updates the paint.
+      const applyLiveState = (scenario: Scenario, snap: WorldSnapshot) => {
+        const byRegion = new Map(snap.regions.map((r) => [r.regionId, r]));
+        for (const region of scenario.regions) {
+          const st = byRegion.get(region.id);
+          map.setFeatureState(
+            { source: SRC.regions, id: region.id },
+            {
+              infectious: st?.I ?? 0,
+              incidence: st?.incidence ?? 0,
+              hospitalized: st?.hospitalized ?? 0,
+            }
+          );
+        }
+        const byHospital = new Map(snap.hospitals.map((h) => [h.hospitalId, h]));
+        for (const hospital of scenario.hospitals) {
+          const st = byHospital.get(hospital.id);
+          map.setFeatureState(
+            { source: SRC.hospitals, id: hospital.id },
+            { stress: st?.stress ?? 0, occupiedBeds: st?.occupiedBeds ?? 0 }
+          );
+        }
+      };
+      const flushUpload = () => {
+        if (!readyRef.current) return;
+        if (uploadBusy) {
+          const ready = liveSourcesReady();
+          if (!ready) {
+            uploadSawBusy = true;
+            return;
+          }
+          // Ignore a sourcedata that arrives before setData has marked the source busy.
+          if (!uploadSawBusy) return;
+          uploadSawBusy = false;
+          uploadBusy = false;
+        }
+        const job = pendingUploadRef.current;
+        const gate = seededRef.current ? liveSourcesReady() : workerIdle();
+        if (!job || !gate) return;
+        const last = lastUploadRef.current;
+        const sameTarget = last?.map === map && last.scenario === job.scenario;
+        if (sameTarget && last.regions === job.snap.regions) {
+          pendingUploadRef.current = null;
+          return;
+        }
+        if (sameTarget) {
+          pendingUploadRef.current = null;
+          applyLiveState(job.scenario, job.snap);
+          lastUploadRef.current = {
+            map,
+            scenario: job.scenario,
+            regions: job.snap.regions,
+            snap: job.snap,
+          };
+          return;
+        }
+        pendingUploadRef.current = null;
+        seededRef.current = true;
+        uploadBusy = true;
+        uploadSawBusy = false;
+        (map.getSource(SRC.regions) as GeoJSONSource).setData(
+          regionsToGeoJson(job.scenario, job.snap) as GeoJSON.GeoJSON
+        );
+        (map.getSource(SRC.hospitals) as GeoJSONSource).setData(
+          hospitalsToGeoJson(job.scenario, job.snap) as GeoJSON.GeoJSON
+        );
+        (map.getSource(SRC.supplies) as GeoJSONSource | undefined)?.setData(
+          suppliesToGeoJson(job.scenario) as GeoJSON.GeoJSON
+        );
+        applyLiveState(job.scenario, job.snap);
+        lastUploadRef.current = {
+          map,
+          scenario: job.scenario,
+          regions: job.snap.regions,
+          snap: job.snap,
+        };
+        if (!liveSourcesReady()) uploadSawBusy = true;
+      };
+      flushUploadRef.current = flushUpload;
+      let hospitalsArmed = false;
+      const armGlobalHospitals = () => {
+        if (hospitalsArmed) return;
+        let painted = 0;
+        try {
+          painted = map.queryRenderedFeatures({ layers: [LYR.cities] }).length;
+        } catch {
+          return;
+        }
+        if (painted === 0) return;
+        hospitalsArmed = true;
+        (map.getSource(SRC.hospitalsGlobal) as GeoJSONSource | undefined)?.setData(
+          "/data/hospitals.geojson"
+        );
+      };
+      map.on("idle", armGlobalHospitals);
+      map.on("sourcedata", (event: { sourceId?: string; sourceDataType?: string }) => {
+        // setData clears feature-state when the worker finishes. Put the numbers back.
+        if (
+          event.sourceDataType === "content" &&
+          (event.sourceId === SRC.regions || event.sourceId === SRC.hospitals)
+        ) {
+          const last = lastUploadRef.current;
+          if (last) applyLiveState(last.scenario, last.snap);
+        }
+        flushUpload();
+        armGlobalHospitals();
+      });
+      map.on("idle", flushUpload);
+
+      // An inline style fires style.load inside the Map constructor, before a
+      // listener can be attached. isStyleLoaded() stays false until every basemap
+      // tile arrives, so waiting on it (or on "load") kept the outbreak off the
+      // globe for the entire tile download. The background layer means the style
+      // object is ready and our sources can be added in this same turn.
       let initialized = false;
       const init = () => {
         if (initialized) return;
         initialized = true;
         onStyleLoad();
       };
-      map.once("style.load", init);
-      map.once("load", () => {
-        init();
-        // A projection set during style.load is reset once loading completes.
-        applyViewProjection(map as ProjectableMap, viewModeRef.current);
-      });
-      if (map.isStyleLoaded()) init();
+      if (map.getLayer("background")) init();
+      else map.once("style.load", init);
 
       const onZoom = () => applyViewProjection(map as ProjectableMap, viewModeRef.current);
       map.on("zoom", onZoom);
       map.on("zoomend", onZoom);
-
-      // Dashed-line flow + city halo pulse — obvious motion when city-focused / layers on.
-      let lastDashFrame = -1;
-      const tickDash = (tMs: number) => {
-        dashOffsetRef.current = (dashOffsetRef.current + 1.35) % 18;
-        const o = dashOffsetRef.current;
-        const mapReady = Boolean(map.getLayer(LYR.mobilityCorridors));
-        const cityFocused = Boolean(focusedCityRef.current);
-        const layersOn = layersRef.current;
-
-        const dashFrame = Math.floor((o / 18) * MOBILITY_DASH_FRAMES.length);
-        if (mapReady && cityFocused && layersOn.mobility && dashFrame !== lastDashFrame) {
-          lastDashFrame = dashFrame;
-          try {
-            map.setPaintProperty(
-              LYR.mobilityCorridors,
-              "line-dasharray",
-              MOBILITY_DASH_FRAMES[dashFrame]!
-            );
-          } catch {
-            /* ignore */
-          }
-        }
-
-        // Pulsing city halos (always-on soft breath so the map never feels static).
-        if (map.getLayer(LYR.cityHalo) && layersOn.cities) {
-          const pulse = 0.14 + 0.16 * (0.5 + 0.5 * Math.sin(tMs * 0.0042));
-          const focusBoost = cityFocused ? 0.12 : 0;
-          try {
-            map.setPaintProperty(LYR.cityHalo, "circle-opacity", pulse + focusBoost);
-          } catch {
-            /* ignore */
-          }
-        }
-
-        if (map.getLayer(LYR.mobilityHubs) && cityFocused && layersOn.mobility) {
-          const hubPulse = 0.75 + 0.2 * (0.5 + 0.5 * Math.sin(tMs * 0.0055));
-          try {
-            map.setPaintProperty(LYR.mobilityHubs, "circle-opacity", hubPulse);
-          } catch {
-            /* ignore */
-          }
-        }
-
-        dashRafRef.current = requestAnimationFrame(tickDash);
-      };
-      dashRafRef.current = requestAnimationFrame(tickDash);
 
       const ro = new ResizeObserver(() => {
         try {
@@ -515,7 +614,6 @@ export default function PreparednessMap({
     return () => {
       cancelled = true;
       readyRef.current = false;
-      if (dashRafRef.current) cancelAnimationFrame(dashRafRef.current);
       const map = mapRef.current as (MapLibreMap & { __ppRo?: ResizeObserver; __ppZoom?: () => void }) | null;
       if (map?.__ppZoom) {
         map.off("zoom", map.__ppZoom);
@@ -552,33 +650,10 @@ export default function PreparednessMap({
     applyMobility(focusedCityId);
   }, [focusedCityId, applyMobility]);
 
-  const lastUploadRef = useRef<{
-    map: MapLibreMap;
-    scenario: Scenario;
-    regions: WorldSnapshot["regions"];
-  } | null>(null);
-
   const renderSnapshot = useCallback((scenario: Scenario, snap: WorldSnapshot) => {
-    const map = mapRef.current;
-    if (!map || !readyRef.current) return;
-    // snapshotAt reuses the same arrays until the sim takes another step, so identity
-    // tells us whether the GeoJSON would change; setData re-serializes to the worker.
-    const last = lastUploadRef.current;
-    const sameTarget = last?.map === map && last.scenario === scenario;
-    if (sameTarget && last.regions === snap.regions) return;
-
-    (map.getSource(SRC.regions) as GeoJSONSource | undefined)?.setData(
-      regionsToGeoJson(scenario, snap) as GeoJSON.GeoJSON
-    );
-    (map.getSource(SRC.hospitals) as GeoJSONSource | undefined)?.setData(
-      hospitalsToGeoJson(scenario, snap) as GeoJSON.GeoJSON
-    );
-    if (!sameTarget) {
-      (map.getSource(SRC.supplies) as GeoJSONSource | undefined)?.setData(
-        suppliesToGeoJson(scenario) as GeoJSON.GeoJSON
-      );
-    }
-    lastUploadRef.current = { map, scenario, regions: snap.regions };
+    // Keep only the newest step. The map flushes it once the previous tiles have painted.
+    pendingUploadRef.current = { scenario, snap };
+    flushUploadRef.current();
   }, []);
 
   const flyToRegion = useCallback((lng: number, lat: number) => {
@@ -623,3 +698,5 @@ export default function PreparednessMap({
     <div ref={containerRef} style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />
   );
 }
+
+export default memo(PreparednessMap);

@@ -1,8 +1,3 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Bastion">
-  <path d="M256 44 L456 192 L382 468 L130 468 L56 192 Z" fill="#5eead4" stroke="#5eead4" stroke-width="24" stroke-linejoin="round"/>
-  <g fill="none" stroke="#05070b">
-    <circle cx="256" cy="294" r="92" stroke-width="26"/>
-    <ellipse cx="256" cy="294" rx="36" ry="92" stroke-width="18"/>
-    <line x1="164" y1="294" x2="348" y2="294" stroke-width="18"/>
-  </g>
+  <path fill="#5eead4" d="M56 424 V304 H128 V136 H200 V304 H248 V136 H320 V304 H368 V136 H440 V304 H456 V424 Z"/>
 </svg>

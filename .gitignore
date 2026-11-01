@@ -38,6 +38,7 @@ yarn-error.log*
 
 # vercel
 .vercel
+.vercel.maritime-backup-DO-NOT-USE/
 
 # typescript
 *.tsbuildinfo

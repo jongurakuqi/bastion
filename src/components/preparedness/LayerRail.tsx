@@ -1,5 +1,7 @@
 "use client";
 
+import { memo } from "react";
+
 /** Left layer rail — Maritime osiris-layer-rail pattern; pandemic layers. */
 
 export type LayerId = "incidence" | "hospitals" | "supplies" | "cities" | "mobility";
@@ -18,7 +20,7 @@ const ROWS: { id: LayerId; label: string; hint: string; color: string }[] = [
   { id: "mobility", label: "City mobility", hint: "District corridors at city zoom", color: "#99f6e4" },
 ];
 
-export default function LayerRail({ layers, onToggle, visible }: Props) {
+function LayerRail({ layers, onToggle, visible }: Props) {
   if (!visible) return null;
   return (
     <aside className="osiris-layer-rail pointer-events-auto" aria-label="Map layers">
@@ -55,3 +57,5 @@ export default function LayerRail({ layers, onToggle, visible }: Props) {
     </aside>
   );
 }
+
+export default memo(LayerRail);
