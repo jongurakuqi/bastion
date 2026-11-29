@@ -107,7 +107,7 @@ export function toHandle(name: string): string {
     .replace(/[^a-z0-9]+/g, ".")
     .replace(/^\.|\.$/g, "")
     .slice(0, 24);
-  return h.length >= 3 ? h : "operator";
+  return h.length >= 3 ? h : "responder";
 }
 
 export function assessBody(body: string): string | null {

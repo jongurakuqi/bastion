@@ -4,7 +4,7 @@ import { ThemeScript } from "@/components/brand";
 
 import AccountView from "../screen";
 
-export const metadata: Metadata = { title: "Records" };
+export const metadata: Metadata = { title: "File" };
 
 export default function PrivacyPage() {
   return (

@@ -21,7 +21,7 @@ export default async function ConclusionsPage() {
   return (
     <>
       <ThemeScript />
-      <Community handle={toHandle(user?.display_name ?? "operator")} />
+      <Community handle={toHandle(user?.display_name ?? "responder")} />
     </>
   );
 }

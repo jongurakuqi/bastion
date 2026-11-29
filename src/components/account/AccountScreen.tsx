@@ -39,9 +39,9 @@ type Overview = {
 type Section = "home" | "personal" | "security" | "privacy";
 
 const ROWS: { href: string; label: string; detail: string }[] = [
-  { href: "/account/operator", label: "Operator", detail: "Name on this console" },
-  { href: "/account/security", label: "Access", detail: "Sign-in, authenticator, passkeys" },
-  { href: "/account/privacy", label: "Records", detail: "A copy of this account, or deletion" },
+  { href: "/account/operator", label: "Call sign", detail: "Name on this console" },
+  { href: "/account/security", label: "Keys", detail: "Sign-in, authenticator, passkeys" },
+  { href: "/account/privacy", label: "File", detail: "A copy of this account, or deletion" },
 ];
 
 function countryName(code: string): string {
@@ -127,7 +127,7 @@ export default function AccountScreen({ section, initial }: { section: Section; 
   const providerOnly = data.security.hasPassword === false && data.security.strongestFactor === "password";
   const email = data.profile.primaryEmail;
   const language = LOCALES.find((l) => l.code === data.profile.language)?.label ?? data.profile.language;
-  const title = section === "personal" ? "Operator" : section === "security" ? "Access" : section === "privacy" ? "Records" : "Account";
+  const title = section === "personal" ? "Call sign" : section === "security" ? "Keys" : section === "privacy" ? "File" : "Account";
 
   return (
     <div className={s.shell}>
@@ -189,14 +189,14 @@ export default function AccountScreen({ section, initial }: { section: Section; 
               </span>
               <span className={s.chev} aria-hidden="true">›</span>
             </button>
-            <p className={s.note}>Station sets language, dates and numbers on this console. The record stays in the EU.</p>
+            <p className={s.note}>Station sets language, dates and numbers on this console. The account stays in the EU.</p>
           </>
         )}
 
         {section === "personal" && regionOpen && (
           <div className={s.group}>
             <h2>Station</h2>
-            <p className={s.note}>Choosing a station sets language, dates and numbers. Your record stays in the EU.</p>
+            <p className={s.note}>Choosing a station sets language, dates and numbers. Your account stays in the EU.</p>
             {REGIONS.map((group) => (
               <div key={group.id}>
                 <p className={s.kicker}>{group.name}</p>
@@ -215,7 +215,7 @@ export default function AccountScreen({ section, initial }: { section: Section; 
         {section === "security" && (
           <>
             <div className={s.group}>
-              <h2>Access check</h2>
+              <h2>Keys check</h2>
               <p className={s.note}>{done} of 4 completed</p>
               <div className={s.bar}><span style={{ width: `${(done / 4) * 100}%` }} /></div>
               <p className={s.note}>Email verified: {data.security.checkup.emailVerified ? "yes" : "no"}. Authenticator: {data.security.checkup.mfa ? "yes" : "no"}. Passkey: {data.security.checkup.passkey ? "yes" : "no"}. Recovery email: {data.security.checkup.recoveryEmail ? "yes" : "no"}.</p>
@@ -290,7 +290,7 @@ export default function AccountScreen({ section, initial }: { section: Section; 
         {section === "privacy" && (
           <>
             <div className={s.group}>
-              <h2>Account record</h2>
+              <h2>Your copy</h2>
               <p className={s.note}>Request a copy of your account. The link is single use and expires in 72 hours. One request per day. Export state: {data.export.state}.</p>
               <button className={s.save} type="button" onClick={() => void run(async () => { await call("/api/account/actions", { action: "export" }); setNotice("Export requested. Check your email when it is ready."); })}>Request a copy</button>
             </div>

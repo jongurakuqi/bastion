@@ -307,7 +307,7 @@ export async function passkeySignIn(handle: string | null, response: Authenticat
  */
 export async function passkeyEnrollOptions(): Promise<{ handle: string; options: Awaited<ReturnType<typeof registrationOptions>> }> {
   const userId = uuid();
-  const options = await registrationOptions({ id: userId, email: "operator", name: "Operator" }, []);
+  const options = await registrationOptions({ id: userId, email: "responder", name: "Responder" }, []);
   // The user row does not exist yet, and auth_challenges.user_id references users.
   // The id rides in the handle. The stored hash covers the whole handle, so it cannot be swapped.
   const handle = `${userId}.${randomToken()}`;
@@ -353,7 +353,7 @@ export async function passkeyEnroll(handle: string, response: RegistrationRespon
   const address = `passkey-${userId.replace(/-/g, "").slice(0, 12)}@passkey.bastionsimulation.com`;
   const db = await getDb();
   await db.tx(async (tx) => {
-    await insertUser({ id: userId, displayName: "Operator", region: "DE", language: "en", now }, tx);
+    await insertUser({ id: userId, displayName: "Responder", region: "DE", language: "en", now }, tx);
     await insertVerifiedEmail({ id: uuid(), userId, address, now }, tx);
     await insertPasskey(
       {

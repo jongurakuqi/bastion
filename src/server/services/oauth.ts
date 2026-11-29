@@ -86,7 +86,7 @@ function displayName(raw: string | null, email: string): string {
   const cleaned = (raw ?? "").replace(/[\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 100);
   if (cleaned.length > 0) return cleaned;
   const local = email.split("@")[0]?.replace(/[^A-Za-z0-9 .'-]/g, " ").replace(/\s+/g, " ").trim().slice(0, 100);
-  return local && local.length > 0 ? local : "Operator";
+  return local && local.length > 0 ? local : "Responder";
 }
 
 function personName(raw: string | null): string | null {

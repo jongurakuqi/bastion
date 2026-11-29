@@ -4,7 +4,7 @@ import { ThemeScript } from "@/components/brand";
 
 import AccountView from "../screen";
 
-export const metadata: Metadata = { title: "Operator" };
+export const metadata: Metadata = { title: "Call sign" };
 
 export default function OperatorPage() {
   return (

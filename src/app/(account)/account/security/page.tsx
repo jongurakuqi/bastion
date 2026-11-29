@@ -4,7 +4,7 @@ import { ThemeScript } from "@/components/brand";
 
 import AccountView from "../screen";
 
-export const metadata: Metadata = { title: "Access" };
+export const metadata: Metadata = { title: "Keys" };
 
 export default function SecurityPage() {
   return (
