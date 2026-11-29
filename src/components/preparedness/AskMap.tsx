@@ -7,7 +7,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 
-import { askMap, type AskHit, type AskKind } from "@/lib/preparedness/ask-map";
+import { askMap, askStreetNote, type AskHit, type AskKind } from "@/lib/preparedness/ask-map";
 import type { Scenario, WorldSnapshot } from "@/lib/preparedness/types";
 import type { MapCamera } from "./map-camera";
 
@@ -117,7 +117,7 @@ function AskMap({ camera, scenario, snap }: Props) {
       {asked && (
         <aside className="bastion-ask-cards" aria-label="Map results">
           {hits.length === 0 ? (
-            <p className="bastion-ask-empty">Nothing in this scenario matches that.</p>
+            <p className="bastion-ask-empty">{askStreetNote(asked) ?? "Nothing in this scenario matches that."}</p>
           ) : (
             hits.map((hit) => (
               <button

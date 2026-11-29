@@ -4,30 +4,17 @@
  * asks this for numbers; it never decides anything here.
  *
  * What is modelled and what is not (also said in the UI where it matters):
- * - Street agents are a SAMPLE of the city drawn as individual people walking real street routes
- *   between real footprints. They are not the dot population engine; that arrives with the
- *   population workstream and will replace `CityCrowd` behind the same shape.
+ * - Street agents are a sample of the city, one stable id each, walking routes between doors.
+ *   The sample is not the whole census. The scenario population is not reduced to fit the frame.
+ * - Where they stand at a given hour is a function of the tile seed and the clock, so a replay
+ *   with the same seed puts the same person at the same door.
  * - Building capacity, people inside and infected counts are estimates from footprint area,
  *   height, use and the city's infection share. They are labelled "est." wherever shown.
  */
 
 import { hash01 } from "./geo";
-import {
-  MAX_STEPS,
-  PATTERN_COUNT,
-  P_DEST,
-  P_HOME,
-  P_HOMEWARD,
-  P_LINGER,
-  P_MEET,
-  describePattern,
-  homeStep,
-  stepA,
-  stepB,
-  stepCount,
-  stepKind,
-  stepPace,
-} from "./patterns";
+import { personIdentity, poseAtHour, roleFor, type DayPose } from "./people";
+import { PATTERN_COUNT, describePattern } from "./patterns";
 import { B, B_STRIDE, KIND, KIND_LABEL, R_STRIDE, type TileMesh } from "./types";
 
 /* ---------------------------------------------------------------- activity */
@@ -99,12 +86,13 @@ export function streetSample(population: number, radiusKm: number, lat: number, 
 }
 
 /**
- * Share of a tile's sample that stays out on the street.
- * Rush hour is almost everyone. Night keeps a city street from going empty.
+ * Share of a tile's sample that the old flow curve would put outdoors.
+ * The drawn crowd uses the day schedule in `people.ts` instead. This curve
+ * stays for checks: rush hour is high, the middle of the night is thin.
  */
 export function streetShare(flow: number): number {
   const f = Math.max(0, Math.min(1, flow));
-  return Math.max(0.4, Math.min(0.9, 0.4 + 0.5 * f));
+  return Math.max(0.07, Math.min(0.92, 0.07 + 0.85 * f));
 }
 
 /** Metres above the pavement. High enough to clear the road plate. */
@@ -231,15 +219,25 @@ export type BuildingState = BuildingInfo & {
   peopleInside: number;
   infected: number;
   infectedPct: number;
+  /** Named agents standing at this door. Empty when nobody in the sample is there. */
+  atDoor: string;
 };
 
-/** One modelled person, for the hover chip and the click card. Not a tracked individual. */
+/** One modelled person, for the hover chip and the click card. */
 export type PersonGlance = {
   id: string;
+  name: string;
+  age: string;
+  role: string;
   health: string;
   doing: string;
+  next: string;
   pattern: string;
+  timeline: string;
   place: string;
+  met: string;
+  trace: string;
+  log: string;
 };
 
 export function describeBuilding(mesh: TileMesh, index: number): BuildingInfo | null {
@@ -281,6 +279,7 @@ export function stateOf(info: BuildingInfo, hour: number, weekend: boolean, shar
     peopleInside: inside,
     infected,
     infectedPct: inside > 0 ? Math.round((infected / inside) * 1000) / 10 : 0,
+    atDoor: "",
   };
 }
 
@@ -306,19 +305,6 @@ function healthName(state: number): string {
   }
 }
 
-function doingName(mode: number, kind: number, holding: boolean): string {
-  if (holding) return "Stopped on the sidewalk";
-  if (mode === 1) {
-    if (kind === P_HOMEWARD) return "Walking home";
-    if (kind === P_MEET) return "Walking, will stop to meet someone";
-    if (kind === P_LINGER) return "Walking";
-    if (kind === P_HOME || kind === P_DEST) return "Out walking";
-    return "Walking";
-  }
-  if (mode === 2) return "Standing outside a destination";
-  return "Standing on the sidewalk";
-}
-
 /** Where a tile sits in the renderer's local frame, in metres. */
 export type Frame = { offX: number; offY: number; unit: number };
 
@@ -342,16 +328,21 @@ type TileCrowd = {
   state: Uint8Array;
   /** 1 once this person caught it from someone standing at the same place. */
   caught: Uint8Array;
-  /** Which of the 1,000 day-patterns this person is on, and how far through it. */
+  /** Which of the 1,000 day-patterns this person is on. */
   pat: Uint16Array;
-  psi: Uint8Array;
-  pmet: Uint8Array;
-  hold: Float32Array;
-  mark: Float32Array;
-  lastMet: Int16Array;
+  role: Uint8Array;
+  /** Index of the person who infected them, or -1 when the city share seeded it. */
+  infector: Int16Array;
+  /** Building index of the destination door, per person. */
+  destIndex: Uint16Array;
+  /** Up to three people met today, -1 when empty. Stride 3. */
+  met: Int16Array;
+  seed: number;
   places: { x: number; y: number; name: string }[];
   placeOf: Int16Array;
 };
+
+type StreetLog = { hour: number; text: string; who: string; from: string };
 
 export type CrowdStats = { agents: number; walking: number; light: number; serious: number };
 
@@ -364,6 +355,13 @@ export class CityCrowd {
   private initialised = false;
   /** Seconds the crowd has been stepping, for the small shuffle while people stand. */
   private now = 0;
+  /** Wall-clock seconds the walk has been advancing while the scenario clock is still. */
+  private parade = 0;
+  private bucket = -1;
+  private distancing = 0;
+  private act: Activity = { hour: 9, weekend: false, flow: 0.5, outbound: true };
+  private policy: MovePolicy = { distancing: 0, travelReduction: 0, schoolClosed: false };
+  private log: StreetLog[] = [];
   private gridHead = new Int32Array(2048);
   private gridNext = new Int32Array(8);
   private ax = new Float32Array(8);
@@ -422,38 +420,32 @@ export class CityCrowd {
       state: new Uint8Array(n),
       caught: new Uint8Array(n),
       pat: new Uint16Array(n),
-      psi: new Uint8Array(n),
-      pmet: new Uint8Array(n),
-      hold: new Float32Array(n),
-      mark: new Float32Array(n),
-      lastMet: new Int16Array(n),
+      role: new Uint8Array(n),
+      infector: new Int16Array(n),
+      destIndex: new Uint16Array(n),
+      met: new Int16Array(n * 3),
+      seed: mesh.x * 7919 + mesh.y * 104729,
       places: mesh.places.map((p) => ({ x: p.x, y: p.y, name: p.name })),
       placeOf: new Int16Array(n),
     };
-    const seed = mesh.x * 7919 + mesh.y * 104729;
+    const seed = t.seed;
+    t.met.fill(-1);
+    t.infector.fill(-1);
     for (let i = 0; i < n; i++) {
       const r = Math.floor(i / perRoute);
       t.route[i] = r;
       t.thr[i] = hash01(seed + i * 31 + 1);
       t.u[i] = hash01(seed + i * 17 + 5);
-      // A walking pace, so a person can be followed instead of streaking like traffic.
-      t.speed[i] = 1.15 + hash01(seed + i * 13 + 9) * 0.7;
+      const role = roleFor(seed, i, destKind[r] ?? 0);
+      t.role[i] = role;
+      t.speed[i] = role === 9 ? 7.2 : role === 8 ? 2.1 : 1.15 + hash01(seed + i * 13 + 9) * 0.45;
       t.seg[i] = off[r]!;
       t.pat[i] = (seed + i * 17) % PATTERN_COUNT;
-      t.lastMet[i] = -1;
-      t.mark[i] = -1;
+      t.destIndex[i] = mesh.routeMeta[r * R_STRIDE + 1] ?? 0;
       const night = weekend || hour < 6 || hour >= 19;
-      if (night) {
-        t.psi[i] = homeStep(t.pat[i]!);
-        t.mode[i] = 0;
-        t.dir[i] = -1;
-        t.s[i] = 0;
-      } else {
-        t.psi[i] = 0;
-        t.mode[i] = 1;
-        t.dir[i] = 1;
-        t.s[i] = hash01(seed + i) * Math.min(40, len[r]!);
-      }
+      t.mode[i] = night ? 0 : 1;
+      t.dir[i] = 1;
+      t.s[i] = 0;
       // Nearest district label, for the per-district share.
       const sx = pts[off[r]! * 2]!, sy = pts[off[r]! * 2 + 1]!;
       let best = -1;
@@ -505,170 +497,70 @@ export class CityCrowd {
     }
   }
 
-  /**
-   * People standing at the same place can pass a light infection along.
-   * A classroom is the fastest. Distancing slows it. Closed schools do not gather.
-   */
-  private mix(t: TileCrowd, dt: number, policy: MovePolicy) {
-    const open = Math.max(0, 1 - policy.distancing);
-    if (open <= 0 || dt <= 0) return;
-    const hot = new Uint8Array(t.len.length);
-    for (let i = 0; i < t.n; i++) {
-      if (t.mode[i] === 2 && t.state[i] === AGENT.light) hot[t.route[i]!] = 1;
-    }
-    for (let i = 0; i < t.n; i++) {
-      const r = t.route[i]!;
-      if (!hot[r] || t.mode[i] !== 2 || t.state[i] !== AGENT.neutral) continue;
-      const kind = t.destKind[r] ?? 0;
-      if (policy.schoolClosed && kind === KIND.school) continue;
-      const rate = kind === KIND.school ? 0.09 : kind === KIND.station ? 0.03 : kind === KIND.hospital ? 0.02 : 0.015;
-      if (Math.random() < rate * open * dt) {
-        t.state[i] = AGENT.light;
-        t.caught[i] = 1;
-      }
-    }
+  /** Put every person where the clock says, then walk them a little so a paused drill still moves. */
+  pose(act: Activity, policy: MovePolicy, paradeSec = 0) {
+    this.act = act;
+    this.policy = policy;
+    this.parade = paradeSec;
+    this.distancing = policy.distancing;
+    for (const t of this.tiles.values()) this.applyPose(t, act, policy, paradeSec);
   }
 
   update(dt: number, act: Activity, policy: MovePolicy, simTimeSec = 0) {
     if (!this.initialised) return;
+    this.act = act;
+    this.policy = policy;
     this.now += dt;
-    const open = Math.max(0.15, 1 - policy.distancing) * mobilityFactor(policy);
-    const share = streetShare(act.flow);
+    this.parade += Math.max(0, dt);
+    this.distancing = policy.distancing;
     let walking = 0;
     let light = 0;
     let serious = 0;
     let agents = 0;
     for (const t of this.tiles.values()) {
-      this.placeAll(t);
+      this.applyPose(t, act, policy, this.parade);
       for (let i = 0; i < t.n; i++) {
         agents++;
         const st = t.state[i]!;
         if (st === AGENT.light) light++;
         else if (st === AGENT.serious) serious++;
-        if (st === AGENT.serious || st === AGENT.dead) {
-          t.mode[i] = 0;
-          continue;
-        }
-        const pat = t.pat[i]!;
-        let si = t.psi[i]!;
-        const o = pat * MAX_STEPS + si;
-        let kind = stepKind[o] ?? P_HOME;
-        if (kind === P_DEST && policy.schoolClosed && t.destKind[t.route[i]!] === KIND.school) {
-          si = this.advance(t, i, pat, si);
-          kind = stepKind[pat * MAX_STEPS + si] ?? P_HOME;
-        }
-        if (t.hold[i]! > 0) {
-          t.hold[i] = Math.max(0, t.hold[i]! - dt);
-          t.mode[i] = 1;
-          if (t.hold[i]! <= 0 && (kind === P_MEET || kind === P_LINGER)) {
-            if (kind === P_LINGER) si = this.advance(t, i, pat, si);
-            else {
-              t.pmet[i] = (t.pmet[i] ?? 0) + 1;
-              if (t.pmet[i]! >= (stepA[pat * MAX_STEPS + t.psi[i]!] ?? 1)) si = this.advance(t, i, pat, t.psi[i]!);
-            }
-          }
-          if (t.mode[i] === 1) walking++;
-          continue;
-        }
-        const pace = (stepPace[pat * MAX_STEPS + t.psi[i]!] ?? 1) * open;
-        // The same people stay out: a low u is on the street at every hour, more of them when the city is busy.
-        const onStreet = t.u[i]! < share;
-        if (kind === P_HOME && !onStreet) {
-          t.mode[i] = 0;
-          if (t.mark[i]! < 0) t.mark[i] = simTimeSec;
-          if (simTimeSec - t.mark[i]! >= (stepA[pat * MAX_STEPS + t.psi[i]!] ?? 8) * 3600) this.advance(t, i, pat, t.psi[i]!);
-          continue;
-        }
-        if (kind === P_DEST && !onStreet) {
-          t.mode[i] = 2;
-          t.s[i] = t.len[t.route[i]!]!;
-          if (t.mark[i]! < 0) t.mark[i] = simTimeSec;
-          if (simTimeSec - t.mark[i]! >= (stepA[pat * MAX_STEPS + t.psi[i]!] ?? 1) * 3600) this.advance(t, i, pat, t.psi[i]!);
-          continue;
-        }
-        if (t.mode[i] !== 1) this.stepOut(t, i);
-        t.mode[i] = 1;
-        walking++;
-        const speed = t.speed[i]! * Math.max(0.25, pace);
-        let s = t.s[i]! + t.dir[i]! * speed * dt;
-        const lenR = t.len[t.route[i]!]!;
-        let arrived = false;
-        if (t.dir[i]! > 0 && s >= lenR) {
-          s = lenR;
-          arrived = true;
-        } else if (t.dir[i]! < 0 && s <= 0) {
-          s = 0;
-          arrived = true;
-        }
-        t.s[i] = s;
-        this.pinSeg(t, i);
-        const need = stepA[pat * MAX_STEPS + t.psi[i]!] ?? 0;
-        if ((kind === P_MEET && need > 0) || kind === P_LINGER) {
-          const other = this.neighbour(t, i, 6.5);
-          if (other >= 0 && other !== t.lastMet[i]) {
-            const pause = kind === P_LINGER ? stepB[pat * MAX_STEPS + t.psi[i]!] ?? 20 : stepB[pat * MAX_STEPS + t.psi[i]!] ?? 7;
-            t.hold[i] = pause;
-            t.hold[other] = Math.max(t.hold[other] ?? 0, Math.min(8, pause));
-            t.lastMet[i] = other;
-            this.passBetween(t, i, other, policy);
-          } else if (arrived) {
-            if (kind === P_LINGER) t.hold[i] = (stepB[pat * MAX_STEPS + t.psi[i]!] ?? 12) * 0.45;
-            this.advance(t, i, pat, t.psi[i]!);
-          }
-        } else if (arrived) {
-          if (onStreet && (kind === P_HOME || kind === P_DEST)) {
-            t.dir[i] = t.dir[i]! > 0 ? -1 : 1;
-            t.s[i] = t.dir[i]! > 0 ? 1 : Math.max(1, lenR - 1);
-            this.pinSeg(t, i);
-          } else {
-            this.advance(t, i, pat, t.psi[i]!);
-          }
-        }
+        if (t.mode[i] === 1) walking++;
       }
-      this.mix(t, dt, policy);
+    }
+    const bucket = Math.floor(Math.max(0, simTimeSec) / 600);
+    if (bucket !== this.bucket) {
+      this.bucket = bucket;
+      this.spread(act, policy, bucket);
     }
     this.stats = { agents, walking, light, serious };
   }
 
-  /** Next step in the day. Entering a stay records the sim clock. */
-  private advance(t: TileCrowd, i: number, pat: number, si: number): number {
-    let next = si + 1;
-    if (next >= (stepCount[pat] ?? 1)) next = 0;
-    t.psi[i] = next;
-    t.pmet[i] = 0;
-    t.mark[i] = -1;
-    t.lastMet[i] = -1;
-    const kind = stepKind[pat * MAX_STEPS + next] ?? P_HOME;
-    const r = t.route[i]!;
-    if (kind === P_HOMEWARD || (kind === P_MEET && t.s[i]! > t.len[r]! * 0.65)) {
-      t.dir[i] = -1;
-      t.mode[i] = 1;
-      t.seg[i] = Math.max(t.off[r]!, t.off[r + 1]! - 2);
-    } else if (kind === P_HOME) {
-      t.mode[i] = 0;
-      t.dir[i] = -1;
-      t.s[i] = 0;
-    } else if (kind === P_DEST) {
-      t.mode[i] = 2;
-      t.s[i] = t.len[r]!;
-    } else {
-      t.dir[i] = 1;
-      t.mode[i] = 1;
-      if (t.s[i]! <= 0) t.seg[i] = t.off[r]!;
+  private applyPose(t: TileCrowd, act: Activity, policy: MovePolicy, paradeSec: number) {
+    for (let i = 0; i < t.n; i++) {
+      const r = t.route[i]!;
+      const pose = poseAtHour({
+        hour: act.hour,
+        weekend: act.weekend,
+        u: t.u[i]!,
+        roleId: t.role[i]!,
+        speed: t.speed[i]!,
+        lengthM: t.len[r] || 20,
+        schoolClosed: policy.schoolClosed,
+        destKind: t.destKind[r] ?? 0,
+      });
+      t.mode[i] = pose.mode;
+      t.dir[i] = pose.dir;
+      let metres = pose.metres;
+      if (pose.mode === 1 && paradeSec > 0 && t.role[i] !== 9) {
+        const step = paradeSec * t.speed[i]! * Math.max(0.35, 1 - policy.distancing * 0.45);
+        const span = Math.max(12, (t.len[r] || 20) * 0.35);
+        const folded = step % (span * 2);
+        const along = folded > span ? span * 2 - folded : folded;
+        metres = pose.dir > 0 ? Math.min(t.len[r] || metres, metres + along) : Math.max(0, metres - along);
+      }
+      t.s[i] = metres;
+      this.pinSeg(t, i);
     }
-    return next;
-  }
-
-  /** Put someone who was indoors onto the route, spread along its whole length. */
-  private stepOut(t: TileCrowd, i: number) {
-    t.mode[i] = 1;
-    const lenR0 = t.len[t.route[i]!] || 1;
-    const span = Math.max(1, lenR0 - 1);
-    // u decides who is out. A second hash decides where, so the low-u group is not all at the door.
-    const along = hash01(i * 17 + (t.route[i] ?? 0) * 13 + Math.floor(t.u[i]! * 9973));
-    t.s[i] = lenR0 < 4 ? lenR0 * 0.5 : Math.max(1, Math.min(span, along * lenR0));
-    t.dir[i] = hash01(i * 29 + 3) < 0.5 ? 1 : -1;
-    this.pinSeg(t, i);
   }
 
   private pinSeg(t: TileCrowd, i: number) {
@@ -676,31 +568,11 @@ export class CityCrowd {
     const off = t.off;
     let seg = t.seg[i]!;
     const lo = off[r]!;
-    const hi = off[r + 1]! - 2;
+    const hi = Math.max(lo, off[r + 1]! - 2);
     const s = t.s[i]!;
     while (seg < hi && s > t.cum[seg + 1]!) seg++;
     while (seg > lo && s < t.cum[seg]!) seg--;
     t.seg[i] = seg;
-  }
-
-  /** Where this person is standing, in frame metres. */
-  private locate(t: TileCrowd, i: number): { x: number; y: number } {
-    const r = t.route[i]!;
-    const { offX, offY, unit } = t.frame;
-    const pts = t.pts;
-    if (t.mode[i] === 1) {
-      const seg = t.seg[i]!;
-      const a = seg * 2;
-      const segLen = t.cum[seg + 1]! - t.cum[seg]!;
-      const f = segLen > 1e-6 ? (t.s[i]! - t.cum[seg]!) / segLen : 0;
-      return {
-        x: offX + (pts[a]! + (pts[a + 2]! - pts[a]!) * f) * unit,
-        y: offY + (pts[a + 1]! + (pts[a + 3]! - pts[a + 1]!) * f) * unit,
-      };
-    }
-    const atDest = t.mode[i] === 2;
-    const end = atDest ? t.off[r + 1]! - 1 : t.off[r]!;
-    return { x: offX + pts[end * 2]! * unit, y: offY + pts[end * 2 + 1]! * unit };
   }
 
   private placeAll(t: TileCrowd) {
@@ -711,7 +583,7 @@ export class CityCrowd {
     }
     this.gridHead.fill(-1);
     for (let i = 0; i < t.n; i++) {
-      const p = this.locate(t, i);
+      const p = this.spot(t, i);
       this.ax[i] = p.x;
       this.ay[i] = p.y;
       const h = ((Math.floor(p.x / 8) * 73856093) ^ (Math.floor(p.y / 8) * 19349663)) & 2047;
@@ -732,79 +604,229 @@ export class CityCrowd {
         for (let j = this.gridHead[h]!; j >= 0; j = this.gridNext[j]!) {
           if (j === i) continue;
           const d = (this.ax[j]! - x) ** 2 + (this.ay[j]! - y) ** 2;
-          if (d <= r2 && d > 0.2) return j;
+          if (d <= r2 && d > 0.35) return j;
         }
       }
     }
     return -1;
   }
 
-  /** A meeting can pass a light infection. Neither person is created or removed. */
-  private passBetween(t: TileCrowd, a: number, b: number, policy: MovePolicy) {
-    const open = 1 - policy.distancing;
+  /** One pass per ten simulated minutes. The roll is a hash, so a replay hits the same pairs. */
+  private spread(act: Activity, policy: MovePolicy, bucket: number) {
+    const open = Math.max(0, 1 - policy.distancing);
     if (open <= 0) return;
-    const sick = t.state[a] === AGENT.light || t.state[b] === AGENT.light;
-    if (!sick || Math.random() > 0.4 * open) return;
-    for (const i of [a, b]) {
-      if (t.state[i] === AGENT.neutral) {
-        t.state[i] = AGENT.light;
-        t.caught[i] = 1;
+    for (const t of this.tiles.values()) {
+      this.placeAll(t);
+      const seen = new Uint8Array(t.n);
+      for (let i = 0; i < t.n; i++) {
+        if (t.mode[i] === 0 || seen[i]) continue;
+        const j = this.neighbour(t, i, 3.4);
+        if (j < 0 || t.mode[j] === 0) continue;
+        seen[i] = 1;
+        seen[j] = 1;
+        this.remember(t, i, j);
+        this.remember(t, j, i);
+        const a = Math.min(i, j);
+        const b = Math.max(i, j);
+        const aSick = t.state[a] === AGENT.light;
+        const bSick = t.state[b] === AGENT.light;
+        if (aSick === bSick) continue;
+        if (t.state[a] !== AGENT.neutral && t.state[b] !== AGENT.neutral) continue;
+        const indoors = t.mode[a] === 2 || t.mode[b] === 2;
+        const roll = hash01(t.seed + a * 17 + b * 131 + bucket * 97 + 11);
+        const chance = (indoors ? 0.62 : 0.28) * open;
+        if (roll > chance) continue;
+        const victim = t.state[a] === AGENT.neutral ? a : b;
+        const source = victim === a ? b : a;
+        if (t.infector[victim]! >= 0) continue;
+        t.state[victim] = AGENT.light;
+        t.caught[victim] = 1;
+        t.infector[victim] = source;
+        this.pushLog(act.hour, t, source, victim);
       }
     }
   }
 
+  private remember(t: TileCrowd, i: number, other: number) {
+    const base = i * 3;
+    for (let k = 0; k < 3; k++) if (t.met[base + k] === other) return;
+    for (let k = 0; k < 3; k++) {
+      if (t.met[base + k]! < 0) {
+        t.met[base + k] = other;
+        return;
+      }
+    }
+    t.met[base + 2] = other;
+  }
+
+  private pushLog(hour: number, t: TileCrowd, source: number, victim: number) {
+    const from = personIdentity(t.seed, source, t.destKind[t.route[source]!] ?? 0);
+    const who = personIdentity(t.seed, victim, t.destKind[t.route[victim]!] ?? 0);
+    const place = t.places[t.placeOf[victim]!]?.name || "this street";
+    const minutes = 8 + Math.floor(hash01(t.seed + source * 3 + victim * 19) * 12);
+    const h = Math.floor(hour) % 24;
+    const m = Math.floor((hour % 1) * 60);
+    const clock = `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+    const text = `${clock} - ${place} - transmission, ${minutes} min close contact with ${from.name}, a ${from.role}`;
+    this.log.unshift({ hour, text, who: who.name, from: from.name });
+    if (this.log.length > 16) this.log.length = 16;
+  }
+
+  lines(): string[] {
+    return this.log.map((row) => row.text);
+  }
+
+  /** The drawn spot for one agent. Used by the replay check and by follow. */
+  sample(key: string, index: number): { x: number; y: number; mode: number; name: string; role: string } | null {
+    const t = this.tiles.get(key);
+    if (!t || index < 0 || index >= t.n) return null;
+    const p = this.spot(t, index);
+    const who = personIdentity(t.seed, index, t.destKind[t.route[index]!] ?? 0);
+    return { x: p.x, y: p.y, mode: t.mode[index]!, name: who.name, role: who.role };
+  }
+
+  spotOf(id: string): { x: number; y: number } | null {
+    const cut = id.lastIndexOf(":");
+    if (cut < 0) return null;
+    const row = this.sample(id.slice(0, cut), Number(id.slice(cut + 1)));
+    if (!row || row.mode === 0) return null;
+    return { x: row.x, y: row.y };
+  }
+
+  atDoor(key: string, building: number): string {
+    const t = this.tiles.get(key);
+    if (!t) return "No street sample is loaded for this block.";
+    const names: string[] = [];
+    for (let i = 0; i < t.n && names.length < 4; i++) {
+      if (t.mode[i] !== 2 || t.destIndex[i] !== building) continue;
+      const who = personIdentity(t.seed, i, t.destKind[t.route[i]!] ?? 0);
+      names.push(`${who.name} (${who.role})`);
+    }
+    if (!names.length) {
+      return "No sampled agent is at this door. People inside are an estimate from floor area, not a named list. This sample does not keep who entered and left over the last hour.";
+    }
+    return `At the door now: ${names.join(", ")}. People inside are still an estimate. This sample does not keep who entered and left over the last hour.`;
+  }
+
+  /** Short lines between people close enough for the model to count a contact. */
+  writeLinks(out: Float32Array, max: number, cx: number, cy: number, radius: number): number {
+    let n = 0;
+    const r2 = radius * radius;
+    for (const t of this.tiles.values()) {
+      this.placeAll(t);
+      const seen = new Uint8Array(t.n);
+      for (let i = 0; i < t.n && n + 2 <= max; i++) {
+        if (t.mode[i] === 0 || seen[i]) continue;
+        const j = this.neighbour(t, i, 3.4);
+        if (j < 0 || j < i || t.mode[j] === 0) continue;
+        const sick = t.state[i] === AGENT.light || t.state[i] === AGENT.serious || t.state[j] === AGENT.light || t.state[j] === AGENT.serious;
+        if (!sick) continue;
+        seen[i] = 1;
+        seen[j] = 1;
+        const ax = this.ax[i]!;
+        const ay = this.ay[i]!;
+        if ((ax - cx) ** 2 + (ay - cy) ** 2 > r2) continue;
+        const o = n * 5;
+        out[o] = ax;
+        out[o + 1] = ay;
+        out[o + 2] = PERSON_Z;
+        out[o + 3] = 0.35;
+        out[o + 4] = t.state[i]!;
+        out[o + 5] = this.ax[j]!;
+        out[o + 6] = this.ay[j]!;
+        out[o + 7] = PERSON_Z;
+        out[o + 8] = 0.2;
+        out[o + 9] = t.state[j]!;
+        n += 2;
+      }
+    }
+    return n;
+  }
+
   /**
    * Where this person is drawn, in frame metres, on the street rather than in the wall.
-   * Walkers sit a couple of metres off the centre line. People at a door are pushed
-   * down the street so the facade does not hide them.
+   * Walkers sit a few metres off the centre line. Drivers stay on the centre line.
    */
-  private spot(t: TileCrowd, i: number): { x: number; y: number } {
+  private spot(t: TileCrowd, i: number): { x: number; y: number; heading: number } {
     const { offX, offY, unit } = t.frame;
     const pts = t.pts;
-    const mode = t.mode[i]!;
     const r = t.route[i]!;
-    if (mode === 1) {
-      const seg = t.seg[i]!;
-      const a = seg * 2;
-      const segLen = t.cum[seg + 1]! - t.cum[seg]!;
-      const f = segLen > 1e-6 ? (t.s[i]! - t.cum[seg]!) / segLen : 0;
-      const x0 = pts[a]!;
-      const y0 = pts[a + 1]!;
-      const x1 = pts[a + 2]!;
-      const y1 = pts[a + 3]!;
-      const dx = x1 - x0;
-      const dy = y1 - y0;
-      const hyp = Math.hypot(dx, dy) || 1;
-      const side = (i % 2 === 0 ? 1 : -1) * 2.8;
-      return {
-        x: offX + (x0 + dx * f) * unit + (-dy / hyp) * side,
-        y: offY + (y0 + dy * f) * unit + (dx / hyp) * side,
-      };
-    }
-    const atDest = mode === 2;
-    const end = atDest ? t.off[r + 1]! - 1 : t.off[r]!;
-    const next = atDest ? Math.max(t.off[r]!, end - 1) : Math.min(t.off[r + 1]! - 1, end + 1);
-    const dx = pts[next * 2]! - pts[end * 2]!;
-    const dy = pts[next * 2 + 1]! - pts[end * 2 + 1]!;
+    const seg = t.mode[i] === 1 ? t.seg[i]! : t.mode[i] === 2 ? Math.max(t.off[r]!, t.off[r + 1]! - 2) : t.off[r]!;
+    const a = seg * 2;
+    const x0 = pts[a] ?? 0;
+    const y0 = pts[a + 1] ?? 0;
+    const x1 = pts[a + 2] ?? x0;
+    const y1 = pts[a + 3] ?? y0;
+    const dx = x1 - x0;
+    const dy = y1 - y0;
     const hyp = Math.hypot(dx, dy) || 1;
-    const along = 8 + t.u[i]! * 28;
-    const side = (i % 2 === 0 ? 1 : -1) * 2.6;
+    const driver = t.role[i] === 9;
+    const side = driver ? 0 : (i % 2 === 0 ? 1 : -1) * (4.2 + this.distancing * 3.2);
+    const along = t.mode[i] === 1 ? 0 : t.mode[i] === 2 ? 6 + t.u[i]! * 10 : 4;
+    const fx = t.mode[i] === 1 ? (t.cum[seg + 1]! - t.cum[seg]! > 1e-6 ? (t.s[i]! - t.cum[seg]!) / (t.cum[seg + 1]! - t.cum[seg]!) : 0) : 0;
+    const px = x0 + dx * (t.mode[i] === 1 ? fx : 0);
+    const py = y0 + dy * (t.mode[i] === 1 ? fx : 0);
+    const heading = Math.atan2(dy * t.dir[i]!, dx * t.dir[i]!);
     return {
-      x: offX + pts[end * 2]! * unit + (dx / hyp) * along + (-dy / hyp) * side,
-      y: offY + pts[end * 2 + 1]! * unit + (dy / hyp) * along + (dx / hyp) * side,
+      x: offX + px * unit + (dx / hyp) * along + (-dy / hyp) * side,
+      y: offY + py * unit + (dy / hyp) * along + (dx / hyp) * side,
+      heading,
     };
   }
 
+  private poseOf(t: TileCrowd, i: number, act: Activity, policy: MovePolicy): DayPose {
+    const r = t.route[i]!;
+    return poseAtHour({
+      hour: act.hour,
+      weekend: act.weekend,
+      u: t.u[i]!,
+      roleId: t.role[i]!,
+      speed: t.speed[i]!,
+      lengthM: t.len[r] || 20,
+      schoolClosed: policy.schoolClosed,
+      destKind: t.destKind[r] ?? 0,
+    });
+  }
+
   private glance(t: TileCrowd, i: number): PersonGlance {
-    const pat = t.pat[i]!;
-    const kind = stepKind[pat * MAX_STEPS + t.psi[i]!] ?? P_HOME;
+    const pose = this.poseOf(t, i, this.act, this.policy);
+    const who = personIdentity(t.seed, i, t.destKind[t.route[i]!] ?? 0);
     const place = t.places[t.placeOf[i]!]?.name || "This street";
+    const met: string[] = [];
+    for (let k = 0; k < 3; k++) {
+      const other = t.met[i * 3 + k]!;
+      if (other < 0) continue;
+      const them = personIdentity(t.seed, other, t.destKind[t.route[other]!] ?? 0);
+      met.push(`${them.name} (${them.role})`);
+    }
+    let trace = "No contact in this street sample has passed it to them.";
+    if (t.state[i] === AGENT.light || t.state[i] === AGENT.serious) {
+      const src = t.infector[i]!;
+      if (src >= 0) {
+        const from = personIdentity(t.seed, src, t.destKind[t.route[src]!] ?? 0);
+        const hop = t.infector[src]! >= 0 ? personIdentity(t.seed, t.infector[src]!, t.destKind[t.route[t.infector[src]!]!] ?? 0).name : "";
+        trace = hop
+          ? `Caught it from ${from.name}, a ${from.role}, at ${place}. ${from.name} had it from ${hop}.`
+          : `Caught it from ${from.name}, a ${from.role}, at ${place}. That is the start of this chain in the sample.`;
+      } else {
+        trace = "Seeded with the city's infectious share. No person in this sample has been traced as the source.";
+      }
+    }
+    const own = this.log.find((row) => row.who === who.name);
     return {
       id: `${t.key}:${i}`,
+      name: who.name,
+      age: who.age,
+      role: who.role,
       health: healthName(t.state[i]!),
-      doing: doingName(t.mode[i]!, kind, t.hold[i]! > 0.2),
-      pattern: describePattern(pat),
+      doing: pose.doing,
+      next: pose.next,
+      pattern: describePattern(t.pat[i]!),
+      timeline: pose.timeline,
       place,
+      met: met.length ? met.join(", ") : "No close contact recorded in this ten-minute block.",
+      trace,
+      log: own?.text ?? (this.log[0]?.text ?? "No transmission in the loaded streets yet."),
     };
   }
 
@@ -822,15 +844,16 @@ export class CityCrowd {
     });
     for (const t of tiles) {
       for (let i = 0; i < t.n && n < max; i++) {
-        if (t.state[i] === AGENT.dead) continue;
+        if (t.mode[i] === 0 || t.state[i] === AGENT.dead) continue;
         const p = this.spot(t, i);
         if ((p.x - cx) ** 2 + (p.y - cy) ** 2 > r2) continue;
-        const o = n * 5;
+        const o = n * 6;
         out[o] = p.x;
         out[o + 1] = p.y;
         out[o + 2] = PERSON_Z;
         out[o + 3] = t.state[i]!;
         out[o + 4] = 1;
+        out[o + 5] = p.heading;
         n++;
       }
     }
@@ -856,7 +879,7 @@ export class CityCrowd {
     let bestI = -1;
     for (const tile of this.tiles.values()) {
       for (let i = 0; i < tile.n; i++) {
-        if (tile.state[i] === AGENT.dead) continue;
+        if (tile.mode[i] === 0 || tile.state[i] === AGENT.dead) continue;
         const p = this.spot(tile, i);
         const vx = p.x - ox;
         const vy = p.y - oy;

@@ -733,7 +733,13 @@ export default function PreparednessShell({ initialId = null, initialDay = 0 }: 
 
       {countryIso && <CountryCard iso={countryIso} onClose={clearCountry} onFly={flyToCountry} />}
       {building && <BuildingCard b={building} onClose={closeBuilding} />}
-      {person && <PersonCard p={person} onClose={() => setPerson(null)} />}
+      {person && (
+        <PersonCard
+          p={person}
+          onClose={() => setPerson(null)}
+          onFollow={(id) => mapHandleRef.current?.followPerson(id)}
+        />
+      )}
 
       {settingsOpen && <SettingsPanel onClose={closeSettings} />}
       {helpOpen && <ShortcutsOverlay onClose={closeHelp} />}

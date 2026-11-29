@@ -110,6 +110,8 @@ export type PreparednessMapHandle = {
   selectCountry(iso: string | null): void;
   /** Drops the selected hologram building (closes its card). */
   clearBuilding(): void;
+  /** Follow one street agent through the camera controller, or stop. */
+  followPerson(id: string | null): void;
   camera(): MapCamera | null;
 };
 
@@ -454,6 +456,7 @@ function PreparednessMap({
             },
             onSelect: (b) => onBuildingPickRef.current?.(b),
             onPerson: (p) => onPersonPickRef.current?.(p),
+            onTrack: (lng, lat) => cameraRef.current?.lookAt(lng, lat),
             container: map.getContainer(),
             clockSec: () => lastUploadRef.current?.snap.time ?? 0,
           });
@@ -1235,6 +1238,7 @@ function PreparednessMap({
       clearSelection,
       selectCountry: (iso) => geoRef.current?.select(iso),
       clearBuilding: () => holoRef.current?.clearSelection(),
+      followPerson: (id) => holoRef.current?.setFollow(id),
       camera: () => cameraRef.current,
     }),
     [renderSnapshot, flyToRegion, flyToCity, flyTo, clearCityFocus, clearSelection]

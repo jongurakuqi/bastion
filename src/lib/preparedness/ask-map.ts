@@ -128,3 +128,16 @@ export function askMap(query: string, scenario: Scenario, snap: WorldSnapshot): 
 
   return hits.slice(0, 8);
 }
+
+/**
+ * Queries the street sample could answer, which this regional snapshot cannot.
+ * The caller shows the sentence instead of inventing a person.
+ */
+export function askStreetNote(query: string): string | null {
+  const q = query.trim().toLowerCase();
+  if (q.length < 2) return null;
+  if (/nurse|contact|who infected|trace|subway|platform/.test(q)) {
+    return "This snapshot has no named people. Zoom to a street and click a person. The card names who they met and, when the sample recorded a transmission, who passed it on.";
+  }
+  return null;
+}

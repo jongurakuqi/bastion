@@ -92,6 +92,8 @@ export type HoloOptions = {
   onSelect: (s: BuildingState | null) => void;
   /** A person on the street was clicked, or the click missed every person. */
   onPerson: (p: PersonGlance | null) => void;
+  /** Follow mode asks the camera controller to look here. The layer does not move the camera. */
+  onTrack?: (lng: number, lat: number) => void;
   container: HTMLElement;
   clockSec: () => number;
 };
@@ -337,26 +339,30 @@ const POINT_VS = `${V3}
 layout(location=0) in vec3 a_p;
 layout(location=1) in float a_state;
 layout(location=2) in float a_alpha;
+layout(location=3) in float a_head;
 uniform mat4 u_mvp;
 uniform float u_ptScale;
 ${LOGZ}
 out float v_state;
 out float v_alpha;
+out float v_head;
 void main() {
   vec4 c = u_mvp * vec4(a_p, 1.0);
   gl_Position = c;
   applyLogZ();
   float boost = a_state > 1.5 && a_state < 2.5 ? 1.25 : 1.0;
-  // An ant on the pavement: a few pixels, so a block reads as a crowd.
-  gl_PointSize = clamp(120.0 * boost / sqrt(max(c.w, 1.0)), 3.2, 7.2) * u_ptScale;
+  // An ant on the pavement: a few pixels, with a heading tick, so a block reads as a crowd.
+  gl_PointSize = clamp(160.0 * boost / sqrt(max(c.w, 1.0)), 5.0, 12.0) * u_ptScale;
   v_state = a_state;
   v_alpha = a_alpha;
+  v_head = a_head;
 }`;
 
 const POINT_FS = `${V3}
 precision mediump float;
 in float v_state;
 in float v_alpha;
+in float v_head;
 uniform vec3 u_state[6];
 uniform float u_tf;
 out vec4 o;
@@ -364,13 +370,18 @@ void main() {
   vec2 c = gl_PointCoord * 2.0 - 1.0;
   float r = length(c);
   if (r > 1.0) discard;
-  float body = smoothstep(1.0, 0.08, r);
-  float core = smoothstep(0.55, 0.0, r);
+  float body = smoothstep(0.96, 0.2, r);
+  float edge = smoothstep(0.55, 0.92, r);
+  float co = cos(v_head);
+  float si = sin(v_head);
+  vec2 d = vec2(c.x * co + c.y * si, -c.x * si + c.y * co);
+  float tick = (1.0 - smoothstep(0.08, 0.22, abs(d.x))) * smoothstep(0.12, 0.28, d.y) * (1.0 - smoothstep(0.78, 0.98, d.y));
   int s = int(v_state + 0.5);
   vec3 col = u_state[s];
   // Well people are pale, so they show on the dark street. Sick colours stay as they are.
   if (s == 0) col = mix(col, vec3(1.0), 0.72);
-  col += vec3(core * 0.28);
+  col = mix(vec3(0.02, 0.035, 0.06), col, 1.0 - edge);
+  col = mix(col, vec3(0.95, 0.97, 1.0), tick);
   float k = body * v_alpha * u_tf;
   o = vec4(col * k, k);
 }`;
@@ -610,7 +621,12 @@ export class HologramCityLayer implements CustomLayerInterface {
   private unsub: (() => void) | null = null;
 
   private crowd = new CityCrowd();
-  private agentBuf = new Float32Array(MAX_AGENTS * 5);
+  private agentBuf = new Float32Array(MAX_AGENTS * 6);
+  private linkBuf = new Float32Array(8000);
+  private followId: string | null = null;
+  private readonly stopFollow = () => {
+    this.followId = null;
+  };
   private trailData = new Float32Array(MAX_TRAIL_VERTS * 5);
   private lastFrame = 0;
   private activity: Activity = { hour: 9, weekend: false, flow: 0.5, outbound: true };
@@ -677,6 +693,8 @@ export class HologramCityLayer implements CustomLayerInterface {
     if (!("createVertexArray" in gl)) return;
     this.map = map;
     this.gl = gl as GL;
+    map.on("dragstart", this.stopFollow);
+    map.on("wheel", this.stopFollow);
     const g = this.gl;
 
     const pick = (name: string, p: Prog | null) => {
@@ -718,7 +736,7 @@ export class HologramCityLayer implements CustomLayerInterface {
       }
       return { buf, vao };
     };
-    const a = dyn(20, [[0, 3, 0], [1, 1, 12], [2, 1, 16]]);
+    const a = dyn(24, [[0, 3, 0], [1, 1, 12], [2, 1, 16], [3, 1, 20]]);
     this.dynBuf = a.buf;
     this.dynVao = a.vao;
     const t = dyn(20, [[0, 3, 0], [1, 1, 12], [2, 1, 16]]);
@@ -793,6 +811,8 @@ export class HologramCityLayer implements CustomLayerInterface {
 
   onRemove(_map: MapLibreMap, gl: WebGLRenderingContext | WebGL2RenderingContext) {
     const g = gl as GL;
+    this.map?.off("dragstart", this.stopFollow);
+    this.map?.off("wheel", this.stopFollow);
     this.teardown?.();
     this.unsub?.();
     this.worker?.terminate();
@@ -1385,7 +1405,7 @@ export class HologramCityLayer implements CustomLayerInterface {
         map.triggerRepaint();
       }
       map.getCanvas().style.cursor = "pointer";
-      this.showChip(`${person.glance.doing} - ${person.glance.health}`, p.x, p.y);
+      this.showChip(`${person.glance.name}, ${person.glance.role} - ${person.glance.doing}`, p.x, p.y);
       return;
     }
     this.hideChip();
@@ -1447,7 +1467,13 @@ export class HologramCityLayer implements CustomLayerInterface {
     if (!t || this.selIndex < 0) return;
     const info = describeBuilding(t.mesh, this.selIndex);
     if (!info) return;
-    this.opts.onSelect(stateOf(info, this.activity.hour, this.activity.weekend, this.shares));
+    const state = stateOf(info, this.activity.hour, this.activity.weekend, this.shares);
+    state.atDoor = this.crowd.atDoor(t.key, this.selIndex);
+    this.opts.onSelect(state);
+  }
+
+  setFollow(id: string | null) {
+    this.followId = id;
   }
 
   /** Fly target for the selected building, in lng/lat, for "centre on building". */
@@ -1617,6 +1643,10 @@ export class HologramCityLayer implements CustomLayerInterface {
     this.lastFrame = now;
     this.tick(now);
     this.crowd.update(dt, this.activity, this.lastPolicy, this.opts.clockSec());
+    if (this.followId && this.opts.onTrack) {
+      const spot = this.crowd.spotOf(this.followId);
+      if (spot) this.opts.onTrack(lngOf(this.ox + spot.x * this.mpm), latOf(this.oy + spot.y * this.mpm));
+    }
     if (now - this.chainsAt > 1500 && this.frameMs < 8) {
       this.chainsAt = now;
       this.refreshChains();
@@ -1810,9 +1840,25 @@ export class HologramCityLayer implements CustomLayerInterface {
       g.uniform1f(p.u.u_tf!, 1);
       g.bindVertexArray(this.dynVao);
       g.bindBuffer(g.ARRAY_BUFFER, this.dynBuf);
-      g.bufferData(g.ARRAY_BUFFER, this.agentBuf.subarray(0, nAgents * 5), g.DYNAMIC_DRAW);
+      g.bufferData(g.ARRAY_BUFFER, this.agentBuf.subarray(0, nAgents * 6), g.DYNAMIC_DRAW);
       this.draws++;
       g.drawArrays(g.POINTS, 0, nAgents);
+      const nLinks = this.crowd.writeLinks(this.linkBuf, 1600, this.focus.x, this.focus.y, radius);
+      if (nLinks > 0) {
+        const lp = P.line2;
+        g.useProgram(lp.p);
+        if (lp.u.u_far) g.uniform1f(lp.u.u_far, this.depthFar);
+        g.uniformMatrix4fv(lp.u.u_mvp!, false, this.mvp32);
+        g.uniform3fv(lp.u.u_state!, this.stateCols);
+        g.uniform1f(lp.u.u_mode!, 0);
+        g.uniform1f(lp.u.u_time!, time);
+        g.uniform1f(lp.u.u_tf!, 0.45);
+        g.bindVertexArray(this.trailVao);
+        g.bindBuffer(g.ARRAY_BUFFER, this.trailBuf);
+        g.bufferData(g.ARRAY_BUFFER, this.linkBuf.subarray(0, nLinks * 5), g.DYNAMIC_DRAW);
+        this.draws++;
+        g.drawArrays(g.LINES, 0, nLinks);
+      }
     }
     g.depthMask(true);
     g.disable(g.DEPTH_TEST);

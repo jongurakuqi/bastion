@@ -70,6 +70,7 @@ export default function BuildingCard({ b, onClose }: Props) {
             est
           />
         </dl>
+        <p className="cc-note">{b.atDoor}</p>
         <p className="cc-note">{placeRule(b.kind)}</p>
         <p className="cc-note">Each person follows one of 1,000 day patterns: who they stop for, and how many hours they stay home.</p>
         <p className="cc-note">{b.capacityNote}</p>
