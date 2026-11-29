@@ -19,6 +19,7 @@ import {
 } from "@/lib/community/board";
 import { daysUntilReset, monthSeed, monthSeedLabel } from "@/lib/community/month";
 import { consoleHref } from "@/lib/dashboard/url-state";
+import { haptic } from "@/lib/ui/press";
 import { parsePersisted, RUNS_STORAGE_KEY } from "@/lib/runs/store";
 
 import BoardDock from "./BoardDock";
@@ -203,8 +204,13 @@ function Post({
       <div className={s.meta}>{meta}</div>
       <p className={s.body}>{post.body}</p>
       <div className={s.actions}>
-        <button type="button" aria-pressed={marked} onClick={onUseful}>
-          Useful {useful}
+        <button
+          type="button"
+          aria-pressed={marked}
+          onPointerDown={() => haptic("selection")}
+          onClick={onUseful}
+        >
+          Useful <span className="ix-count">{useful}</span>
         </button>
         <button type="button" onClick={onReply}>
           Reply

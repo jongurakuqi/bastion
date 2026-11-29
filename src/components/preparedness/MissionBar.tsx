@@ -16,14 +16,10 @@ export const SPEEDS: { value: TimeScale; label: string }[] = [
 type Props = {
   scenarioName: string;
   simTimeSec: number;
-  playing: boolean;
-  scale: TimeScale;
-  onPlayToggle: () => void;
-  onScaleChange: (s: TimeScale) => void;
 };
 
-/** Left side of the persistent top bar: scenario name, sim clock, pause and speed. */
-function MissionBar({ scenarioName, simTimeSec, playing, scale, onPlayToggle, onScaleChange }: Props) {
+/** Header label only. Play, pause and speed live on the bottom bar so one control owns them. */
+function MissionBar({ scenarioName, simTimeSec }: Props) {
   return (
     <div className="mission-bar pointer-events-auto">
       <span className="mission-name" title={scenarioName}>
@@ -34,29 +30,6 @@ function MissionBar({ scenarioName, simTimeSec, playing, scale, onPlayToggle, on
         <span className="mission-clock-t">T+</span>
         <span className="mission-clock-v">{formatSimTime(simTimeSec)}</span>
       </span>
-      <button
-        type="button"
-        className={`mission-btn ${playing ? "is-live" : ""}`}
-        onClick={onPlayToggle}
-        aria-pressed={playing}
-        title={playing ? "Pause the clock (Space)" : "Resume the clock (Space)"}
-      >
-        {playing ? "Pause" : "Play"}
-      </button>
-      <label className="mission-speed" title="Simulation speed (keys 1 to 5, [ and ])">
-        <span className="mission-speed-label">Speed</span>
-        <select
-          value={scale}
-          onChange={(e) => onScaleChange(Number(e.target.value) as TimeScale)}
-          aria-label="Simulation speed"
-        >
-          {SPEEDS.map((s) => (
-            <option key={s.value} value={s.value}>
-              {s.label}
-            </option>
-          ))}
-        </select>
-      </label>
     </div>
   );
 }

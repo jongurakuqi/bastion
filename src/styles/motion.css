@@ -1,0 +1,279 @@
+/* Shared interaction. Transform and opacity only. Tokens live next to the numbers in motion.ts. */
+
+:root {
+  --motion-instant: 80ms;
+  --motion-quick: 160ms;
+  --motion-standard: 240ms;
+  --motion-slow: 360ms;
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --ease-spring: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --press-scale: 0.96;
+}
+
+.ix-now {
+  position: fixed;
+  left: 16px;
+  right: calc(var(--nav-w, 84px) + 16px);
+  bottom: 14px;
+  z-index: 520;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.ix-sheet,
+.ix-bar {
+  pointer-events: auto;
+}
+
+.ix-sheet {
+  transform: translateY(8px);
+  opacity: 0;
+  transition: transform var(--motion-standard) var(--ease-out), opacity var(--motion-standard) var(--ease-out);
+}
+
+.ix-sheet[data-open="true"] {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.ix-sheet[data-open="false"] {
+  pointer-events: none;
+}
+
+.ix-bar,
+.ix-sheet-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 8px 10px;
+  border: 1px solid var(--bx-border-strong);
+  border-radius: 12px;
+  background: rgba(7, 13, 21, 0.94);
+  color: var(--bx-text);
+}
+
+.ix-name {
+  min-width: 0;
+  flex: 1 1 140px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ix-name span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ix-kicker {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--bx-text-muted);
+}
+
+.ix-clock {
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  min-width: 92px;
+}
+
+.ix-play {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: #5fe3c8;
+  color: #04201a;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.ix-play svg {
+  display: block;
+}
+
+.ix-mark {
+  fill: currentColor;
+  opacity: 1;
+  transition: opacity var(--motion-quick) var(--ease-out);
+}
+
+.ix-mark-off {
+  opacity: 0;
+}
+
+.ix-chips {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(64px, 1fr));
+  min-height: 44px;
+}
+
+.ix-chip-glide {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 20%;
+  border-radius: 8px;
+  box-shadow: inset 0 -2px 0 #5fe3c8;
+  transition: transform var(--motion-quick) var(--ease-out);
+  pointer-events: none;
+}
+
+.ix-chip {
+  position: relative;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--bx-text-muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.ix-chip[aria-checked="true"] {
+  color: var(--bx-text);
+}
+
+.ix-steps {
+  display: flex;
+  gap: 8px;
+}
+
+.ix-steps button,
+.ix-toast button,
+.ix-menu button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--bx-border-strong);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--bx-text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.ix-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 84px;
+  transform: translateX(-50%);
+  z-index: 530;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: min(440px, calc(100vw - 32px));
+  padding: 10px 12px 10px 16px;
+  border: 1px solid var(--bx-border-strong);
+  border-radius: 12px;
+  background: rgba(7, 13, 21, 0.96);
+  color: var(--bx-text);
+  font-size: 14px;
+}
+
+.ix-menu {
+  position: fixed;
+  z-index: 540;
+  min-width: 180px;
+  padding: 6px;
+  border: 1px solid var(--bx-border-strong);
+  border-radius: 12px;
+  background: rgba(7, 13, 21, 0.98);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ix-menu button {
+  width: 100%;
+  text-align: left;
+  border: 0;
+}
+
+.ix-switch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.ix-switch-track {
+  width: 40px;
+  height: 24px;
+  border-radius: 999px;
+  border: 1px solid var(--bx-border-strong);
+  background: transparent;
+  position: relative;
+  flex: none;
+}
+
+.ix-switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--bx-text-muted);
+  transform: translateX(0);
+  transition: transform var(--motion-quick) var(--ease-spring);
+}
+
+.ix-switch[aria-checked="true"] .ix-switch-thumb {
+  transform: translateX(16px);
+  background: #5fe3c8;
+}
+
+.ix-count {
+  display: inline-block;
+  transform: scale(1);
+  transition: transform var(--motion-quick) var(--ease-spring);
+}
+
+button:active .ix-count {
+  transform: scale(1.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-instant: 0ms;
+    --motion-quick: 0ms;
+    --motion-standard: 0ms;
+    --motion-slow: 0ms;
+  }
+
+  .ix-sheet,
+  .ix-chip-glide,
+  .ix-mark,
+  .ix-switch-thumb,
+  .ix-count {
+    transition: none;
+  }
+
+  button:active:not(:disabled),
+  [role="button"]:active,
+  a[class*="btn"]:active {
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}

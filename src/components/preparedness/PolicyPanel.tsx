@@ -54,15 +54,18 @@ export default function PolicyPanel({ scenario, onPolicyChange }: Props) {
           className="w-full accent-[var(--accent)]"
         />
       </div>
-      <label className="flex items-center gap-2 font-mono text-[11px] text-[var(--foreground)]">
-        <input
-          type="checkbox"
-          checked={p.schoolClosed}
-          onChange={(e) => onPolicyChange({ schoolClosed: e.target.checked })}
-          className="accent-[var(--accent)]"
-        />
+      <button
+        type="button"
+        role="switch"
+        className="ix-switch"
+        aria-checked={p.schoolClosed}
+        onClick={() => onPolicyChange({ schoolClosed: !p.schoolClosed })}
+      >
+        <span className="ix-switch-track">
+          <span className="ix-switch-thumb" />
+        </span>
         School closures active
-      </label>
+      </button>
     </div>
   );
 }

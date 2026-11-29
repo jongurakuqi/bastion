@@ -40,7 +40,7 @@ const VALID = {
 const EMPTY_RUNS: RunsSnapshot = { saved: [], recent: [], resume: null, persistent: false };
 const MAX_MARKERS = 80;
 
-const undo = typeof window === "undefined" ? null : createUndo(browserClock);
+const undo = typeof window === "undefined" ? null : createUndo(browserClock, 4_000);
 const noopSubscribe = () => () => {};
 
 function useRuns(): RunsSnapshot {

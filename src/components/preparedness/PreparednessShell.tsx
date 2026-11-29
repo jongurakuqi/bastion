@@ -38,6 +38,9 @@ import type { CountryMeta } from "@/lib/geo/geo-runtime";
 import SettingsPanel from "./SettingsPanel";
 import ShortcutsOverlay from "./ShortcutsOverlay";
 import MusicToggle from "@/components/audio/MusicToggle";
+import NowBar from "@/components/ui/NowBar";
+import { haptic } from "@/lib/ui/press";
+import { browserClock, createToasts, type ToastView } from "@/lib/ui/toast";
 import { infectionShare, setScorePressure } from "@/lib/audio/score";
 import { getSoundEngine } from "@/lib/dashboard/sound";
 import { getPrefs, setPref, unfoldPanel, usePrefs } from "@/lib/ui/prefs";
@@ -139,8 +142,8 @@ export default function PreparednessShell({ initialId = null, initialDay = 0 }: 
   const [building, setBuilding] = useState<BuildingState | null>(null);
   const [person, setPerson] = useState<PersonGlance | null>(null);
   const [camera, setCamera] = useState<MapCamera | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
-  const noticeTimer = useRef(0);
+  const toasts = useMemo(() => createToasts(browserClock), []);
+  const [toast, setToast] = useState<ToastView | null>(null);
   const [layers, setLayers] = useState<Record<LayerId, boolean>>(DEFAULT_LAYERS);
   const [layersRailOpen, setLayersRailOpen] = useState(true);
   const [desktopSlideout, setDesktopSlideout] = useState<DesktopPanel>(null);
@@ -201,6 +204,7 @@ export default function PreparednessShell({ initialId = null, initialDay = 0 }: 
   }, [playing, pushSnapshot]);
 
   const onPlayToggle = useCallback(() => {
+    haptic("impact");
     const next = setPlaying(clockRef.current, !clockRef.current.playing, performance.now());
     clockRef.current = next;
     setHudClock({
@@ -208,6 +212,12 @@ export default function PreparednessShell({ initialId = null, initialDay = 0 }: 
       scale: next.scale,
       playing: next.playing,
     });
+  }, []);
+
+  const onStep = useCallback((seconds: number) => {
+    const next = seek(clockRef.current, Math.max(0, clockRef.current.simTimeSec + seconds), performance.now());
+    clockRef.current = next;
+    setHudClock({ simTimeSec: next.simTimeSec, scale: next.scale, playing: next.playing });
   }, []);
 
   const onScaleChange = useCallback((s: TimeScale) => {
@@ -246,8 +256,20 @@ export default function PreparednessShell({ initialId = null, initialDay = 0 }: 
   );
 
   const onPolicyChange = useCallback((p: Partial<PolicyLevers>) => {
-    setScenario((prev) => withPolicy(prev, p));
-  }, []);
+    setScenario((prev) => {
+      if (typeof p.schoolClosed === "boolean" && p.schoolClosed !== prev.policy.schoolClosed) {
+        const day = Math.floor(clockRef.current.simTimeSec / 86400) + 1;
+        const previous = prev.policy.schoolClosed;
+        toasts.push({
+          message: p.schoolClosed ? `Schools closed from day ${day}` : `Schools open from day ${day}`,
+          actionLabel: "Undo",
+          ttlMs: 5000,
+          onAction: () => setScenario((cur) => withPolicy(cur, { schoolClosed: previous })),
+        });
+      }
+      return withPolicy(prev, p);
+    });
+  }, [toasts]);
 
   const toggleLayer = useCallback((id: LayerId) => {
     setLayers((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -420,10 +442,8 @@ export default function PreparednessShell({ initialId = null, initialDay = 0 }: 
 
   // Brief, self-clearing message (for example "no active outbreak yet"). Rare, so plain state.
   const showNotice = useCallback((text: string) => {
-    setNotice(text);
-    window.clearTimeout(noticeTimer.current);
-    noticeTimer.current = window.setTimeout(() => setNotice(null), 3200);
-  }, []);
+    toasts.push({ message: text });
+  }, [toasts]);
 
   /** Ranked on demand (button or F key). Never computed per frame. */
   const getHotspots = useCallback(
@@ -492,6 +512,8 @@ export default function PreparednessShell({ initialId = null, initialDay = 0 }: 
     const population = scenario.regions.reduce((sum, region) => sum + region.population, 0);
     setScorePressure(infectionShare(snap.totals.infectious, population), snap.day);
   }, [scenario, snap]);
+
+  useEffect(() => toasts.subscribe(setToast), [toasts]);
 
   // Keyboard shortcuts for every main action (listed under "?"). The map keeps its own keys.
   useEffect(() => {
@@ -626,10 +648,6 @@ export default function PreparednessShell({ initialId = null, initialDay = 0 }: 
           <MissionBar
             scenarioName={briefingDoc?.codename ?? scenario.name}
             simTimeSec={hudClock.simTimeSec}
-            playing={hudClock.playing}
-            scale={hudClock.scale}
-            onPlayToggle={onPlayToggle}
-            onScaleChange={onScaleChange}
           />
         }
         center={
@@ -704,11 +722,26 @@ export default function PreparednessShell({ initialId = null, initialDay = 0 }: 
           stress={snap.hospitals.map((h) => h.stress)}
         />
       )}
-      {notice && (
-        <div className="bastion-toast" role="status">
-          {notice}
+      {toast && (
+        <div className="ix-toast" role="status">
+          <span>{toast.message}</span>
+          {toast.actionLabel && (
+            <button type="button" onClick={() => toasts.act()}>
+              {toast.actionLabel}
+            </button>
+          )}
         </div>
       )}
+      <NowBar
+        name={briefingDoc?.codename ?? scenario.name}
+        clock={formatSimTime(hudClock.simTimeSec)}
+        playing={hudClock.playing}
+        scale={hudClock.scale}
+        speeds={SPEEDS}
+        onPlay={onPlayToggle}
+        onScale={onScaleChange}
+        onStep={onStep}
+      />
 
       {cityMetrics && (
         <HoloPanel
