@@ -2,7 +2,7 @@
 
 Pandemic preparedness simulation. One console, on a live globe: how an outbreak spreads, what it does to hospitals, and what a policy change does to the curve.
 
-**Live:** [stellar-strategic-forces.vercel.app](https://stellar-strategic-forces.vercel.app)
+**Live:** [bastionsimulationplatform.vercel.app](https://bastionsimulationplatform.vercel.app)
 
 <p align="center">
   <img src="docs/brand/bastion-lockup-dark.png" alt="Bastion" width="420">
@@ -46,7 +46,7 @@ The globe, a city under surge, hospital stress, and the policy levers.
 - Policy levers and a stress drill, so a decision can be tried in the simulator first.
 - A simple public site in front of the console. More is less: the page introduces the product, and the console is the product.
 
-Open the console at [/console](https://stellar-strategic-forces.vercel.app/console). The landing page is [/](https://stellar-strategic-forces.vercel.app/).
+Open the console at [/console](https://bastionsimulationplatform.vercel.app/console). The landing page is [/](https://bastionsimulationplatform.vercel.app/).
 
 ## Mark
 

@@ -1,11 +1,20 @@
 "use client";
 
-import { memo, useLayoutEffect, useRef } from "react";
+import { memo, useLayoutEffect, useRef, type ReactNode } from "react";
 import BastionLogo from "@/components/BastionLogo";
 import { BRAND } from "@/lib/brand";
 
+type Props = {
+  /** Next to the brand: scenario name, clock, pause and speed. */
+  left?: ReactNode;
+  /** Middle of the bar: the "go to" search. */
+  center?: ReactNode;
+  /** Right end: panel tabs and the Briefing button. */
+  right?: ReactNode;
+};
+
 /** Same chrome placement as Maritime ConsoleChrome. */
-function ConsoleChrome() {
+function ConsoleChrome({ left, center, right }: Props) {
   const ref = useRef<HTMLElement>(null);
 
   useLayoutEffect(() => {
@@ -26,6 +35,9 @@ function ConsoleChrome() {
         <BastionLogo size={18} className="text-[var(--accent)]" />
         <span className="stellar-console-tagline">{BRAND.tagline}</span>
       </div>
+      {left && <div className="bastion-chrome-left">{left}</div>}
+      {center && <div className="bastion-chrome-center">{center}</div>}
+      {right && <div className="bastion-chrome-right">{right}</div>}
     </header>
   );
 }

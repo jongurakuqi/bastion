@@ -1,5 +1,8 @@
 "use client";
 
+import { useMemo, useState } from "react";
+
+import { EXERCISES } from "@/lib/preparedness/catalog";
 import {
   blankPreparedness,
   demoHospitalSurge,
@@ -40,23 +43,59 @@ const CHOICES: { label: string; desc: string; build: () => Scenario }[] = [
 ];
 
 function ScenarioList({ onPick }: { onPick: (s: Scenario) => void }) {
+  const [query, setQuery] = useState("");
+  const q = query.trim().toLowerCase();
+  const drills = useMemo(
+    () => EXERCISES.filter((s) => !q || s.name.toLowerCase().includes(q) || s.description.toLowerCase().includes(q)),
+    [q],
+  );
   return (
-    <ul className="flex flex-col gap-2">
-      {CHOICES.map((c) => (
-        <li key={c.label}>
-          <button
-            type="button"
-            className="osiris-layer-row w-full text-left"
-            onClick={() => onPick(c.build())}
-          >
-            <span className="osiris-layer-copy">
-              <span className="osiris-layer-name">{c.label}</span>
-              <span className="osiris-layer-hint">{c.desc}</span>
-            </span>
-          </button>
-        </li>
-      ))}
-    </ul>
+    <div className="flex flex-col gap-2">
+      <ul className="flex flex-col gap-2">
+        {CHOICES.map((c) => (
+          <li key={c.label}>
+            <button
+              type="button"
+              className="osiris-layer-row w-full text-left"
+              onClick={() => onPick(c.build())}
+            >
+              <span className="osiris-layer-copy">
+                <span className="osiris-layer-name">{c.label}</span>
+                <span className="osiris-layer-hint">{c.desc}</span>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <input
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        placeholder="Filter 270 exercises"
+        aria-label="Filter exercises"
+        style={{
+          width: "100%",
+          height: 28,
+          padding: "0 8px",
+          borderRadius: 8,
+          border: "1px solid rgba(148, 163, 184, 0.22)",
+          background: "rgba(12, 16, 22, 0.92)",
+          color: "#d5dde6",
+          fontSize: 12,
+        }}
+      />
+      <ul className="flex flex-col gap-1" style={{ maxHeight: "46vh", overflow: "auto" }}>
+        {drills.map((s) => (
+          <li key={s.id}>
+            <button type="button" className="osiris-layer-row w-full text-left" onClick={() => onPick(s)}>
+              <span className="osiris-layer-copy">
+                <span className="osiris-layer-name">{s.name}</span>
+                <span className="osiris-layer-hint">{s.description}</span>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
@@ -71,8 +110,8 @@ export default function ScenarioPicker({ embedded, open = true, onClose, onPick 
       <div className="osiris-map-panel">
         <ScenarioList onPick={handlePick} />
         <p className="font-mono text-[9px] leading-relaxed text-[var(--accent-dim)]">
-          Civilian pandemic-preparedness drills only. Illustrative SEIR parameters for education and
-          policy rehearsal.
+          270 exercises plus the four starters. Each exercise is a drill on the eight metros. None of
+          them is a historical outbreak.
         </p>
       </div>
     );

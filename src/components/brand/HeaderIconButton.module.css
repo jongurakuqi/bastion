@@ -1,0 +1,23 @@
+.button {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--bx-border-strong);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--bx-text);
+  cursor: pointer;
+  transition: background-color var(--bx-duration) var(--bx-ease), border-color var(--bx-duration) var(--bx-ease);
+}
+
+.button:hover {
+  background: var(--bx-surface-hover);
+  border-color: var(--bx-text);
+}
+
+.button:focus-visible {
+  outline: var(--bx-focus-width) solid var(--bx-focus-ring);
+  outline-offset: var(--bx-focus-offset);
+}

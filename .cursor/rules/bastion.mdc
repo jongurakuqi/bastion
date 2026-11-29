@@ -1,0 +1,13 @@
+---
+description: BASTION project rules
+alwaysApply: true
+---
+- Project: BASTION, outbreak-response wargame. Player is always the responder. Pathogen behaviour stays abstract (game parameters only).
+- Source of truth for requirements: @docs/bastion-prompt-04.md
+- Workstream status: WS1 and WS2 done. WS5 (hologram city) is NOT finished. WS3, WS4, WS6 not started. Prompt 04 letters map as: A+B = camera and render stability, C = WS3 + WS4, D = WS5 colour fix, E = Ask the map.
+- Work one workstream at a time, in order. Never start the next one until the acceptance checks of the current one pass.
+- Simulation engine stays in its own module, separate from rendering. Heavy work runs in web workers.
+- Camera: one controller owns all movement. No other code may move the camera.
+- Never mark a task done on assumption. Run the check, show the output.
+- No em dashes in any text or comments. Use hyphens.
+- After each workstream report: what works, what is stubbed, fps and frame time per band, test results, lines of code.

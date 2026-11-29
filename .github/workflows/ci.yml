@@ -1,0 +1,48 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Type check
+        run: npx tsc --noEmit
+      - name: Lint
+        run: npx eslint
+      - name: Check scripts
+        run: |
+          set -euo pipefail
+          for s in \
+            agents-world-check agents-model-check agents-utility-check \
+            camera-stress population-stress \
+            dashboard-logic-check dashboard-model-check \
+            account-identity-check account-mfa-check account-privacy-check \
+            panel-attention-check score-mix-check nearby-cities-check mail-format-check
+          do
+            node --import ./scripts/register-ts.mjs --experimental-strip-types "scripts/$s.ts"
+          done
+      - name: Metric runners
+        run: node --import ./scripts/register-ts.mjs --experimental-strip-types tools/metrics/run.ts
+        env:
+          BASTION_METRICS_URL: http://127.0.0.1:9
+      - name: Protected paths are rejected
+        run: |
+          node --import ./scripts/register-ts.mjs --experimental-strip-types tools/metrics/guardrails.ts src/lib/flags.ts
+          if node --import ./scripts/register-ts.mjs --experimental-strip-types tools/metrics/guardrails.ts src/server/auth/password.ts; then
+            echo "guardrail failed open"
+            exit 1
+          fi
+      - name: Gates that are not wired
+        run: |
+          echo "Not wired, and not marked passing: Playwright journeys, axe, determinism hash, frame-time budget, bundle size, INP."
+          echo "scripts/account-harness.ts and scripts/account-virtual-authenticator.ts are libraries imported by the account checks, not entry points."

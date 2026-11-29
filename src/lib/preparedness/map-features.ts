@@ -1,5 +1,5 @@
 import type { FeatureCollection, LineString, Point } from "geojson";
-import { MAJOR_CITIES, type MajorCity } from "./major-cities";
+import { cityCenter, MAJOR_CITIES, type MajorCity } from "./major-cities";
 import type { PathogenProfile } from "./pathogens";
 import type { Scenario, WorldSnapshot } from "./types";
 
@@ -91,7 +91,7 @@ export function cityMobilityToGeoJson(city: MajorCity | null | undefined): {
     };
   }
 
-  const { lng, lat } = { lng: city.position.lng, lat: city.position.lat };
+  const { lng, lat } = cityCenter(city);
   const hubs: FcPoint = {
     type: "FeatureCollection",
     features: city.districts.map((d) => ({

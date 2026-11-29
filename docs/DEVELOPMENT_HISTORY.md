@@ -31,7 +31,6 @@ Primary entry points:
 |-------|---------|
 | `/` | Main console (globe + nexus + country panel) |
 | `/console` | Alternate console shell |
-| `/` (site) | AAPEI institute marketing pages |
 
 ---
 

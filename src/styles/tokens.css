@@ -1,0 +1,124 @@
+/*
+ * BASTION design tokens. One set, dark and light.
+ * Dark is the default. Light applies when an ancestor (normally <html>) has
+ * data-theme="light". The same selectors work on any subtree, so a section can
+ * be themed locally by setting data-theme on its root element.
+ * Contrast notes (WCAG 2.2 AA, 4.5:1 for body text):
+ *   light --bx-accent #0e7c6b on #ffffff = 5.1:1, on --bx-surface = 4.8:1
+ *   light --bx-text-muted #5a6468 on #ffffff = 6.2:1
+ *   dark  --bx-text-muted #8f9a9e on #070b0d = 7.0:1
+ *   --bx-danger #c4513a with #ffffff text = 6.2:1
+ */
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bx-bg: #070b0d;
+  --bx-surface: #0b1114;
+  --bx-surface-2: #121c20;
+  --bx-surface-hover: #10181b;
+  --bx-border: #18252b;
+  --bx-border-strong: #2b3b41;
+
+  --bx-text: #eef4f3;
+  --bx-text-muted: #8f9a9e;
+  --bx-wordmark: #ffffff;
+
+  --bx-accent: #5fe3c8;
+  --bx-accent-strong: #7eeed6;
+  --bx-accent-border: #2f5a52;
+  --bx-on-accent: #04201a;
+
+  --bx-success-bg: #0f2a24;
+  --bx-success-fg: #73d4bc;
+
+  --bx-danger: #c4513a;
+  --bx-danger-fg: #e88a76;
+  --bx-on-danger: #ffffff;
+
+  --bx-focus-ring: #5fe3c8;
+  --bx-scrim: rgba(4, 6, 8, 0.55);
+  --bx-shadow-overlay: -24px 0 48px rgba(0, 0, 0, 0.45);
+
+  /* Preview globe sits on a dark page, so the disc stays a faint teal wash. */
+  --bx-globe-lit: rgba(95, 227, 200, 0.1);
+  --bx-globe-shade: rgba(95, 227, 200, 0.02);
+  --bx-globe-edge: var(--bx-border-strong);
+  --bx-globe-grid: var(--bx-border-strong);
+  --bx-globe-land: var(--bx-accent);
+  --bx-globe-label-on: var(--bx-text);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  --bx-bg: #ffffff;
+  --bx-surface: #f7f9f9;
+  --bx-surface-2: #f1f4f4;
+  --bx-surface-hover: #f4f6f6;
+  --bx-border: #e3e8e8;
+  --bx-border-strong: #c9d1d1;
+
+  --bx-text: #171a20;
+  --bx-text-muted: #5a6468;
+  --bx-wordmark: #171a20;
+
+  --bx-accent: #0e7c6b;
+  --bx-accent-strong: #0a6457;
+  --bx-accent-border: #171a20;
+  --bx-on-accent: #ffffff;
+
+  --bx-success-bg: #e5f4ef;
+  --bx-success-fg: #237264;
+
+  --bx-danger: #c4513a;
+  --bx-danger-fg: #a63d28;
+  --bx-on-danger: #ffffff;
+
+  --bx-focus-ring: #0e7c6b;
+  --bx-scrim: rgba(255, 255, 255, 0.55);
+  --bx-shadow-overlay: -24px 0 48px rgba(23, 26, 32, 0.12);
+
+  /* On a white page the disc inverts: black at the limb, deep green in the light. */
+  --bx-globe-lit: #1a4036;
+  --bx-globe-shade: #07110f;
+  --bx-globe-edge: #0c1f1b;
+  --bx-globe-grid: #2c6458;
+  --bx-globe-land: #8fd4c0;
+  --bx-globe-label-on: #e7f7f3;
+}
+
+:root {
+  --bx-font-sans: var(--font-geist-sans), system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --bx-font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --bx-header-h: 92px;
+  --bx-gutter: 48px;
+  --bx-nav-w: 219px;
+  --bx-main-x: 308px;
+  --bx-main-w: 600px;
+  --bx-panel-w: 361px;
+
+  --bx-radius-sm: 4px;
+  --bx-radius: 8px;
+  --bx-radius-lg: 12px;
+
+  --bx-text-xs: 11px;
+  --bx-text-sm: 13px;
+  --bx-text-md: 14px;
+  --bx-text-lg: 18px;
+  --bx-text-xl: 20px;
+  --bx-text-2xl: 32px;
+
+  --bx-focus-width: 2px;
+  --bx-focus-offset: 2px;
+  --bx-ease: cubic-bezier(0.2, 0, 0, 1);
+  --bx-duration: 120ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --bx-duration: 0ms;
+  }
+}

@@ -2,6 +2,11 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   devIndicators: false,
+  poweredByHeader: false,
+  serverExternalPackages: ["@electric-sql/pglite"],
+  outputFileTracingIncludes: {
+    "/*": ["./node_modules/@electric-sql/pglite/**/*", "./src/server/dal/migrations/**/*"],
+  },
   experimental: {
     optimizePackageImports: ["three", "react-globe.gl", "maplibre-gl"],
   },

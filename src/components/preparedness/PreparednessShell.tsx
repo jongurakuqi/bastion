@@ -6,18 +6,40 @@
  */
 
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { PreparednessMapHandle } from "./PreparednessMap";
 import ConsoleChrome from "./ConsoleChrome";
 import ConsoleStatusBar from "./ConsoleStatusBar";
 import LayerRail, { type LayerId } from "./LayerRail";
 import PathogenTable from "./PathogenTable";
-import ToolStrip, { type DesktopPanel } from "./ToolStrip";
+import PanelTabs, { type DesktopPanel } from "./PanelTabs";
+import NavWidget from "./NavWidget";
+import MiniMap from "./MiniMap";
+import TelemetryBar from "./TelemetryBar";
+import GoToSearch from "./GoToSearch";
+import AskMap from "./AskMap";
+import type { MapCamera, Hotspot } from "./map-camera";
 import TimeControl from "./TimeControl";
 import ScenarioPicker from "./ScenarioPicker";
 import PolicyPanel from "./PolicyPanel";
-import ViewModeToggle, { type MapViewMode } from "./ViewModeToggle";
+import type { MapViewMode } from "./ViewModeToggle";
 import CityDetailPanel from "./CityDetailPanel";
+import BriefingOverlay, { type BriefingMode } from "./BriefingOverlay";
+import CommandBriefing from "./CommandBriefing";
+import HoloPanel from "./HoloPanel";
+import MissionBar, { SPEEDS } from "./MissionBar";
+import Legend from "./Legend";
+import CountryCard from "./CountryCard";
+import BuildingCard from "./BuildingCard";
+import PeoplePanel from "./PeoplePanel";
+import type { BuildingState } from "@/lib/hologram/city-engine";
+import type { CountryMeta } from "@/lib/geo/geo-runtime";
+import SettingsPanel from "./SettingsPanel";
+import ShortcutsOverlay from "./ShortcutsOverlay";
+import MusicToggle from "@/components/audio/MusicToggle";
+import { infectionShare, setScorePressure } from "@/lib/audio/score";
+import { getSoundEngine } from "@/lib/dashboard/sound";
+import { getPrefs, setPref, unfoldPanel, usePrefs } from "@/lib/ui/prefs";
 
 import {
   advance,
@@ -29,6 +51,9 @@ import {
   type ClockState,
 } from "@/lib/preparedness/sim-clock";
 import { demoHospitalSurge, demoImportationWave } from "@/lib/preparedness/scenarios";
+import { playableById } from "@/lib/scenarios/playable";
+import { scenarioById } from "@/lib/scenarios/registry";
+import { commandBriefingDoc } from "@/lib/scenarios/command-briefing";
 import {
   applyPathogenToScenario,
   DEFAULT_PATHOGEN_ID,
@@ -37,8 +62,10 @@ import {
 } from "@/lib/preparedness/pathogens";
 import { getWhoContext, WHO_ATTRIBUTION } from "@/lib/preparedness/who-context";
 import { snapshotAt, withPolicy } from "@/lib/preparedness/world-state";
-import { MAJOR_CITIES, getMajorCity } from "@/lib/preparedness/major-cities";
+import { MAJOR_CITIES, formatCityPop, getMajorCity } from "@/lib/preparedness/major-cities";
 import { computeCityMetrics } from "@/lib/preparedness/map-features";
+import { rankHotspots } from "@/lib/preparedness/camera-data";
+import { buildBriefing, scorecard } from "@/lib/preparedness/briefing";
 import type { PolicyLevers, Scenario, TimeScale } from "@/lib/preparedness/types";
 
 const PreparednessMap = dynamic(() => import("./PreparednessMap"), {
@@ -51,11 +78,11 @@ type HudClock = { simTimeSec: number; scale: TimeScale; playing: boolean };
 const HUD_INTERVAL_MS = 250;
 
 const PANEL_TITLES: Record<Exclude<DesktopPanel, "layers" | null>, string> = {
-  map: "VIEW & TIME",
-  regions: "REGIONS",
-  hospitals: "HOSPITAL STRESS",
-  policy: "POLICY LEVERS",
-  scenarios: "SCENARIOS",
+  map: "View and time",
+  regions: "Regions",
+  hospitals: "Hospital stress",
+  policy: "Policy levers",
+  scenarios: "Scenarios",
 };
 
 const DEFAULT_LAYERS: Record<LayerId, boolean> = {
@@ -74,30 +101,59 @@ function initialEnabled(): Record<string, boolean> {
   return out;
 }
 
-export default function PreparednessShell() {
+type ShellProps = { initialId?: string | null; initialDay?: number };
+
+/** Dashboard hand-off. The page passes the URL so the server and the browser start on the same scenario. */
+function handoffFrom(initialId?: string | null, initialDay = 0): { scenario: Scenario | undefined; day: number } {
+  const day = Number.isFinite(initialDay) && initialDay > 0 ? Math.min(Math.floor(initialDay), 3650) : 0;
+  return { scenario: playableById(initialId), day };
+}
+
+export default function PreparednessShell({ initialId = null, initialDay = 0 }: ShellProps) {
+  const [handoff] = useState(() => handoffFrom(initialId, initialDay));
   const [scenario, setScenario] = useState<Scenario>(() => {
+    if (handoff.scenario) return handoff.scenario;
     const base = demoImportationWave();
     const pathogen = getPathogen(DEFAULT_PATHOGEN_ID)!;
     return applyPathogenToScenario(base, pathogen);
   });
-  const clockRef = useRef<ClockState>(createClock({ playing: true, scale: 21600 }));
+  // The clock starts paused: the briefing opens first and "Begin scenario" starts it.
+  const clockRef = useRef<ClockState>(createClock({ playing: false, scale: 21600, simTimeSec: handoff.day * 86400 }));
   const [hudClock, setHudClock] = useState<HudClock>({
-    simTimeSec: 0,
+    simTimeSec: handoff.day * 86400,
     scale: 21600,
-    playing: true,
+    playing: false,
   });
-  const [viewMode, setViewMode] = useState<MapViewMode>("3d");
+  const [briefing, setBriefing] = useState<{ open: boolean; mode: BriefingMode; wasPlaying: boolean }>({
+    open: true,
+    mode: "start",
+    wasPlaying: false,
+  });
+  const [viewMode, setViewMode] = useState<MapViewMode>("2d");
   const [selectedRegionId, setSelectedRegionId] = useState<string | null>(null);
   const [selectedHospitalId, setSelectedHospitalId] = useState<string | null>(null);
   const [selectedCityId, setSelectedCityId] = useState<string | null>(null);
+  const [cityQuery, setCityQuery] = useState("");
+  const [countryIso, setCountryIso] = useState<string | null>(null);
+  const [building, setBuilding] = useState<BuildingState | null>(null);
+  const [camera, setCamera] = useState<MapCamera | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const noticeTimer = useRef(0);
   const [layers, setLayers] = useState<Record<LayerId, boolean>>(DEFAULT_LAYERS);
   const [layersRailOpen, setLayersRailOpen] = useState(true);
   const [desktopSlideout, setDesktopSlideout] = useState<DesktopPanel>(null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const prefs = usePrefs();
   const [activePathogenId, setActivePathogenId] = useState(DEFAULT_PATHOGEN_ID);
   const [pathogenEnabled, setPathogenEnabled] = useState<Record<string, boolean>>(initialEnabled);
 
   const mapHandleRef = useRef<PreparednessMapHandle | null>(null);
   const scenarioRef = useRef(scenario);
+  const selectedCityIdRef = useRef<string | null>(null);
+  useEffect(() => {
+    selectedCityIdRef.current = selectedCityId;
+  }, [selectedCityId]);
 
   /** Draws the current world state on the map. Cheap when nothing changed (identity-checked). */
   const pushSnapshot = useCallback(() => {
@@ -178,9 +234,11 @@ export default function PreparednessShell() {
       setSelectedHospitalId(null);
       setSelectedCityId(null);
       mapHandleRef.current?.clearCityFocus();
-      const next = seek(clockRef.current, 0, performance.now());
+      // A new scenario always starts from its briefing, clock paused at day 0.
+      const next = setPlaying(seek(clockRef.current, 0, performance.now()), false, performance.now());
       clockRef.current = next;
-      setHudClock({ simTimeSec: 0, scale: next.scale, playing: next.playing });
+      setHudClock({ simTimeSec: 0, scale: next.scale, playing: false });
+      setBriefing({ open: true, mode: "start", wasPlaying: false });
     },
     [activePathogenId],
   );
@@ -209,6 +267,7 @@ export default function PreparednessShell() {
   }, []);
 
   const handleDesktopSelect = useCallback((panel: DesktopPanel) => {
+    unfoldPanel("slideout");
     setDesktopSlideout(panel);
   }, []);
 
@@ -236,17 +295,70 @@ export default function PreparednessShell() {
     setSelectedRegionId("nyc");
     setSelectedHospitalId(null);
     setDesktopSlideout("map");
+    // Day 0, paused, at the drill's faster speed; the briefing's "Begin scenario" starts it.
     const next = setScale(
-      setPlaying(seek(clockRef.current, 0, performance.now()), true, performance.now()),
+      setPlaying(seek(clockRef.current, 0, performance.now()), false, performance.now()),
       86400,
     );
     clockRef.current = next;
-    setHudClock({ simTimeSec: 0, scale: 86400, playing: true });
+    setHudClock({ simTimeSec: 0, scale: 86400, playing: false });
+    setBriefing({ open: true, mode: "start", wasPlaying: false });
     // Fly after a tick so the map handle is ready; the scenario effect redraws the data.
     requestAnimationFrame(() => focusCity("city_nyc"));
   }, [activePathogenId, focusCity]);
 
   const activePathogen = getPathogen(activePathogenId);
+
+  // The briefing is generated from the scenario's data file and the disease in force.
+  const briefingDoc = useMemo(() => buildBriefing(scenario, activePathogen), [scenario, activePathogen]);
+  const commandMeta = scenarioById(scenario.id);
+  const commandDoc = useMemo(() => {
+    if (!briefing.open || !commandMeta) return null;
+    return commandBriefingDoc(commandMeta, scenario.policy, hudClock.simTimeSec / 86400, briefing.mode === "review");
+  }, [briefing.open, briefing.mode, commandMeta, scenario.policy, hudClock.simTimeSec]);
+  // Live scorecard, worked out once when a briefing is reopened (the clock is paused then).
+  const briefingCard = useMemo(
+    () => (briefing.open && briefing.mode === "review" ? scorecard(scenario, hudClock.simTimeSec) : null),
+    [briefing.open, briefing.mode, scenario, hudClock.simTimeSec],
+  );
+
+  const onBeginScenario = useCallback(() => {
+    const next = setPlaying(clockRef.current, true, performance.now());
+    clockRef.current = next;
+    setHudClock({ simTimeSec: next.simTimeSec, scale: next.scale, playing: true });
+    setBriefing((b) => ({ ...b, open: false }));
+  }, []);
+
+  /** Top-bar Briefing button: pause where we are, show the briefing, resume on close. */
+  const openBriefing = useCallback(() => {
+    if (briefing.open) return;
+    const now = performance.now();
+    const wasPlaying = clockRef.current.playing;
+    const next = wasPlaying ? setPlaying(advance(clockRef.current, now), false, now) : clockRef.current;
+    clockRef.current = next;
+    setHudClock({ simTimeSec: next.simTimeSec, scale: next.scale, playing: false });
+    setBriefing({ open: true, mode: "review", wasPlaying });
+  }, [briefing.open]);
+
+  const closeBriefing = useCallback(() => {
+    if (!briefing.open) return;
+    if (briefing.wasPlaying) {
+      const next = setPlaying(clockRef.current, true, performance.now());
+      clockRef.current = next;
+      setHudClock({ simTimeSec: next.simTimeSec, scale: next.scale, playing: true });
+    }
+    setBriefing((b) => ({ ...b, open: false }));
+  }, [briefing.open, briefing.wasPlaying]);
+
+  // While the briefing is up it owns the keyboard (the map's shortcuts stand down).
+  useEffect(() => {
+    if (!briefing.open) return;
+    document.body.dataset.modal = "briefing";
+    return () => {
+      delete document.body.dataset.modal;
+    };
+  }, [briefing.open]);
+
   const whoContext = getWhoContext(activePathogen?.whoContextId);
   const snap = snapshotAt(scenario, hudClock.simTimeSec);
   const dayLabel = `T+ ${formatSimTime(hudClock.simTimeSec)} · ${activePathogen?.name ?? scenario.name}`;
@@ -300,9 +412,22 @@ export default function PreparednessShell() {
           })
           .sort((a, b) => b.stress - a.stress);
 
-  const flyTo = useCallback((lng: number, lat: number) => {
-    mapHandleRef.current?.flyToRegion(lng, lat);
+  const flyTo = useCallback((lng: number, lat: number, zoom?: number) => {
+    mapHandleRef.current?.flyToRegion(lng, lat, zoom);
   }, []);
+
+  // Brief, self-clearing message (for example "no active outbreak yet"). Rare, so plain state.
+  const showNotice = useCallback((text: string) => {
+    setNotice(text);
+    window.clearTimeout(noticeTimer.current);
+    noticeTimer.current = window.setTimeout(() => setNotice(null), 3200);
+  }, []);
+
+  /** Ranked on demand (button or F key). Never computed per frame. */
+  const getHotspots = useCallback(
+    (): Hotspot[] => rankHotspots(scenarioRef.current, clockRef.current.simTimeSec),
+    []
+  );
 
   const onMapRegionPick = useCallback(
     (id: string) => {
@@ -319,12 +444,146 @@ export default function PreparednessShell() {
       setSelectedHospitalId(id);
       setDesktopSlideout("hospitals");
       const h = scenarioRef.current.hospitals.find((x) => x.id === id);
-      if (h) flyTo(h.position.lng, h.position.lat);
+      if (h) flyTo(h.position.lng, h.position.lat, 9);
     },
     [flyTo],
   );
 
+  const onHotspot = useCallback(
+    (h: Hotspot) => {
+      onMapRegionPick(h.id);
+    },
+    [onMapRegionPick],
+  );
+
+  /** Esc: drop every selection but leave open panels where they are. */
+  const clearCountry = useCallback(() => {
+    setCountryIso(null);
+    mapHandleRef.current?.selectCountry(null);
+  }, []);
+
+  const closeBuilding = useCallback(() => {
+    setBuilding(null);
+    mapHandleRef.current?.clearBuilding();
+  }, []);
+
+  const flyToCountry = useCallback((c: CountryMeta) => {
+    // Bigger countries need the camera further out: ~3.4 for Russia, ~5.4 for Portugal, ~7 for Malta.
+    const zoom = Math.max(2.6, Math.min(7.4, 5.4 - 0.9 * Math.log10(Math.max(c.area, 100) / 1e5)));
+    mapHandleRef.current?.flyToRegion(c.lng, c.lat, zoom);
+  }, []);
+
+  const onDeselect = useCallback(() => {
+    setSelectedRegionId(null);
+    setSelectedHospitalId(null);
+    if (selectedCityIdRef.current) clearCity();
+  }, [clearCity]);
+
   const toggleLayersRail = useCallback(() => setLayersRailOpen((v) => !v), []);
+  const toggleSettings = useCallback(() => setSettingsOpen((v) => !v), []);
+  const toggleHelp = useCallback(() => setHelpOpen((v) => !v), []);
+  const closeHelp = useCallback(() => setHelpOpen(false), []);
+  const closeSettings = useCallback(() => setSettingsOpen(false), []);
+
+  // The battlefield theme stays in front for the whole time infections are surging.
+  useEffect(() => {
+    const population = scenario.regions.reduce((sum, region) => sum + region.population, 0);
+    setScorePressure(infectionShare(snap.totals.infectious, population), snap.day);
+  }, [scenario, snap]);
+
+  // Keyboard shortcuts for every main action (listed under "?"). The map keeps its own keys.
+  useEffect(() => {
+    const toggleSlideout = (p: DesktopPanel) => {
+      unfoldPanel("slideout");
+      setDesktopSlideout((prev) => (prev === p ? null : p));
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable))
+        return;
+      if (document.body.dataset.modal) return;
+      switch (e.key) {
+        case " ":
+          e.preventDefault();
+          onPlayToggle();
+          return;
+        case "m":
+        case "M":
+          void getSoundEngine().toggle();
+          return;
+        case "1":
+        case "2":
+        case "3":
+        case "4":
+        case "5":
+          onScaleChange(SPEEDS[Number(e.key) - 1]!.value);
+          return;
+        case "[":
+        case "]": {
+          const i = SPEEDS.findIndex((s) => s.value === clockRef.current.scale);
+          const j = Math.max(0, Math.min(SPEEDS.length - 1, i + (e.key === "]" ? 1 : -1)));
+          onScaleChange(SPEEDS[j]!.value);
+          return;
+        }
+        case "b":
+        case "B":
+          openBriefing();
+          return;
+        case "s":
+        case "S":
+          toggleSlideout("scenarios");
+          return;
+        case "l":
+        case "L":
+          setLayersRailOpen((v) => !v);
+          return;
+        case "v":
+        case "V":
+          toggleSlideout("map");
+          return;
+        case "r":
+        case "R":
+          toggleSlideout("regions");
+          return;
+        case "k":
+        case "K":
+          toggleSlideout("hospitals");
+          return;
+        case "p":
+        case "P":
+          toggleSlideout("policy");
+          return;
+        case ",":
+          setSettingsOpen((v) => !v);
+          return;
+        case "c":
+        case "C":
+          setPref("palette", getPrefs().palette === "cb" ? "standard" : "cb");
+          return;
+        case "t":
+        case "T":
+          setPref("telemetry", !getPrefs().telemetry);
+          return;
+        case "?":
+          setHelpOpen((v) => !v);
+          return;
+        default:
+      }
+    };
+    // After a mouse click, hand the keyboard back to the shortcuts (Space must not re-press a button).
+    const onClick = (e: MouseEvent) => {
+      if (e.detail === 0) return;
+      const el = (e.target as HTMLElement | null)?.closest("button");
+      if (el && !el.closest("[role=dialog]")) el.blur();
+    };
+    window.addEventListener("keydown", onKey);
+    document.addEventListener("click", onClick);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.removeEventListener("click", onClick);
+    };
+  }, [onPlayToggle, onScaleChange, openBriefing]);
 
   return (
     <main className="relative h-[100dvh] w-screen overflow-hidden bg-[#04060a]">
@@ -333,67 +592,156 @@ export default function PreparednessShell() {
           viewMode={viewMode}
           layers={layers}
           focusedCityId={selectedCityId}
+          selectedRegionId={selectedRegionId}
+          selectedHospitalId={selectedHospitalId}
           handleRef={mapHandleRef}
           onReady={pushSnapshot}
+          onCamera={setCamera}
           onRegionPick={onMapRegionPick}
           onHospitalPick={onMapHospitalPick}
           onCityPick={focusCity}
+          onDeselect={onDeselect}
+          onHotspot={onHotspot}
+          onNotice={showNotice}
+          onCountryPick={setCountryIso}
+          onBuildingPick={setBuilding}
+          getHotspots={getHotspots}
         />
       </div>
 
-      <ConsoleChrome />
+      <AskMap camera={camera} scenario={scenario} snap={snap} />
+      <PeoplePanel />
 
-      <div className="bastion-left-stack pointer-events-none">
-        <LayerRail layers={layers} onToggle={toggleLayer} visible={layersRailOpen} />
-        <PathogenTable
-          enabled={pathogenEnabled}
-          activeId={activePathogenId}
-          onToggle={togglePathogen}
-          onSetActive={setActivePathogen}
-          visible={layersRailOpen}
-        />
-      </div>
-
-      <ToolStrip
-        active={desktopSlideout}
-        onSelect={handleDesktopSelect}
-        layersVisible={layersRailOpen}
-        onToggleLayersRail={toggleLayersRail}
+      <ConsoleChrome
+        left={
+          <MissionBar
+            scenarioName={briefingDoc?.codename ?? scenario.name}
+            simTimeSec={hudClock.simTimeSec}
+            playing={hudClock.playing}
+            scale={hudClock.scale}
+            onPlayToggle={onPlayToggle}
+            onScaleChange={onScaleChange}
+          />
+        }
+        center={
+          <GoToSearch
+            camera={camera}
+            scenario={scenario}
+            onPickCity={focusCity}
+            onPickRegion={onMapRegionPick}
+          />
+        }
+        right={
+          <>
+          <MusicToggle compact />
+          <PanelTabs
+            active={desktopSlideout}
+            onSelect={handleDesktopSelect}
+            layersVisible={layersRailOpen}
+            onToggleLayersRail={toggleLayersRail}
+            onBriefing={openBriefing}
+            briefingOpen={briefing.open}
+            onSettings={toggleSettings}
+            settingsOpen={settingsOpen}
+            onHelp={toggleHelp}
+            helpOpen={helpOpen}
+          />
+          </>
+        }
       />
 
-      {cityMetrics && (
-        <CityDetailPanel
-          metrics={cityMetrics}
-          onClose={clearCity}
-          onRefocus={() => focusCity(cityMetrics.cityId)}
-          shifted={Boolean(slideoutTab)}
-        />
+      {layersRailOpen && (
+        <>
+          <HoloPanel
+            id="layers"
+            title="Map layers"
+            kind="chrome"
+            width={270}
+            defaultPos={() => ({ x: 10, y: 54 })}
+          >
+            <LayerRail layers={layers} onToggle={toggleLayer} visible />
+          </HoloPanel>
+          <HoloPanel
+            id="pathogens"
+            title="Pathogens"
+            badge="SEIR drill"
+            width={270}
+            defaultCollapsed
+            defaultPos={() => ({ x: 10, y: 270 })}
+            maxBody={(_vw, vh) => vh - 270 - 30 - 230}
+          >
+            <PathogenTable
+              enabled={pathogenEnabled}
+              activeId={activePathogenId}
+              onToggle={togglePathogen}
+              onSetActive={setActivePathogen}
+              visible
+            />
+          </HoloPanel>
+        </>
       )}
 
-      {slideoutTab && (
-        <aside
-          className="osiris-slideout glass-panel pointer-events-auto"
-          role="dialog"
-          aria-label={PANEL_TITLES[slideoutTab]}
+      <Legend camera={camera} />
+      <NavWidget camera={camera} mode={viewMode} onModeChange={setViewMode} />
+      <MiniMap camera={camera} />
+      {prefs.telemetry && (
+        <TelemetryBar
+          camera={camera}
+          mode={viewMode}
+          simTimeSec={hudClock.simTimeSec}
+          playing={hudClock.playing}
+          title={briefingDoc?.codename ?? scenario.name}
+          totalDays={scenario.briefing?.durationDays ?? 0}
+          stress={snap.hospitals.map((h) => h.stress)}
+        />
+      )}
+      {notice && (
+        <div className="bastion-toast" role="status">
+          {notice}
+        </div>
+      )}
+
+      {cityMetrics && (
+        <HoloPanel
+          id="city-dock"
+          title="City focus"
+          kind="work"
+          summonKey={selectedCityId ?? "city"}
+          width={280}
+          onClose={clearCity}
+          closeLabel="Close city panel"
+          maxBody={() => 220}
+          defaultPos={(vw) => ({ x: Math.max(16, vw - 280 - 108), y: 56 })}
         >
-          <header className="osiris-slideout-head">
-            <h2>{PANEL_TITLES[slideoutTab]}</h2>
-            <button
-              type="button"
-              aria-label="Close panel"
-              onClick={() => setDesktopSlideout(null)}
-              className="osiris-slideout-close"
-            >
-              ×
-            </button>
-          </header>
-          <div className="osiris-slideout-body styled-scrollbar">
+          <CityDetailPanel
+            metrics={cityMetrics}
+            onClose={clearCity}
+            onRefocus={() => focusCity(cityMetrics.cityId)}
+            shifted={false}
+          />
+        </HoloPanel>
+      )}
+
+      {countryIso && <CountryCard iso={countryIso} onClose={clearCountry} onFly={flyToCountry} />}
+      {building && <BuildingCard b={building} onClose={closeBuilding} />}
+
+      {settingsOpen && <SettingsPanel onClose={closeSettings} />}
+      {helpOpen && <ShortcutsOverlay onClose={closeHelp} />}
+
+      {slideoutTab && (
+        <HoloPanel
+          key={slideoutTab}
+          id="slideout"
+          title={PANEL_TITLES[slideoutTab]}
+          kind="work"
+          summonKey={slideoutTab}
+          width={320}
+          onClose={() => setDesktopSlideout(null)}
+          defaultPos={(vw) => ({ x: vw - 320 - 92, y: 84 })}
+        >
+          <div className="osiris-slideout-body">
             {slideoutTab === "map" && (
               <div className="osiris-map-panel">
-                <div className="osiris-map-panel-section">
-                  <div className="osiris-map-panel-label">Projection</div>
-                  <ViewModeToggle mode={viewMode} onChange={setViewMode} />
-                </div>
                 <TimeControl
                   playing={hudClock.playing}
                   onPlayToggle={onPlayToggle}
@@ -406,10 +754,29 @@ export default function PreparednessShell() {
                 <div className="osiris-map-panel-section bastion-focus-cities">
                   <div className="osiris-map-panel-label">Focus city</div>
                   <p className="bastion-focus-cities-hint">
-                    Fly to street/city level · district mobility corridors
+                    Come down over the whole city. People turn red when they catch it.
                   </p>
+                  <input
+                    className="bastion-city-search"
+                    type="search"
+                    value={cityQuery}
+                    placeholder="Find a city"
+                    aria-label="Find a city"
+                    onChange={(e) => setCityQuery(e.target.value)}
+                  />
                   <ul className="bastion-focus-city-list">
-                    {MAJOR_CITIES.map((c) => {
+                    {MAJOR_CITIES.filter((c) => {
+                      const q = cityQuery.trim().toLowerCase();
+                      if (!q) return true;
+                      return (
+                        c.name.toLowerCase().includes(q) ||
+                        c.country.toLowerCase().includes(q) ||
+                        c.countryCode.toLowerCase().includes(q)
+                      );
+                    })
+                      .slice()
+                      .sort((a, b) => a.name.localeCompare(b.name))
+                      .map((c) => {
                       const on = selectedCityId === c.id;
                       return (
                         <li key={c.id}>
@@ -429,7 +796,7 @@ export default function PreparednessShell() {
                                 </span>
                               </span>
                               <span className="osiris-layer-hint">
-                                {Math.round(c.population / 1_000_000)}M pop · mobility{" "}
+                                {formatCityPop(c.population)} pop · mobility{" "}
                                 {Math.round(c.mobilityIndex * 100)}%
                                 {c.scenarioRegionId ? " · drill-linked" : ""}
                               </span>
@@ -536,7 +903,7 @@ export default function PreparednessShell() {
 
             {slideoutTab === "scenarios" && <ScenarioPicker embedded onPick={handlePickScenario} />}
           </div>
-        </aside>
+        </HoloPanel>
       )}
 
       <ConsoleStatusBar
@@ -545,6 +912,27 @@ export default function PreparednessShell() {
         deaths={snap.totals.deaths}
         dayLabel={dayLabel}
       />
+
+      {briefing.open && commandMeta && commandDoc && (
+        <CommandBriefing
+          meta={commandMeta}
+          doc={commandDoc}
+          mode={briefing.mode}
+          wasPlaying={briefing.wasPlaying}
+          onBegin={onBeginScenario}
+          onClose={closeBriefing}
+        />
+      )}
+      {briefing.open && !commandMeta && briefingDoc && (
+        <BriefingOverlay
+          doc={briefingDoc}
+          mode={briefing.mode}
+          card={briefingCard}
+          wasPlaying={briefing.wasPlaying}
+          onBegin={onBeginScenario}
+          onClose={closeBriefing}
+        />
+      )}
     </main>
   );
 }

@@ -8,6 +8,7 @@
 import { memo } from "react";
 
 import type { CityLocalMetrics } from "@/lib/preparedness/map-features";
+import { crowdHeadcount, residentsPerPerson } from "@/lib/preparedness/street-crowd";
 
 type Props = {
   metrics: CityLocalMetrics;
@@ -110,8 +111,9 @@ function CityDetailPanel({ metrics, onClose, onRefocus, shifted }: Props) {
         </div>
 
         <p className="bastion-city-footnote">
-          Corridors show educational district mobility / spread-risk metaphor — not tracking of real
-          people. Metrics from SEIR drill when linked; else population-weighted illustrative proxy.
+          {crowdNote(metrics.name, metrics.population)} Green is well. Red has the pathogen, and only
+          as many people as that share of the city. Metrics from the SEIR drill when the city is
+          linked; otherwise a population-weighted proxy. Not a tracker of real people.
         </p>
 
         <button type="button" className="bastion-city-refocus" onClick={onRefocus}>
@@ -120,6 +122,15 @@ function CityDetailPanel({ metrics, onClose, onRefocus, shifted }: Props) {
       </div>
     </aside>
   );
+}
+
+function crowdNote(name: string, population: number): string {
+  const shown = crowdHeadcount(population);
+  const each = residentsPerPerson(population, shown);
+  const people = population.toLocaleString("en-US");
+  const drawn = shown.toLocaleString("en-US");
+  const scale = each === 1 ? "one resident" : `${each.toLocaleString("en-US")} residents`;
+  return `${name} is ${people} people. ${drawn} are on the map, split across its neighborhoods by size, so each person stands for ${scale}. They walk one of 1,000 day patterns: meet, linger, go home, and stay.`;
 }
 
 export default memo(CityDetailPanel);

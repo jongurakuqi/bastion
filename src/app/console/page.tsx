@@ -1,12 +1,27 @@
-"use client";
+import type { Metadata } from "next";
 
-import dynamic from "next/dynamic";
+import { ThemeScript } from "@/components/brand";
+import PreparednessShell from "@/components/preparedness/PreparednessShell";
+import { requireSignedIn } from "@/server/gate";
 
-const PreparednessShell = dynamic(
-  () => import("@/components/preparedness/PreparednessShell"),
-  { ssr: false }
-);
+export const metadata: Metadata = {
+  title: "Console",
+  description: "Scenario briefing and the preparedness console for the scenario chosen on the command dashboard.",
+};
 
-export default function ConsolePage() {
-  return <PreparednessShell />;
+type Search = { s?: string; day?: string };
+
+export const dynamic = "force-dynamic";
+
+export default async function ConsolePage({ searchParams }: { searchParams: Promise<Search> }) {
+  await requireSignedIn();
+  const sp = await searchParams;
+  const parsed = Number.parseInt(sp.day ?? "0", 10);
+  const initialDay = Number.isFinite(parsed) && parsed > 0 ? Math.min(parsed, 3650) : 0;
+  return (
+    <>
+      <ThemeScript />
+      <PreparednessShell initialId={sp.s ?? null} initialDay={initialDay} />
+    </>
+  );
 }

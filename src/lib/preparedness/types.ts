@@ -76,6 +76,50 @@ export type HospitalState = {
   stress: number; // 0–1
 };
 
+/** What the sim can measure about a run. Every briefing objective and failure rule uses one. */
+export type BriefingMetric =
+  | "peak_hospital_stress" // highest bed stress in any drill hospital so far, 0-1
+  | "peak_hospitalized" // highest number of people in hospital at once, all drill hospitals
+  | "deaths" // cumulative deaths
+  | "infectious" // people infectious right now
+  | "supply_remaining_pct" // MCM units still in stock, % of the starting total
+  | "distancing_lever"; // current physical-distancing setting, 0-1
+
+export type BriefingCondition = {
+  metric: BriefingMetric;
+  comparator: "<=" | ">=";
+  target: number;
+  /** Judged on this sim day. Omitted means "at every moment". */
+  byDay?: number;
+};
+
+export type BriefingObjective = BriefingCondition & {
+  id: string;
+  points: number;
+};
+
+/** Practice task for a sandbox: done or not done by the player, not measured by the sim. */
+export type BriefingPractice = { id: string; text: string };
+
+export type ScenarioBriefing = {
+  /** Operation name shown as the briefing's headline. */
+  codename: string;
+  role: { title: string; reportsTo: string; authority: string[]; limits: string[] };
+  /** Three to five measurable goals. Empty for a sandbox, which lists practice tasks instead. */
+  objectives: BriefingObjective[];
+  practice?: BriefingPractice[];
+  phases: { name: string; fromDay: number; toDay: number; focus: string }[];
+  /** The kinds of call the player will be making. */
+  decisions: string[];
+  durationDays: number;
+  /** Exercise allowance. Illustrative game currency, not real funds. */
+  allowance: { budgetMusd: number; teams: { name: string; count: number }[] };
+  /** Objective points add up to the score; reaching the pass mark by the end passes the run. */
+  scoring: { passMark: number };
+  /** Any one of these ends the run as a failure. */
+  failure: BriefingCondition[];
+};
+
 export type Scenario = {
   id: string;
   name: string;
@@ -91,6 +135,7 @@ export type Scenario = {
   supplies: SupplyNode[];
   seeds: SeedEvent[];
   policy: PolicyLevers;
+  briefing?: ScenarioBriefing;
 };
 
 export type WorldSnapshot = {

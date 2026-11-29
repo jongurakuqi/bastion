@@ -1,0 +1,41 @@
+.pad {
+  padding-bottom: 0;
+}
+
+.dock {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .pad {
+    padding-bottom: 64px;
+  }
+
+  .dock {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    display: flex;
+    height: 56px;
+    background: var(--bx-bg);
+    border-top: 1px solid var(--bx-border);
+  }
+
+  .dock a {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--bx-text-muted);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .dock a[aria-current="page"] {
+    color: var(--bx-text);
+    box-shadow: inset 0 -2px 0 var(--bx-text);
+  }
+}

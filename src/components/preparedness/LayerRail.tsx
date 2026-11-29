@@ -39,6 +39,7 @@ function LayerRail({ layers, onToggle, visible }: Props) {
                     className={`osiris-layer-row ${on ? "osiris-layer-row-on" : ""}`}
                     onClick={() => onToggle(layer.id)}
                     aria-pressed={on}
+                    title={layer.hint}
                   >
                     <span className="osiris-layer-glyph" style={{ color: layer.color }}>
                       ●

@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import "./holo.css";
+import "@/styles/tokens.css";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -15,7 +17,7 @@ const geistMono = Geist_Mono({
 import { BRAND } from "@/lib/brand";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://stellar-strategic-forces.vercel.app"),
+  metadataBase: new URL("https://app.bastionsimulation.com"),
   title: {
     default: BRAND.fullTitle,
     template: `%s · ${BRAND.name}`,
@@ -37,8 +39,6 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
   themeColor: "#04060a",
   colorScheme: "dark",
 };

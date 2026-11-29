@@ -1,0 +1,13 @@
+{
+  "status": "unmeasured",
+  "note": "Reference values are recorded only after a run a human has reviewed. Nothing here is a measured number. A metric marked measured false must not be compared and must not be treated as zero.",
+  "friction": { "measured": false, "reason": "No reviewed run yet." },
+  "patterns": { "measured": false, "reason": "No reviewed run yet. The pattern library from PLAN-06 phase 4 does not exist." },
+  "errors": { "measured": false, "reason": "No error feed." },
+  "performance": {
+    "frameTimeMs": { "measured": false, "reason": "No per-band budget recorded." },
+    "workerMemory": { "measured": false, "reason": "No budget recorded." },
+    "bundleBytes": { "measured": false, "reason": "No budget recorded." },
+    "inpMs": { "measured": false, "reason": "No browser harness." }
+  }
+}

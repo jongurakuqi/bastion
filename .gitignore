@@ -38,6 +38,12 @@ yarn-error.log*
 
 # vercel
 .vercel
+
+# local account data (embedded database, mail outbox). Never commit.
+.data
+
+# daily metric output. The reference baseline lives in tools/metrics/baseline.json.
+/reports/
 .vercel.maritime-backup-DO-NOT-USE/
 
 # typescript
