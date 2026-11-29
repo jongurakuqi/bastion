@@ -49,7 +49,7 @@ import { StreetCrowdLayer } from "./StreetCrowdLayer";
 import { HologramCityLayer } from "./HologramCityLayer";
 import { PopulationLayer } from "./PopulationLayer";
 import { mountRenderHud } from "./RenderHud";
-import type { BuildingState } from "@/lib/hologram/city-engine";
+import type { BuildingState, PersonGlance } from "@/lib/hologram/city-engine";
 import { applyCityStyle } from "@/lib/preparedness/map-style";
 import { subscribePrefs } from "@/lib/ui/prefs";
 import { GeoRuntime, loadCountryMeta } from "@/lib/geo/geo-runtime";
@@ -193,6 +193,8 @@ type Props = {
   onCountryPick?: (iso: string | null) => void;
   /** A hologram building was clicked (numbers refresh about once a second) or deselected (null). */
   onBuildingPick?: (b: BuildingState | null) => void;
+  /** A person on the street was clicked, or the click missed every person. */
+  onPersonPick?: (p: PersonGlance | null) => void;
   /** Regions ranked by outbreak growth, computed on demand (button / F key), never per frame. */
   getHotspots?: () => Hotspot[];
   handleRef?: React.Ref<PreparednessMapHandle>;
@@ -233,6 +235,7 @@ function PreparednessMap({
   onNotice,
   onCountryPick,
   onBuildingPick,
+  onPersonPick,
   getHotspots,
   handleRef,
 }: Props) {
@@ -257,6 +260,7 @@ function PreparednessMap({
   const onNoticeRef = useRef(onNotice);
   const onCountryPickRef = useRef(onCountryPick);
   const onBuildingPickRef = useRef(onBuildingPick);
+  const onPersonPickRef = useRef(onPersonPick);
   const holoRef = useRef<HologramCityLayer | null>(null);
   const geoRef = useRef<GeoRuntime | null>(null);
   const getHotspotsRef = useRef(getHotspots);
@@ -284,6 +288,7 @@ function PreparednessMap({
     onNoticeRef.current = onNotice;
     onCountryPickRef.current = onCountryPick;
     onBuildingPickRef.current = onBuildingPick;
+    onPersonPickRef.current = onPersonPick;
     getHotspotsRef.current = getHotspots;
   });
 
@@ -448,6 +453,7 @@ function PreparednessMap({
               return last ? { scenario: last.scenario, snap: last.snap } : null;
             },
             onSelect: (b) => onBuildingPickRef.current?.(b),
+            onPerson: (p) => onPersonPickRef.current?.(p),
             container: map.getContainer(),
             clockSec: () => lastUploadRef.current?.snap.time ?? 0,
           });

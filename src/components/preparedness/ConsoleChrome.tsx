@@ -2,7 +2,6 @@
 
 import { memo, useLayoutEffect, useRef, type ReactNode } from "react";
 import BastionLogo from "@/components/BastionLogo";
-import { BRAND } from "@/lib/brand";
 
 type Props = {
   /** Next to the brand: scenario name, clock, pause and speed. */
@@ -33,7 +32,6 @@ function ConsoleChrome({ left, center, right }: Props) {
     <header ref={ref} className="stellar-console-header fixed inset-x-0 top-0 z-50">
       <div className="stellar-console-brand">
         <BastionLogo size={18} className="text-[var(--accent)]" />
-        <span className="stellar-console-tagline">{BRAND.tagline}</span>
       </div>
       {left && <div className="bastion-chrome-left">{left}</div>}
       {center && <div className="bastion-chrome-center">{center}</div>}

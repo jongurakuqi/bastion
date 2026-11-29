@@ -20,6 +20,7 @@ import {
   P_HOMEWARD,
   P_LINGER,
   P_MEET,
+  describePattern,
   homeStep,
   stepA,
   stepB,
@@ -84,9 +85,8 @@ const TILE_M = 40075016.686 / 2 ** 14;
 /**
  * People to place on one street of a city tile.
  * The tile's residents are the city's population times the tile's share of the
- * built-up area. About one in twelve is out at the door or on the street; the
- * day pattern moves that group. The result is people per route, capped so a
- * dense tile stays drawable.
+ * built-up area. A dense tile keeps a few thousand of them, so a block reads
+ * as a crowd. The result is people per route.
  */
 export function streetSample(population: number, radiusKm: number, lat: number, routes: number): number {
   const routesN = Math.max(1, routes);
@@ -94,9 +94,21 @@ export function streetSample(population: number, radiusKm: number, lat: number, 
   const w = h * Math.cos((Math.max(-84, Math.min(84, lat)) * Math.PI) / 180);
   const cityM2 = Math.PI * (Math.max(0.4, radiusKm) * 1000) ** 2;
   const residents = population * ((w * h) / cityM2);
-  const out = Math.max(routesN, Math.min(420, Math.round(residents / 12)));
-  return Math.max(1, Math.min(14, Math.round(out / routesN)));
+  const pool = Math.max(routesN * 8, Math.min(3200, Math.round(residents / 6)));
+  return Math.max(8, Math.min(24, Math.round(pool / routesN)));
 }
+
+/**
+ * Share of a tile's sample that stays out on the street.
+ * Rush hour is almost everyone. Night keeps a city street from going empty.
+ */
+export function streetShare(flow: number): number {
+  const f = Math.max(0, Math.min(1, flow));
+  return Math.max(0.4, Math.min(0.9, 0.4 + 0.5 * f));
+}
+
+/** Metres above the pavement. High enough to clear the road plate. */
+const PERSON_Z = 3.4;
 
 /** What people do at this kind of place. The same rule applies in every city. */
 export function placeRule(kind: number): string {
@@ -110,7 +122,7 @@ export function placeRule(kind: number): string {
     case KIND.airport:
       return "Passengers gather in the terminal, then leave. Cutting travel thins this crowd.";
     default:
-      return "Residents are home at night. In the morning they walk to work or school and come back in the evening.";
+      return "A share of residents stays on the street at every hour. The rest are home at night, and walk to work or school in the morning.";
   }
 }
 
@@ -221,6 +233,15 @@ export type BuildingState = BuildingInfo & {
   infectedPct: number;
 };
 
+/** One modelled person, for the hover chip and the click card. Not a tracked individual. */
+export type PersonGlance = {
+  id: string;
+  health: string;
+  doing: string;
+  pattern: string;
+  place: string;
+};
+
 export function describeBuilding(mesh: TileMesh, index: number): BuildingInfo | null {
   if (index < 0 || index >= mesh.bCount) return null;
   const o = index * B_STRIDE;
@@ -267,6 +288,36 @@ export function stateOf(info: BuildingInfo, hour: number, weekend: boolean, shar
 
 /** Colour state of an agent. Matches the legend order. */
 export const AGENT = { neutral: 0, light: 1, serious: 2, recovered: 3, dead: 4 } as const;
+
+function healthName(state: number): string {
+  switch (state) {
+    case AGENT.neutral:
+      return "Not infected";
+    case AGENT.light:
+      return "Lightly infected";
+    case AGENT.serious:
+      return "Seriously infected";
+    case AGENT.recovered:
+      return "Recovered";
+    case AGENT.dead:
+      return "Dead";
+    default:
+      return "Not infected";
+  }
+}
+
+function doingName(mode: number, kind: number, holding: boolean): string {
+  if (holding) return "Stopped on the sidewalk";
+  if (mode === 1) {
+    if (kind === P_HOMEWARD) return "Walking home";
+    if (kind === P_MEET) return "Walking, will stop to meet someone";
+    if (kind === P_LINGER) return "Walking";
+    if (kind === P_HOME || kind === P_DEST) return "Out walking";
+    return "Walking";
+  }
+  if (mode === 2) return "Standing outside a destination";
+  return "Standing on the sidewalk";
+}
 
 /** Where a tile sits in the renderer's local frame, in metres. */
 export type Frame = { offX: number; offY: number; unit: number };
@@ -478,10 +529,11 @@ export class CityCrowd {
     }
   }
 
-  update(dt: number, _act: Activity, policy: MovePolicy, simTimeSec = 0) {
+  update(dt: number, act: Activity, policy: MovePolicy, simTimeSec = 0) {
     if (!this.initialised) return;
     this.now += dt;
     const open = Math.max(0.15, 1 - policy.distancing) * mobilityFactor(policy);
+    const share = streetShare(act.flow);
     let walking = 0;
     let light = 0;
     let serious = 0;
@@ -519,19 +571,22 @@ export class CityCrowd {
           continue;
         }
         const pace = (stepPace[pat * MAX_STEPS + t.psi[i]!] ?? 1) * open;
-        if (kind === P_HOME) {
+        // The same people stay out: a low u is on the street at every hour, more of them when the city is busy.
+        const onStreet = t.u[i]! < share;
+        if (kind === P_HOME && !onStreet) {
           t.mode[i] = 0;
           if (t.mark[i]! < 0) t.mark[i] = simTimeSec;
           if (simTimeSec - t.mark[i]! >= (stepA[pat * MAX_STEPS + t.psi[i]!] ?? 8) * 3600) this.advance(t, i, pat, t.psi[i]!);
           continue;
         }
-        if (kind === P_DEST) {
+        if (kind === P_DEST && !onStreet) {
           t.mode[i] = 2;
           t.s[i] = t.len[t.route[i]!]!;
           if (t.mark[i]! < 0) t.mark[i] = simTimeSec;
           if (simTimeSec - t.mark[i]! >= (stepA[pat * MAX_STEPS + t.psi[i]!] ?? 1) * 3600) this.advance(t, i, pat, t.psi[i]!);
           continue;
         }
+        if (t.mode[i] !== 1) this.stepOut(t, i);
         t.mode[i] = 1;
         walking++;
         const speed = t.speed[i]! * Math.max(0.25, pace);
@@ -561,7 +616,13 @@ export class CityCrowd {
             this.advance(t, i, pat, t.psi[i]!);
           }
         } else if (arrived) {
-          this.advance(t, i, pat, t.psi[i]!);
+          if (onStreet && (kind === P_HOME || kind === P_DEST)) {
+            t.dir[i] = t.dir[i]! > 0 ? -1 : 1;
+            t.s[i] = t.dir[i]! > 0 ? 1 : Math.max(1, lenR - 1);
+            this.pinSeg(t, i);
+          } else {
+            this.advance(t, i, pat, t.psi[i]!);
+          }
         }
       }
       this.mix(t, dt, policy);
@@ -596,6 +657,18 @@ export class CityCrowd {
       if (t.s[i]! <= 0) t.seg[i] = t.off[r]!;
     }
     return next;
+  }
+
+  /** Put someone who was indoors onto the route, spread along its whole length. */
+  private stepOut(t: TileCrowd, i: number) {
+    t.mode[i] = 1;
+    const lenR0 = t.len[t.route[i]!] || 1;
+    const span = Math.max(1, lenR0 - 1);
+    // u decides who is out. A second hash decides where, so the low-u group is not all at the door.
+    const along = hash01(i * 17 + (t.route[i] ?? 0) * 13 + Math.floor(t.u[i]! * 9973));
+    t.s[i] = lenR0 < 4 ? lenR0 * 0.5 : Math.max(1, Math.min(span, along * lenR0));
+    t.dir[i] = hash01(i * 29 + 3) < 0.5 ? 1 : -1;
+    this.pinSeg(t, i);
   }
 
   private pinSeg(t: TileCrowd, i: number) {
@@ -681,60 +754,128 @@ export class CityCrowd {
   }
 
   /**
+   * Where this person is drawn, in frame metres, on the street rather than in the wall.
+   * Walkers sit a couple of metres off the centre line. People at a door are pushed
+   * down the street so the facade does not hide them.
+   */
+  private spot(t: TileCrowd, i: number): { x: number; y: number } {
+    const { offX, offY, unit } = t.frame;
+    const pts = t.pts;
+    const mode = t.mode[i]!;
+    const r = t.route[i]!;
+    if (mode === 1) {
+      const seg = t.seg[i]!;
+      const a = seg * 2;
+      const segLen = t.cum[seg + 1]! - t.cum[seg]!;
+      const f = segLen > 1e-6 ? (t.s[i]! - t.cum[seg]!) / segLen : 0;
+      const x0 = pts[a]!;
+      const y0 = pts[a + 1]!;
+      const x1 = pts[a + 2]!;
+      const y1 = pts[a + 3]!;
+      const dx = x1 - x0;
+      const dy = y1 - y0;
+      const hyp = Math.hypot(dx, dy) || 1;
+      const side = (i % 2 === 0 ? 1 : -1) * 2.8;
+      return {
+        x: offX + (x0 + dx * f) * unit + (-dy / hyp) * side,
+        y: offY + (y0 + dy * f) * unit + (dx / hyp) * side,
+      };
+    }
+    const atDest = mode === 2;
+    const end = atDest ? t.off[r + 1]! - 1 : t.off[r]!;
+    const next = atDest ? Math.max(t.off[r]!, end - 1) : Math.min(t.off[r + 1]! - 1, end + 1);
+    const dx = pts[next * 2]! - pts[end * 2]!;
+    const dy = pts[next * 2 + 1]! - pts[end * 2 + 1]!;
+    const hyp = Math.hypot(dx, dy) || 1;
+    const along = 8 + t.u[i]! * 28;
+    const side = (i % 2 === 0 ? 1 : -1) * 2.6;
+    return {
+      x: offX + pts[end * 2]! * unit + (dx / hyp) * along + (-dy / hyp) * side,
+      y: offY + pts[end * 2 + 1]! * unit + (dy / hyp) * along + (dx / hyp) * side,
+    };
+  }
+
+  private glance(t: TileCrowd, i: number): PersonGlance {
+    const pat = t.pat[i]!;
+    const kind = stepKind[pat * MAX_STEPS + t.psi[i]!] ?? P_HOME;
+    const place = t.places[t.placeOf[i]!]?.name || "This street";
+    return {
+      id: `${t.key}:${i}`,
+      health: healthName(t.state[i]!),
+      doing: doingName(t.mode[i]!, kind, t.hold[i]! > 0.2),
+      pattern: describePattern(pat),
+      place,
+    };
+  }
+
+  /**
    * Writes one record per visible person: x, y, z (frame metres), state, alpha.
-   * Walkers stay on the pavement. People at home or at a destination stand in a small group.
+   * The nearest tile is written first so the block under the camera keeps its crowd.
    */
   write(out: Float32Array, max: number, cx: number, cy: number, radius: number): number {
     let n = 0;
     const r2 = radius * radius;
-    for (const t of this.tiles.values()) {
-      const { offX, offY, unit } = t.frame;
-      const pts = t.pts;
+    const tiles = [...this.tiles.values()].sort((a, b) => {
+      const da = (a.frame.offX - cx) ** 2 + (a.frame.offY - cy) ** 2;
+      const db = (b.frame.offX - cx) ** 2 + (b.frame.offY - cy) ** 2;
+      return da - db;
+    });
+    for (const t of tiles) {
       for (let i = 0; i < t.n && n < max; i++) {
         if (t.state[i] === AGENT.dead) continue;
-        const mode = t.mode[i]!;
-        const r = t.route[i]!;
-        let x: number;
-        let y: number;
-        if (mode === 1) {
-          const seg = t.seg[i]!;
-          const a = seg * 2;
-          const segLen = t.cum[seg + 1]! - t.cum[seg]!;
-          const f = segLen > 1e-6 ? (t.s[i]! - t.cum[seg]!) / segLen : 0;
-          const x0 = pts[a]!;
-          const y0 = pts[a + 1]!;
-          const x1 = pts[a + 2]!;
-          const y1 = pts[a + 3]!;
-          const dx = x1 - x0;
-          const dy = y1 - y0;
-          const hyp = Math.hypot(dx, dy) || 1;
-          const side = (i % 2 === 0 ? 1 : -1) * 1.15;
-          x = offX + (x0 + dx * f) * unit + (-dy / hyp) * side;
-          y = offY + (y0 + dy * f) * unit + (dx / hyp) * side;
-        } else {
-          // Stand on the pavement outside the door, along the street, not in a ring through the walls.
-          const atDest = mode === 2;
-          const end = atDest ? t.off[r + 1]! - 1 : t.off[r]!;
-          const next = atDest ? Math.max(t.off[r]!, end - 1) : Math.min(t.off[r + 1]! - 1, end + 1);
-          const dx = pts[next * 2]! - pts[end * 2]!;
-          const dy = pts[next * 2 + 1]! - pts[end * 2 + 1]!;
-          const hyp = Math.hypot(dx, dy) || 1;
-          const along = 1.4 + (i % 5) * 1.5 + Math.sin(this.now * 0.6 + t.u[i]! * 6) * 0.35;
-          const side = (i % 2 === 0 ? 1 : -1) * (0.7 + (i % 3) * 0.35);
-          x = offX + pts[end * 2]! * unit + (dx / hyp) * along + (-dy / hyp) * side;
-          y = offY + pts[end * 2 + 1]! * unit + (dy / hyp) * along + (dx / hyp) * side;
-        }
-        if ((x - cx) ** 2 + (y - cy) ** 2 > r2) continue;
+        const p = this.spot(t, i);
+        if ((p.x - cx) ** 2 + (p.y - cy) ** 2 > r2) continue;
         const o = n * 5;
-        out[o] = x;
-        out[o + 1] = y;
-        out[o + 2] = 1.7;
+        out[o] = p.x;
+        out[o + 1] = p.y;
+        out[o + 2] = PERSON_Z;
         out[o + 3] = t.state[i]!;
         out[o + 4] = 1;
         n++;
       }
     }
     return n;
+  }
+
+  /**
+   * The person closest to a camera ray, within `reach` metres.
+   * `t` is metres along the ray. Used for hover and click. Returns null when the cursor misses.
+   */
+  nearest(
+    ox: number,
+    oy: number,
+    oz: number,
+    dx: number,
+    dy: number,
+    dz: number,
+    reach: number,
+  ): { t: number; glance: PersonGlance } | null {
+    const reach2 = reach * reach;
+    let bestT = Infinity;
+    let bestTile: TileCrowd | null = null;
+    let bestI = -1;
+    for (const tile of this.tiles.values()) {
+      for (let i = 0; i < tile.n; i++) {
+        if (tile.state[i] === AGENT.dead) continue;
+        const p = this.spot(tile, i);
+        const vx = p.x - ox;
+        const vy = p.y - oy;
+        const vz = PERSON_Z - oz;
+        const along = vx * dx + vy * dy + vz * dz;
+        if (along < 4) continue;
+        const qx = ox + dx * along;
+        const qy = oy + dy * along;
+        const qz = oz + dz * along;
+        const d2 = (p.x - qx) ** 2 + (p.y - qy) ** 2 + (PERSON_Z - qz) ** 2;
+        if (d2 <= reach2 && along < bestT) {
+          bestT = along;
+          bestTile = tile;
+          bestI = i;
+        }
+      }
+    }
+    if (!bestTile || bestI < 0) return null;
+    return { t: bestT, glance: this.glance(bestTile, bestI) };
   }
 
   /** Short trails: TRAIL_N points behind each walking agent. Five floats per vertex: x, y, z, fade, state. */

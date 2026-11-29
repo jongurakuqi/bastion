@@ -31,8 +31,9 @@ import MissionBar, { SPEEDS } from "./MissionBar";
 import Legend from "./Legend";
 import CountryCard from "./CountryCard";
 import BuildingCard from "./BuildingCard";
+import PersonCard from "./PersonCard";
 import PeoplePanel from "./PeoplePanel";
-import type { BuildingState } from "@/lib/hologram/city-engine";
+import type { BuildingState, PersonGlance } from "@/lib/hologram/city-engine";
 import type { CountryMeta } from "@/lib/geo/geo-runtime";
 import SettingsPanel from "./SettingsPanel";
 import ShortcutsOverlay from "./ShortcutsOverlay";
@@ -136,6 +137,7 @@ export default function PreparednessShell({ initialId = null, initialDay = 0 }: 
   const [cityQuery, setCityQuery] = useState("");
   const [countryIso, setCountryIso] = useState<string | null>(null);
   const [building, setBuilding] = useState<BuildingState | null>(null);
+  const [person, setPerson] = useState<PersonGlance | null>(null);
   const [camera, setCamera] = useState<MapCamera | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const noticeTimer = useRef(0);
@@ -604,7 +606,14 @@ export default function PreparednessShell({ initialId = null, initialDay = 0 }: 
           onHotspot={onHotspot}
           onNotice={showNotice}
           onCountryPick={setCountryIso}
-          onBuildingPick={setBuilding}
+          onBuildingPick={(b) => {
+            setBuilding(b);
+            if (b) setPerson(null);
+          }}
+          onPersonPick={(p) => {
+            setPerson(p);
+            if (p) setBuilding(null);
+          }}
           getHotspots={getHotspots}
         />
       </div>
@@ -724,6 +733,7 @@ export default function PreparednessShell({ initialId = null, initialDay = 0 }: 
 
       {countryIso && <CountryCard iso={countryIso} onClose={clearCountry} onFly={flyToCountry} />}
       {building && <BuildingCard b={building} onClose={closeBuilding} />}
+      {person && <PersonCard p={person} onClose={() => setPerson(null)} />}
 
       {settingsOpen && <SettingsPanel onClose={closeSettings} />}
       {helpOpen && <ShortcutsOverlay onClose={closeHelp} />}

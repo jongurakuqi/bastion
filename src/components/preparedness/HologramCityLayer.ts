@@ -33,6 +33,7 @@ import {
   type BuildingState,
   type CityShares,
   type Frame,
+  type PersonGlance,
 } from "@/lib/hologram/city-engine";
 import {
   latOf,
@@ -89,6 +90,8 @@ export type HoloOptions = {
   world: () => HoloWorld;
   /** Called with the selected building's numbers, refreshed about once a second, or null. */
   onSelect: (s: BuildingState | null) => void;
+  /** A person on the street was clicked, or the click missed every person. */
+  onPerson: (p: PersonGlance | null) => void;
   container: HTMLElement;
   clockSec: () => number;
 };
@@ -343,10 +346,9 @@ void main() {
   vec4 c = u_mvp * vec4(a_p, 1.0);
   gl_Position = c;
   applyLogZ();
-  float boost = a_state > 1.5 && a_state < 2.5 ? 1.35 : 1.0;
-  // A person is far smaller than a pixel from up here, so the glow follows the square root of
-  // distance: readable from a kilometre, not a blob at ten metres.
-  gl_PointSize = clamp(640.0 * boost / sqrt(max(c.w, 1.0)), 14.0, 38.0) * u_ptScale;
+  float boost = a_state > 1.5 && a_state < 2.5 ? 1.25 : 1.0;
+  // An ant on the pavement: a few pixels, so a block reads as a crowd.
+  gl_PointSize = clamp(120.0 * boost / sqrt(max(c.w, 1.0)), 3.2, 7.2) * u_ptScale;
   v_state = a_state;
   v_alpha = a_alpha;
 }`;
@@ -360,15 +362,16 @@ uniform float u_tf;
 out vec4 o;
 void main() {
   vec2 c = gl_PointCoord * 2.0 - 1.0;
-  vec2 p = vec2(c.x, -c.y);
-  float head = 1.0 - smoothstep(0.2, 0.3, length(p - vec2(0.0, 0.46)));
-  vec2 b = (p - vec2(0.0, -0.14)) * vec2(1.45, 0.78);
-  float body = 1.0 - smoothstep(0.34, 0.5, length(b));
-  float person = max(head, body);
-  if (person < 0.2) discard;
+  float r = length(c);
+  if (r > 1.0) discard;
+  float body = smoothstep(1.0, 0.08, r);
+  float core = smoothstep(0.55, 0.0, r);
   int s = int(v_state + 0.5);
   vec3 col = u_state[s];
-  float k = (s == 3 ? 0.6 : (s == 0 ? 0.95 : 1.0)) * v_alpha * u_tf * person;
+  // Well people are pale, so they show on the dark street. Sick colours stay as they are.
+  if (s == 0) col = mix(col, vec3(1.0), 0.72);
+  col += vec3(core * 0.28);
+  float k = body * v_alpha * u_tf;
   o = vec4(col * k, k);
 }`;
 
@@ -646,10 +649,26 @@ export class HologramCityLayer implements CustomLayerInterface {
   private depthFar = 100000;
   private wanted = new Set<string>();
   private listening = false;
+  private chip: HTMLDivElement | null = null;
 
   constructor(opts: HoloOptions) {
     this.opts = opts;
     this.overlay = new HologramOverlay(opts.container);
+    const chip = document.createElement("div");
+    chip.setAttribute("role", "tooltip");
+    chip.hidden = true;
+    chip.style.position = "absolute";
+    chip.style.zIndex = "6";
+    chip.style.pointerEvents = "none";
+    chip.style.padding = "4px 8px";
+    chip.style.borderRadius = "6px";
+    chip.style.border = "1px solid rgba(94, 234, 212, 0.35)";
+    chip.style.background = "rgba(5, 8, 14, 0.94)";
+    chip.style.color = "#e7fff8";
+    chip.style.font = "12px/1.35 ui-monospace, SFMono-Regular, Menlo, monospace";
+    chip.style.whiteSpace = "nowrap";
+    opts.container.appendChild(chip);
+    this.chip = chip;
   }
 
   /* ---------------------------------------------------------- lifecycle */
@@ -746,10 +765,12 @@ export class HologramCityLayer implements CustomLayerInterface {
     };
     const onLeave = () => {
       this.pendingHover = null;
+      this.hideChip();
       if (this.hoverId !== -1) {
         this.hoverId = -1;
         map.triggerRepaint();
       }
+      map.getCanvas().style.cursor = "";
     };
     const onClick = (e: { point: { x: number; y: number } }) => {
       if (this.fade < 0.55) return;
@@ -783,6 +804,8 @@ export class HologramCityLayer implements CustomLayerInterface {
     for (const v of [this.quadVao, this.emptyVao, this.dynVao, this.trailVao, this.arcVao]) if (v) g.deleteVertexArray(v);
     this.freeTargets(g);
     this.overlay.dispose();
+    this.chip?.remove();
+    this.chip = null;
     window.clearTimeout(this.hoverTimer);
     this.map = null;
     this.gl = null;
@@ -1086,7 +1109,7 @@ export class HologramCityLayer implements CustomLayerInterface {
       const here = this.map?.getCenter();
       const city = here ? findNearestCity(here.lng, here.lat, 45) : null;
       const routes = mesh.routeOff.length - 1;
-      const per = city ? streetSample(city.population, city.radiusKm, city.position.lat, routes) : 4;
+      const per = city ? streetSample(city.population, city.radiusKm, city.position.lat, routes) : 12;
       this.crowd.addTile(mesh, frame, this.activity.hour, this.activity.weekend, per);
     }
   }
@@ -1277,9 +1300,9 @@ export class HologramCityLayer implements CustomLayerInterface {
   }
 
   /** Nearest building under a screen point, by casting a ray through the loaded footprints. */
-  private pickAt(px: number, py: number): { key: string; index: number } | null {
+  private pickAt(px: number, py: number): { key: string; index: number; t: number } | null {
     const r = this.ray(px, py);
-    let best: { key: string; index: number } | null = null;
+    let best: { key: string; index: number; t: number } | null = null;
     let bestT = Infinity;
     for (const t of this.tiles.values()) {
       if (t.lod > 1) continue;
@@ -1318,19 +1341,54 @@ export class HologramCityLayer implements CustomLayerInterface {
         }
         if (hit) {
           bestT = t0;
-          best = { key: m.key, index: i };
+          best = { key: m.key, index: i, t: t0 };
         }
       }
     }
     return best;
   }
 
+  private showChip(text: string, x: number, y: number) {
+    const chip = this.chip;
+    if (!chip) return;
+    chip.hidden = false;
+    chip.textContent = text;
+    chip.style.left = `${Math.round(x + 14)}px`;
+    chip.style.top = `${Math.round(y + 16)}px`;
+  }
+
+  private hideChip() {
+    if (this.chip) this.chip.hidden = true;
+  }
+
+  /** Person under the cursor, or null. Reach grows a little with altitude so a street ant stays clickable. */
+  private personAt(px: number, py: number) {
+    if (!this.haveOrigin) return null;
+    const r = this.ray(px, py);
+    const reach = Math.max(7, Math.min(16, this.cam.z * 0.014));
+    return this.crowd.nearest(r.ox, r.oy, r.oz, r.dx, r.dy, r.dz, reach);
+  }
+
   private runHover() {
     this.hoverTimer = 0;
     const p = this.pendingHover;
     const map = this.map;
-    if (!p || !map || this.fade < 0.5 || map.isMoving()) return;
+    if (!p || !map || this.fade < 0.5 || map.isMoving()) {
+      this.hideChip();
+      return;
+    }
+    const person = this.personAt(p.x, p.y);
     const hit = this.pickAt(p.x, p.y);
+    if (person && (!hit || person.t < hit.t)) {
+      if (this.hoverId !== -1) {
+        this.hoverId = -1;
+        map.triggerRepaint();
+      }
+      map.getCanvas().style.cursor = "pointer";
+      this.showChip(`${person.glance.doing} - ${person.glance.health}`, p.x, p.y);
+      return;
+    }
+    this.hideChip();
     const id = hit ? this.tiles.get(hit.key)!.mesh.bInfo[hit.index * B_STRIDE + B.id]! : -1;
     if (id !== this.hoverId) {
       this.hoverId = id;
@@ -1340,7 +1398,15 @@ export class HologramCityLayer implements CustomLayerInterface {
   }
 
   private selectAt(px: number, py: number) {
+    this.hideChip();
+    const person = this.personAt(px, py);
     const hit = this.pickAt(px, py);
+    if (person && (!hit || person.t < hit.t)) {
+      if (this.selId >= 0) this.clearSelection();
+      this.opts.onPerson(person.glance);
+      return;
+    }
+    this.opts.onPerson(null);
     if (!hit) {
       if (this.selId >= 0) this.clearSelection();
       return;
