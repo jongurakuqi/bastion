@@ -408,7 +408,8 @@
   transition: border-color var(--bx-duration) var(--bx-ease), background var(--bx-duration) var(--bx-ease);
 }
 
-.card:hover {
+.card:hover,
+.card:has(.cardMain:active) {
   border-color: var(--bx-border-strong);
   background: var(--bx-surface-hover);
 }
@@ -772,6 +773,18 @@
   box-shadow: var(--bx-shadow-overlay);
   font-size: var(--bx-text-sm);
   z-index: 20;
+}
+
+.pill:active:not([aria-pressed="true"]),
+.tab:active,
+.menuBtn:active,
+.menuList button:active {
+  background: var(--bx-surface-hover);
+}
+
+.btnSolid:active,
+.btnPrimary:active {
+  filter: brightness(0.92);
 }
 
 @media (prefers-reduced-motion: reduce) {

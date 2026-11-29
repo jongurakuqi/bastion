@@ -1,7 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { getDb } from "../dal/db";
-import { findPrimaryByAddress, getEmailById, getEmails, markEmailVerified, normaliseEmail, upsertEmail } from "../dal/emails";
+import { findPrimaryByAddress, getEmailById, getEmails, insertVerifiedEmail, markEmailVerified, normaliseEmail, upsertEmail } from "../dal/emails";
 import {
   acceptTotpStep,
   consumeRecoveryCode,
@@ -9,6 +9,7 @@ import {
   getPasskeyByCredentialId,
   getPasswordHash,
   getTotp,
+  insertPasskey,
   replacePasswordHashKeepDate,
   setPasswordHash,
   touchPasskey,
@@ -23,8 +24,8 @@ import { audit } from "../audit/audit";
 import { burnPasswordVerify, checkPasswordPolicy, hashPassword, needsRehash, verifyPassword } from "../auth/password";
 import { hashRecoveryCode, looksLikeRecoveryCode } from "../auth/recovery-codes";
 import { matchTotp } from "../auth/totp";
-import { authenticationOptions, verifyAuthentication } from "../auth/webauthn";
-import type { AuthenticationResponseJSON } from "../auth/webauthn";
+import { authenticationOptions, registrationOptions, verifyAuthentication, verifyRegistration } from "../auth/webauthn";
+import type { AuthenticationResponseJSON, RegistrationResponseJSON } from "../auth/webauthn";
 import { clock } from "../clock";
 import { config } from "../config";
 import type { RequestContext } from "../context";
@@ -297,6 +298,83 @@ export async function passkeySignIn(handle: string | null, response: Authenticat
     ? await elevateSession(pending, ["passkey"], { freshStepUp: true })
     : await createSession(cred.user_id, "full", ["passkey"], ctx, { freshStepUp: true });
   await afterFullSignIn(cred.user_id, issued.session, ctx, ["passkey"]);
+  return issued;
+}
+
+/**
+ * Creates a passkey account from the gate when this device has none yet.
+ * The placeholder address is not a mailbox. Activation mail is not sent.
+ */
+export async function passkeyEnrollOptions(): Promise<{ handle: string; options: Awaited<ReturnType<typeof registrationOptions>> }> {
+  const userId = uuid();
+  const options = await registrationOptions({ id: userId, email: "operator", name: "Operator" }, []);
+  // The user row does not exist yet, and auth_challenges.user_id references users.
+  // The id rides in the handle. The stored hash covers the whole handle, so it cannot be swapped.
+  const handle = `${userId}.${randomToken()}`;
+  const now = clock.now();
+  await putChallenge({
+    id: uuid(),
+    handleHash: sha256(handle),
+    purpose: "passkey_register",
+    challenge: options.challenge,
+    userId: null,
+    expiresAt: new Date(now.getTime() + 5 * 60_000),
+    now,
+  });
+  return { handle, options };
+}
+
+export async function passkeyEnroll(handle: string, response: RegistrationResponseJSON, ctx: RequestContext): Promise<IssuedSession> {
+  await enforce([
+    [`register:ip:${ctx.ip}`, POLICIES.registerIp],
+    [deviceKey(ctx) && `register:${deviceKey(ctx)}`, POLICIES.registerDevice],
+  ]);
+  const now = clock.now();
+  const userId = handle.split(".")[0] ?? "";
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(userId)) {
+    throw new AppError("invalid_token", "Passkey setup expired. Try again.");
+  }
+  const challenge = await takeChallenge(sha256(handle), "passkey_register", now);
+  if (!challenge) throw new AppError("invalid_token", "Passkey setup expired. Try again.");
+  let verified: Awaited<ReturnType<typeof verifyRegistration>> = null;
+  try {
+    verified = await verifyRegistration(response, challenge.challenge);
+  } catch {
+    verified = null;
+  }
+  if (!verified) throw new AppError("invalid_credentials", "That passkey could not be verified.");
+  const created = verified;
+  const existing = await getPasskeyByCredentialId(created.credentialId);
+  if (existing) {
+    const issued = await createSession(existing.user_id, "full", ["passkey"], ctx, { freshStepUp: true });
+    await afterFullSignIn(existing.user_id, issued.session, ctx, ["passkey"]);
+    return issued;
+  }
+  const address = `passkey-${userId.replace(/-/g, "").slice(0, 12)}@passkey.bastionsimulation.com`;
+  const db = await getDb();
+  await db.tx(async (tx) => {
+    await insertUser({ id: userId, displayName: "Operator", region: "DE", language: "en", now }, tx);
+    await insertVerifiedEmail({ id: uuid(), userId, address, now }, tx);
+    await insertPasskey(
+      {
+        id: uuid(),
+        userId,
+        credentialId: created.credentialId,
+        publicKey: created.publicKey,
+        signCount: created.counter,
+        transports: created.transports,
+        deviceType: created.deviceType,
+        backedUp: created.backedUp,
+        aaguid: created.aaguid,
+        name: "This device",
+        now,
+      },
+      tx,
+    );
+    await audit({ action: "auth.register.passkey", outcome: "success", subjectUserId: userId, ctx }, tx);
+  });
+  const issued = await createSession(userId, "full", ["passkey"], ctx, { freshStepUp: true });
+  await afterFullSignIn(userId, issued.session, ctx, ["passkey"]);
   return issued;
 }
 

@@ -1,6 +1,11 @@
 "use client";
 
-import { startAuthentication, type PublicKeyCredentialRequestOptionsJSON } from "@simplewebauthn/browser";
+import {
+  startAuthentication,
+  startRegistration,
+  type PublicKeyCredentialCreationOptionsJSON,
+  type PublicKeyCredentialRequestOptionsJSON,
+} from "@simplewebauthn/browser";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -87,17 +92,35 @@ export default function GateScreen({ verified, deleted, notice, alarm, mfa }: Pr
     setError(err instanceof Error ? err.message : fallback);
   }
 
+  function openDashboard() {
+    router.push("/dashboard");
+    router.refresh();
+  }
+
+  function passkeySheetClosed(err: unknown): boolean {
+    if (!(err instanceof Error)) return false;
+    return err.name === "NotAllowedError" || err.name === "AbortError" || err.name === "NotFoundError";
+  }
+
   async function passkey() {
     setBusy(true);
     setError(null);
     try {
-      const options = await call<{ handle: string; options: PublicKeyCredentialRequestOptionsJSON }>("/api/auth/passkey");
-      const response = await startAuthentication({ optionsJSON: options.options });
-      await call("/api/auth/passkey", { handle: options.handle, response });
-      router.push("/dashboard");
-      router.refresh();
+      try {
+        const options = await call<{ handle: string; options: PublicKeyCredentialRequestOptionsJSON }>("/api/auth/passkey");
+        const response = await startAuthentication({ optionsJSON: options.options });
+        await call("/api/auth/passkey", { handle: options.handle, response });
+      } catch (err) {
+        const unknown = err instanceof Error && /could not be verified/i.test(err.message);
+        if (!passkeySheetClosed(err) && !unknown) throw err;
+        const start = await call<{ handle: string; options: PublicKeyCredentialCreationOptionsJSON }>("/api/auth/passkey/enroll");
+        const created = await startRegistration({ optionsJSON: start.options });
+        await call("/api/auth/passkey/enroll", { handle: start.handle, response: created });
+      }
+      openDashboard();
     } catch (err) {
-      fail(err, "Passkey sign-in was cancelled.");
+      if (passkeySheetClosed(err)) setError("Passkey was not created. Continue with email, or try the passkey again.");
+      else fail(err, "Passkey sign-in was cancelled.");
     } finally {
       setBusy(false);
     }
@@ -117,9 +140,18 @@ export default function GateScreen({ verified, deleted, notice, alarm, mfa }: Pr
     setError(null);
     try {
       await call("/api/auth/register", { name: name.trim(), email: step.email, password });
-      setStep({ kind: "check" });
     } catch (err) {
       fail(err, "Registration failed.");
+      setBusy(false);
+      return;
+    }
+    try {
+      const result = await call<{ status: string }>("/api/auth/sign-in", { email: step.email, password });
+      if (result.status === "mfa_required") setStep({ kind: "mfa" });
+      else openDashboard();
+    } catch (err) {
+      setStep({ kind: "signin", email: step.email });
+      fail(err, "That email already has an account. Sign in with its password.");
     } finally {
       setBusy(false);
     }
@@ -298,7 +330,7 @@ export default function GateScreen({ verified, deleted, notice, alarm, mfa }: Pr
       form = (
         <div className={s.stack}>
           <p className={s.note}>
-            You are registered. Check your email and open the link to activate your account. The link is valid for 24 hours and works once.
+            Your account is ready. Sign in with the password you just chose. The activation email is not required.
           </p>
           <button
             className={s.btn}

@@ -21,23 +21,27 @@
   --inf-dead: #241a2e;
 }
 
-/* ---- Press feedback on every control: immediate, no transition delay ---- */
+/* ---- Press: fast in, soft release. Same on every button, tab, and pill. ---- */
 
 button,
 select,
-[role="button"] {
+[role="button"],
+a[class*="btn"] {
+  -webkit-tap-highlight-color: transparent;
   transition:
-    background-color 120ms ease,
-    border-color 120ms ease,
-    color 120ms ease,
-    transform 90ms ease,
-    box-shadow 160ms ease;
+    background-color 180ms cubic-bezier(0.3, 0, 0, 1),
+    border-color 180ms cubic-bezier(0.3, 0, 0, 1),
+    color 180ms cubic-bezier(0.3, 0, 0, 1),
+    filter 180ms cubic-bezier(0.3, 0, 0, 1),
+    box-shadow 180ms cubic-bezier(0.3, 0, 0, 1),
+    transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1) !important;
 }
 
 button:active:not(:disabled),
-[role="button"]:active {
-  transform: scale(0.96);
-  transition-duration: 0ms;
+[role="button"]:active,
+a[class*="btn"]:active {
+  transform: scale(0.96) !important;
+  transition-duration: 40ms !important;
 }
 
 button:focus-visible,
@@ -727,6 +731,11 @@ input:focus-visible {
   }
   .holo-panel-fold {
     transition: none;
+  }
+  button:active:not(:disabled),
+  [role="button"]:active,
+  a[class*="btn"]:active {
+    transform: none !important;
   }
 }
 
