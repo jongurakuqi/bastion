@@ -7,7 +7,7 @@ async function q(tx?: Queryable): Promise<Queryable> {
 
 // WebAuthn challenges -----------------------------------------------------
 
-export type ChallengePurpose = "passkey_register" | "passkey_signin" | "passkey_stepup";
+export type ChallengePurpose = "passkey_register" | "passkey_signin" | "passkey_stepup" | "oauth_google" | "oauth_apple";
 
 export async function putChallenge(
   c: { id: string; handleHash: string; purpose: ChallengePurpose; challenge: string; userId: string | null; expiresAt: Date; now: Date },

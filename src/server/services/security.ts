@@ -72,6 +72,7 @@ export type SecurityOverview = {
   passkeys: Array<{ id: string; name: string; createdAt: string; lastUsedAt: string | null; backedUp: boolean }>;
   recoveryCodes: { total: number; unused: number };
   strongestFactor: "passkey" | "totp" | "password";
+  hasPassword: boolean;
   stepUpFreshUntil: string | null;
   checkup: { mfa: boolean; recoveryEmail: boolean; passkey: boolean; emailVerified: boolean; completed: number };
   sessions: SessionView[];
@@ -102,6 +103,7 @@ export async function securityOverview(s: SessionRow): Promise<SecurityOverview>
     passkeys: f.passkeys.map((p) => ({ id: p.id, name: p.name, createdAt: p.created_at.toISOString(), lastUsedAt: p.last_used_at?.toISOString() ?? null, backedUp: p.backed_up })),
     recoveryCodes: codes,
     strongestFactor: f.strongest,
+    hasPassword: !!pw,
     stepUpFreshUntil: s.step_up_at ? new Date(s.step_up_at.getTime() + config.session.stepUpMs).toISOString() : null,
     checkup,
     sessions: sessions.map((x) => ({
@@ -132,7 +134,8 @@ export async function stepUp(s: SessionRow, input: z.infer<typeof StepUpInput>, 
   if (input.method === "password") {
     if (f.strongest !== "password") throw new AppError("forbidden", "Use your strongest sign-in method to confirm.");
     const pw = await getPasswordHash(s.user_id);
-    if (!pw || !(await verifyPassword(pw.phc_hash, input.password))) {
+    if (!pw) throw new AppError("forbidden", "This account signs in with Google or Apple. Sign in that way again to confirm.");
+    if (!(await verifyPassword(pw.phc_hash, input.password))) {
       await audit({ action: "stepup", outcome: "failure", subjectUserId: s.user_id, sessionId: s.id, ctx, detail: { method: "password" } });
       throw new AppError("invalid_credentials", "That password is not correct.", { fields: { password: "That password is not correct." } });
     }

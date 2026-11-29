@@ -26,6 +26,9 @@ type Step =
 type Props = {
   verified: "yes" | "no" | null;
   deleted: boolean;
+  notice: string | null;
+  alarm: boolean;
+  mfa: boolean;
 };
 
 function validEmail(value: string): boolean {
@@ -60,15 +63,14 @@ function AppleIcon() {
   );
 }
 
-export default function GateScreen({ verified, deleted }: Props) {
+export default function GateScreen({ verified, deleted, notice, alarm, mfa }: Props) {
   const router = useRouter();
-  const [step, setStep] = useState<Step>({ kind: "email" });
+  const [step, setStep] = useState<Step>(mfa ? { kind: "mfa" } : { kind: "email" });
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [providerNote, setProviderNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   const banner =
@@ -78,7 +80,8 @@ export default function GateScreen({ verified, deleted }: Props) {
         ? "That verification link is invalid or has expired."
         : deleted
           ? "Deletion is scheduled. Sign in again within 14 days if you want to cancel it."
-          : null;
+          : notice;
+  const bannerError = verified === "no" || (banner === notice && alarm);
 
   function fail(err: unknown, fallback: string) {
     setError(err instanceof Error ? err.message : fallback);
@@ -104,7 +107,6 @@ export default function GateScreen({ verified, deleted }: Props) {
     event.preventDefault();
     if (!validEmail(email)) return;
     setError(null);
-    setProviderNote(null);
     setStep({ kind: "register", email: email.trim() });
   }
 
@@ -166,24 +168,14 @@ export default function GateScreen({ verified, deleted }: Props) {
             <KeyIcon />
             Continue with passkey
           </button>
-          <button
-            className={s.btn}
-            type="button"
-            disabled={busy}
-            onClick={() => setProviderNote("Google sign-in is not connected. Use your work email or a passkey.")}
-          >
+          <a className={s.btn} href="/api/auth/google">
             <GoogleIcon />
             Continue with Google
-          </button>
-          <button
-            className={s.btn}
-            type="button"
-            disabled={busy}
-            onClick={() => setProviderNote("Apple sign-in is not connected. Use your work email or a passkey.")}
-          >
+          </a>
+          <a className={s.btn} href="/api/auth/apple">
             <AppleIcon />
             Continue with Apple
-          </button>
+          </a>
           <div className={s.or}>or</div>
           <label className={s.email}>
             <span>Work email</span>
@@ -337,9 +329,8 @@ export default function GateScreen({ verified, deleted }: Props) {
             <br />
             now.
           </h1>
-          {banner && <p className={verified === "no" ? s.error : s.note}>{banner}</p>}
+          {banner && <p className={bannerError ? s.error : s.note}>{banner}</p>}
           {form}
-          {providerNote && <p className={s.note}>{providerNote}</p>}
           {error && <p className={s.error}>{error}</p>}
           <p className={s.legal}>
             By continuing, you agree to Bastion&apos;s <Link href="/terms">Terms of Service</Link>,{" "}

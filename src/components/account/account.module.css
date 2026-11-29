@@ -237,6 +237,9 @@
   border: 1px solid var(--bx-border-strong);
   background: transparent;
   color: var(--bx-text);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
 }
 
 .actions {

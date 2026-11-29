@@ -39,7 +39,7 @@ export const GATE_TOPICS: GateTopic[] = [
     title: "Help",
     paragraphs: [
       "Create an account with a work email, or sign in with a passkey you have already added on this site.",
-      "Google and Apple are on the sign-in screen. They are not connected on this server. Use a work email or a passkey.",
+      "Continue with Google or Apple on the sign-in screen. If this server has not been given those provider keys yet, the screen says so and you can use a work email or a passkey.",
       "Touch a place on the globe to see nearby cities. Lift your finger, or move the pointer away, and those cities disappear. The dotted globe stays as it was.",
     ],
   },

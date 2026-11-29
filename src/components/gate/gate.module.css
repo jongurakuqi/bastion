@@ -70,6 +70,12 @@
   justify-content: center;
   gap: 10px;
   cursor: pointer;
+  text-decoration: none;
+}
+
+a.btn,
+a.btn:visited {
+  color: #111;
 }
 
 .btn:disabled {

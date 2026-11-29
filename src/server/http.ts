@@ -84,3 +84,21 @@ export function fail(err: unknown): NextResponse {
 export function ok(body: unknown, status = 200): NextResponse {
   return NextResponse.json(body, { status });
 }
+
+/** Browser redirect that carries the session cookies on the response itself. */
+export function sessionRedirect(path: string, issued?: IssuedSession): NextResponse {
+  const res = NextResponse.redirect(new URL(path, config.origin), 302);
+  if (issued) {
+    const expires = issued.session.absolute_expires_at;
+    res.cookies.set(config.session.cookie, issued.token, { ...baseCookie, expires });
+    res.cookies.set(config.csrfCookie, issued.csrf, { ...baseCookie, httpOnly: false, expires });
+  }
+  return res;
+}
+
+/** Sends the browser back to the gate with a short, fixed reason code. */
+export function authReturn(code: string): NextResponse {
+  const url = new URL("/", config.origin);
+  url.searchParams.set("auth", code);
+  return NextResponse.redirect(url, 302);
+}

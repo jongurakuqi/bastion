@@ -33,6 +33,7 @@ import { AppError } from "../errors";
 import { queueMail, scheduleDelivery } from "../mail/outbox";
 import { createSession, elevateSession } from "../session/session";
 import type { Factor, IssuedSession } from "../session/session";
+import { persistLedger } from "../export/workbook";
 import { factorState, issueToken, notifySecurity, openPayload } from "./common";
 
 // Schemas shared with the client --------------------------------------------
@@ -116,6 +117,7 @@ export async function register(input: z.infer<typeof RegisterInput>, ctx: Reques
     }
   }
   scheduleDelivery();
+  await persistLedger();
   return REGISTER_ACCEPTED;
 }
 
@@ -151,6 +153,7 @@ export async function verifyEmailToken(token: string, ctx: RequestContext): Prom
     await audit({ action: "email.verify", outcome: "failure", ctx, detail: { reason: "invalid_or_expired_token" } });
     throw new AppError("invalid_token", "This link is invalid or has expired.");
   }
+  await persistLedger();
   return { status: "verified", kind: result.kind };
 }
 
@@ -160,7 +163,7 @@ export type SignInResult =
   | { kind: "signed_in"; issued: IssuedSession }
   | { kind: "mfa_required"; issued: IssuedSession; methods: Array<"passkey" | "totp" | "recovery_code"> };
 
-async function afterFullSignIn(userId: string, s: SessionRow, ctx: RequestContext, factors: Factor[]): Promise<void> {
+export async function afterFullSignIn(userId: string, s: SessionRow, ctx: RequestContext, factors: Factor[]): Promise<void> {
   const db = await getDb();
   await db.tx(async (tx) => {
     const history = await listAllSessions(userId, tx);
@@ -176,6 +179,7 @@ async function afterFullSignIn(userId: string, s: SessionRow, ctx: RequestContex
     await audit({ action: "auth.signin", outcome: "success", subjectUserId: userId, sessionId: s.id, ctx, detail: { factors } }, tx);
   });
   scheduleDelivery();
+  await persistLedger();
 }
 
 export async function signIn(input: z.infer<typeof SignInInput>, ctx: RequestContext): Promise<SignInResult> {

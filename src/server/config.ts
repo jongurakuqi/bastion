@@ -13,6 +13,13 @@ function str(name: string, fallback: string): string {
   return raw === undefined || raw === "" ? fallback : raw;
 }
 
+/** Apple's p8 key is often stored with escaped newlines. */
+function pem(name: string): string {
+  const raw = process.env[name];
+  if (!raw) return "";
+  return raw.trim().replace(/^["']|["']$/g, "").replace(/\\n/g, "\n");
+}
+
 const origin = str("BX_ORIGIN", "http://localhost:3000").replace(/\/$/, "");
 
 /**
@@ -60,6 +67,16 @@ export const config = {
   audit: { retentionMs: 365 * 24 * 3_600_000 },
   mfaLockout: { attempts: 5, windowMs: 15 * 60_000 },
   geoipDb: process.env.BX_GEOIP_DB || null,
+  google: {
+    clientId: process.env.GOOGLE_CLIENT_ID ?? "",
+    clientSecret: process.env.GOOGLE_CLIENT_SECRET ?? "",
+  },
+  apple: {
+    clientId: process.env.APPLE_CLIENT_ID ?? "",
+    teamId: process.env.APPLE_TEAM_ID ?? "",
+    keyId: process.env.APPLE_KEY_ID ?? "",
+    privateKey: pem("APPLE_PRIVATE_KEY"),
+  },
   mail: {
     from: str("BX_MAIL_FROM", "Bastion <security@bastionsimulation.com>"),
     resendKey: process.env.RESEND_API_KEY || process.env.BX_RESEND_API_KEY || "",

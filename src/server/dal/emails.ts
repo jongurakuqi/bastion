@@ -56,6 +56,18 @@ export async function upsertEmail(
   return rows[0];
 }
 
+/** Inserts a primary address that the provider has already confirmed. */
+export async function insertVerifiedEmail(
+  e: { id: string; userId: string; address: string; now: Date },
+  tx?: Queryable,
+): Promise<void> {
+  await (await q(tx)).query(
+    `INSERT INTO emails (id, user_id, kind, address, address_normalised, verified_at, created_at)
+     VALUES ($1, $2, 'primary', $3, $4, $5, $5)`,
+    [e.id, e.userId, e.address.trim(), normaliseEmail(e.address), e.now],
+  );
+}
+
 export async function markEmailVerified(id: string, now: Date, tx?: Queryable): Promise<void> {
   await (await q(tx)).query("UPDATE emails SET verified_at = coalesce(verified_at, $2) WHERE id = $1", [id, now]);
 }

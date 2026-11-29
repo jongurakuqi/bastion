@@ -14,7 +14,7 @@ import type { RequestContext } from "../context";
 import { AppError } from "../errors";
 import { lookupGeo, parseUserAgent } from "../geo/device";
 
-export type Factor = "password" | "totp" | "passkey" | "recovery_code" | "email_link";
+export type Factor = "password" | "totp" | "passkey" | "recovery_code" | "email_link" | "google" | "apple";
 
 export type IssuedSession = { token: string; csrf: string; session: SessionRow };
 

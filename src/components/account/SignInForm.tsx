@@ -71,6 +71,8 @@ export default function SignInForm() {
       {verified === "0" && <p className={s.error}>That verification link is invalid or has expired.</p>}
       {!mfa ? (
         <>
+          <a className={s.btn} href="/api/auth/google">Continue with Google</a>
+          <a className={s.btn} href="/api/auth/apple">Continue with Apple</a>
           <label className={s.field}>
             Email
             <input

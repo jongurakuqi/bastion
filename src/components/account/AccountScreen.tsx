@@ -30,6 +30,7 @@ type Overview = {
     checkup: { completed: number; mfa: boolean; recoveryEmail: boolean; passkey: boolean; emailVerified: boolean };
     sessions: Session[];
     strongestFactor: string;
+    hasPassword: boolean;
   };
   deletion: { scheduled: boolean; executesAt: string | null };
   export: { state: string; expiresAt: string | null };
@@ -90,7 +91,13 @@ export default function AccountScreen({ section, initial }: { section: Section; 
       await load();
     } catch (err) {
       const message = err instanceof Error ? err.message : "That did not work.";
-      if (message.includes("Confirm it is you")) setNotice("Enter your password below to confirm, then try again.");
+      if (message.includes("Confirm it is you")) {
+        setNotice(
+          data?.security.hasPassword === false
+            ? "Sign in with Google or Apple again to confirm, then try again."
+            : "Enter your password below to confirm, then try again.",
+        );
+      }
       setError(message);
     }
   }
@@ -117,6 +124,7 @@ export default function AccountScreen({ section, initial }: { section: Section; 
   }
 
   const done = data.security.checkup.completed;
+  const providerOnly = data.security.hasPassword === false && data.security.strongestFactor === "password";
   const email = data.profile.primaryEmail;
   const language = LOCALES.find((l) => l.code === data.profile.language)?.label ?? data.profile.language;
   const title = section === "personal" ? "Operator" : section === "security" ? "Access" : section === "privacy" ? "Records" : "Account";
@@ -214,11 +222,24 @@ export default function AccountScreen({ section, initial }: { section: Section; 
             </div>
             <div className={s.group}>
               <h2>Confirm this console</h2>
-              <p className={s.note}>Sensitive changes need a fresh confirmation, valid for 5 minutes. Use your password, or a 6-digit authenticator code if that is your strongest method.</p>
-              <label className={s.field}>Password or code
-                <input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
-              </label>
-              <button className={s.save} type="button" onClick={() => void confirmIdentity()}>Confirm</button>
+              <p className={s.note}>
+                {providerOnly
+                  ? "Sensitive changes need a fresh confirmation. Sign in with Google or Apple again. That confirmation lasts 5 minutes."
+                  : "Sensitive changes need a fresh confirmation, valid for 5 minutes. Use your password, or a 6-digit authenticator code if that is your strongest method."}
+              </p>
+              {providerOnly ? (
+                <div className={s.actions}>
+                  <a className={s.textBtn} href="/api/auth/google">Continue with Google</a>
+                  <a className={s.textBtn} href="/api/auth/apple">Continue with Apple</a>
+                </div>
+              ) : (
+                <>
+                  <label className={s.field}>Password or code
+                    <input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+                  </label>
+                  <button className={s.save} type="button" onClick={() => void confirmIdentity()}>Confirm</button>
+                </>
+              )}
             </div>
             <div className={s.group}>
               <h2>Authenticator</h2>
