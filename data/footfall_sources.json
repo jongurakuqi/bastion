@@ -1,0 +1,33 @@
+{
+  "purpose": "How many people the street sample puts outdoors. The sample is a share of the city population on each loaded tile, not a census count of every resident.",
+  "sources": [
+    {
+      "id": "nyc-walks",
+      "title": "NYC Walks, MIT City Form Lab",
+      "what": "Midtown Manhattan weekday evening, about 1,697 people an hour on one sidewalk segment, short block 80.5 m.",
+      "date": "dataset published with the NYC Walks study, cited in src/lib/preparedness/major-cities.ts",
+      "usedFor": "The busy-sidewalk rate that sizes the New York sample. Ordinary blocks are quieter than the single busiest counter."
+    },
+    {
+      "id": "zeil-2022",
+      "title": "Frankfurt Zeil pedestrian count",
+      "what": "About 5,800 people an hour on the Zeil.",
+      "date": "2022",
+      "usedFor": "A busy shopping street. Frankfurt's ordinary streets in the city file use a lower rate."
+    },
+    {
+      "id": "kaufinger-munich",
+      "title": "Munich Kaufingerstrasse count",
+      "what": "About 6,700 people an hour.",
+      "date": "figure carried in src/lib/preparedness/major-cities.ts",
+      "usedFor": "A busy shopping street. Ordinary Munich streets use a lower rate."
+    }
+  ],
+  "assumptions": [
+    "OpenStreetMap supplies road centrelines and building footprints. Where a sidewalk is not a separate way, people are drawn about 4 metres to the side of the centreline.",
+    "Doors are the footprint edge facing the nearest street node, stepped outside the wall. They are not entrance=* tags.",
+    "Outdoor share follows the day schedule in src/lib/hologram/people.ts. Around 08:30 on a weekday most commuters are walking or at a door. Around 01:00 only night shift, drivers and delivery riders are out.",
+    "Walk speed is about 1.2 to 1.6 m/s. Drivers are drawn on the centreline at about 7 m/s so the street reads as a city. They are agents with ids, not a separate traffic simulation.",
+    "The visible crowd is a sample of the tile, capped so the frame stays interactive. The city population in the scenario is not reduced."
+  ]
+}
