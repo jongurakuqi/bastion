@@ -133,9 +133,8 @@ export class PopulationLayer implements CustomLayerInterface {
   private arcVerts = 0;
   private edges = new Int32Array(0);
   private work = new Uint8Array(0);
-  private shores: Shore[][] | null = null;
-  /** 1 when the whole cell sits inland, 2 when it can touch the sea. */
-  private cellShore: Uint8Array | null = null;
+  /** 0.1 degree land mask. Built once so the draw loop never walks country outlines. */
+  private landMask: Uint8Array | null = null;
   private unpref: (() => void) | null = null;
 
   constructor(
@@ -156,6 +155,10 @@ export class PopulationLayer implements CustomLayerInterface {
     g.attachShader(p, vs);
     g.attachShader(p, fs);
     g.linkProgram(p);
+    if (!g.getProgramParameter(p, g.LINK_STATUS)) {
+      console.error(g.getProgramInfoLog(p));
+      return;
+    }
     this.prog = p;
     for (const name of ["u_mvp", "u_age", "u_zoom", "u_alpha", "u_ink", "u_col"]) this.u[name] = g.getUniformLocation(p, name);
     this.buf = g.createBuffer();
@@ -192,8 +195,7 @@ export class PopulationLayer implements CustomLayerInterface {
       if (!res.ok) return;
       this.grid = (await res.json()) as Grid;
       if (shoreRes.ok) {
-        this.shores = indexShores(this.grid.iso, (await shoreRes.json()) as ShoreFile);
-        this.cellShore = new Uint8Array(this.grid.cells.length);
+        this.landMask = landMaskFrom(indexShores(this.grid.iso, (await shoreRes.json()) as ShoreFile));
       }
       const routes = await fetch("/data/population/routes.json").then((r) => (r.ok ? r.json() : null)).catch(() => null) as {
         road?: number[];
@@ -312,7 +314,6 @@ export class PopulationLayer implements CustomLayerInterface {
       const py = mercY(plat);
       const st = this.state ? this.state[i]! : 0;
       const room = Math.min(dots - this.cellDot, MAX_DRAWN - this.built, SLICE - guard);
-      const iso = c[3] ?? 0;
       for (let k = 0; k < room; k++) {
         const h = hash(i * 131 + this.cellDot + k);
         // Cover the cell so neighbours join into one field, then pull sea samples
@@ -321,7 +322,7 @@ export class PopulationLayer implements CustomLayerInterface {
         const radius = span * 0.52 * Math.sqrt(Math.max(1e-4, hash(h * 17 + 3)));
         const jx = Math.cos(spin) * radius;
         const jy = Math.sin(spin) * radius;
-        const place = this.placeOnLand(i, iso, lng, lat, span, jx, jy);
+        const place = this.placeOnLand(lng, lat, jx, jy);
         const o = this.built * 6;
         this.data[o] = (place[0] + 180) / 360;
         this.data[o + 1] = mercY(place[1]);
@@ -393,55 +394,21 @@ export class PopulationLayer implements CustomLayerInterface {
   }
 
   /**
-   * Inland cells skip the outline test. Coastal cells walk a sample back
-   * until it sits on land, so the field stops at the shore.
+   * A sample that falls in the sea walks back toward the land centre.
+   * The mask is a flat lookup, so this stays out of the way of the frame.
    */
-  private placeOnLand(
-    cell: number,
-    iso: number,
-    lng: number,
-    lat: number,
-    span: number,
-    jx: number,
-    jy: number,
-  ): [number, number] {
-    const shores = this.shores?.[iso];
-    if (!shores || shores.length === 0) return [lng + jx, lat + jy];
-    const kind = this.cellShore?.[cell] ?? 0;
-    if (kind === 1) return [lng + jx, lat + jy];
-    if (kind === 0 && this.cellShore) {
-      const inland = this.cellIsInland(shores, lng, lat, span);
-      this.cellShore[cell] = inland ? 1 : 2;
-      if (inland) return [lng + jx, lat + jy];
-    }
-    return this.onLand(shores, lng, lat, jx, jy);
-  }
-
-  private cellIsInland(shores: Shore[], lng: number, lat: number, span: number): boolean {
-    const pad = span * 0.56;
-    return (
-      insideCountry(shores, lng, lat) &&
-      insideCountry(shores, lng - pad, lat - pad) &&
-      insideCountry(shores, lng - pad, lat + pad) &&
-      insideCountry(shores, lng + pad, lat - pad) &&
-      insideCountry(shores, lng + pad, lat + pad)
-    );
-  }
-
-  /**
-   * Cell centres sit on land, but a wide scatter can cross the shore.
-   * Search back along the ray and keep the sample inside the country.
-   */
-  private onLand(shores: Shore[], lng: number, lat: number, jx: number, jy: number): [number, number] {
-    if (insideCountry(shores, lng + jx, lat + jy)) return [lng + jx, lat + jy];
+  private placeOnLand(lng: number, lat: number, jx: number, jy: number): [number, number] {
+    const mask = this.landMask;
+    if (!mask || landAt(mask, lng + jx, lat + jy)) return [lng + jx, lat + jy];
     let lo = 0;
     let hi = 1;
-    for (let s = 0; s < 7; s++) {
+    for (let s = 0; s < 6; s++) {
       const mid = (lo + hi) / 2;
-      if (insideCountry(shores, lng + jx * mid, lat + jy * mid)) lo = mid;
+      if (landAt(mask, lng + jx * mid, lat + jy * mid)) lo = mid;
       else hi = mid;
     }
-    const t = lo * 0.94;
+    const t = lo * 0.92;
+    if (t < 0.04) return [lng, lat];
     return [lng + jx * t, lat + jy * t];
   }
 
@@ -616,25 +583,66 @@ function outerRings(geometry: { type: string; coordinates: unknown }): LngLat[][
   return [];
 }
 
-function ringHas(ring: LngLat[], x: number, y: number): boolean {
-  let hit = false;
-  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-    const xi = ring[i]![0];
-    const yi = ring[i]![1];
-    const xj = ring[j]![0];
-    const yj = ring[j]![1];
-    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi + 1e-12) + xi) hit = !hit;
+const MASK_STEP = 0.1;
+const MASK_COLS = 3600;
+const MASK_ROWS = 1800;
+
+/** Even-odd fill of one outline, then the next. Shared borders stay land. */
+function landMaskFrom(shores: Shore[][]): Uint8Array {
+  const mask = new Uint8Array(MASK_COLS * MASK_ROWS);
+  for (const list of shores) {
+    for (const shore of list) {
+      for (const ring of shore.rings) fillRing(mask, ring);
+    }
   }
-  return hit;
+  return mask;
 }
 
-function insideCountry(shores: Shore[], lng: number, lat: number): boolean {
-  for (const shore of shores) {
-    const [x0, y0, x1, y1] = shore.bbox;
-    if (lng < x0 || lng > x1 || lat < y0 || lat > y1) continue;
-    for (const ring of shore.rings) if (ringHas(ring, lng, lat)) return true;
+function fillRing(mask: Uint8Array, ring: LngLat[]) {
+  const hits: number[][] = [];
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    let x0 = ring[j]![0];
+    let y0 = ring[j]![1];
+    let x1 = ring[i]![0];
+    let y1 = ring[i]![1];
+    if (y0 === y1 || Math.abs(x1 - x0) > 180) continue;
+    if (y0 > y1) {
+      const sx = x0;
+      x0 = x1;
+      x1 = sx;
+      const sy = y0;
+      y0 = y1;
+      y1 = sy;
+    }
+    const row0 = Math.max(0, Math.ceil((y0 + 90) / MASK_STEP));
+    const row1 = Math.min(MASK_ROWS - 1, Math.floor((y1 + 90) / MASK_STEP - 1e-9));
+    for (let row = row0; row <= row1; row++) {
+      const lat = -90 + (row + 0.5) * MASK_STEP;
+      const lng = x0 + ((lat - y0) / (y1 - y0)) * (x1 - x0);
+      const col = Math.max(0, Math.min(MASK_COLS - 1, Math.floor((lng + 180) / MASK_STEP)));
+      const rowHits = hits[row];
+      if (rowHits) rowHits.push(col);
+      else hits[row] = [col];
+    }
   }
-  return false;
+  for (let row = 0; row < hits.length; row++) {
+    const rowHits = hits[row];
+    if (!rowHits || rowHits.length < 2) continue;
+    rowHits.sort((a, b) => a - b);
+    for (let k = 0; k + 1 < rowHits.length; k += 2) {
+      const start = rowHits[k]!;
+      const end = rowHits[k + 1]!;
+      const base = row * MASK_COLS;
+      for (let col = start; col < end; col++) mask[base + col] = 1;
+    }
+  }
+}
+
+function landAt(mask: Uint8Array, lng: number, lat: number): boolean {
+  const col = Math.floor((lng + 180) / MASK_STEP);
+  const row = Math.floor((lat + 90) / MASK_STEP);
+  if (col < 0 || row < 0 || col >= MASK_COLS || row >= MASK_ROWS) return false;
+  return mask[row * MASK_COLS + col] === 1;
 }
 
 function smooth(x: number, a: number, b: number): number {
