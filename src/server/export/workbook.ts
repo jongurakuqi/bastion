@@ -1,5 +1,6 @@
 import "server-only";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { getDb } from "../dal/db";
 import { clock } from "../clock";
@@ -160,18 +161,23 @@ export async function writeAccountWorkbook(): Promise<Uint8Array> {
       ["Written at", clock.now().toISOString()],
       ["Accounts", "Users, emails, and the Google or Apple subject linked to each account."],
       ["Left out", "Password hashes, session tokens, authenticator secrets, recovery-code hashes, and mail bodies."],
-      ["File", "Rewritten on this server after a sign-in, a registration, or an email verification."],
+      ["File", "Rewritten after a sign-in, a registration, or an email verification. On this computer a copy is also placed on the Desktop."],
     ],
   };
   const bytes = buildXlsx([notes, ...(await accountSheets()), ...catalogSheets()]);
   if (config.dbMode !== "memory") {
-    fs.mkdirSync(config.dataDir, { recursive: true });
-    const dest = path.join(config.dataDir, "bastion.xlsx");
-    const tmp = `${dest}.tmp`;
-    fs.writeFileSync(tmp, bytes);
-    fs.renameSync(tmp, dest);
+    writeAtomic(path.join(config.dataDir, "bastion.xlsx"), bytes);
+    const desktop = path.join(os.homedir(), "Desktop");
+    if (fs.existsSync(desktop)) writeAtomic(path.join(desktop, "Bastion.xlsx"), bytes);
   }
   return bytes;
+}
+
+function writeAtomic(dest: string, bytes: Uint8Array): void {
+  fs.mkdirSync(path.dirname(dest), { recursive: true });
+  const tmp = `${dest}.${process.pid}.tmp`;
+  fs.writeFileSync(tmp, bytes);
+  fs.renameSync(tmp, dest);
 }
 
 /** Refreshes the workbook. A write failure must not fail the sign-in that triggered it. */
