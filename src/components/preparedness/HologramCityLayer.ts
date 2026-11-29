@@ -193,14 +193,17 @@ void main() {
   float scan = 1.0 - min(u_flick, 0.35) * 0.08 * (0.5 + 0.5 * sin(v_pos.z * 0.55 + v_pos.y * 0.06 - u_time * 0.8));
   float body = 0.16 + 0.52 * fres + (roof ? 0.06 : 0.0);
   float storey = fract(v_pos.z / 3.2);
+  // Floors thinner than a few pixels turn into a crawling comb while the camera moves.
+  float floors = 3.2 / max(fwidth(v_pos.z), 1e-3);
   float windows = roof ? 0.0 : smoothstep(0.12, 0.2, storey) * (1.0 - smoothstep(0.7, 0.82, storey));
+  windows *= smoothstep(1.4, 3.6, floors);
   float sill = roof ? 0.0 : 1.0 - smoothstep(0.0, 0.07, abs(storey - 0.92));
   float dist = length(v_pos.xy - u_focus.xy);
   float fade = (1.0 - smoothstep(2200.0, 8600.0, dist)) * u_tf;
   float hl = highlight(kind);
   float tagged = (kind > 0.5 && kind < 4.5) ? 1.0 + 0.16 * (0.5 + 0.5 * sin(u_time * 1.6 + v_id)) : 1.0;
   vec3 rgb = tint * body * scan * fade * hl * tagged;
-  rgb += vec3(0.62, 0.8, 1.0) * (windows * 0.28 + sill * 0.55) * fade;
+  rgb += vec3(0.62, 0.8, 1.0) * (windows * 0.1 + sill * 0.2) * fade;
   float alpha = clamp(body * 0.62, 0.18, 0.62) * fade * min(hl, 1.15);
   o = vec4(rgb, alpha);
 }`;
@@ -318,18 +321,22 @@ void main() {
   vec2 q = fract(p / 12.0) - 0.5;
   float dd = length(q) * 12.0;
   float r = max(0.55, pix * 0.7);
-  float dots = (1.0 - smoothstep(r - pix * 0.6, r + pix * 0.6, dd)) * (1.0 - smoothstep(2.0, 5.0, pix));
-  float minor = gridLine(p, 100.0, 1.15) * (1.0 - smoothstep(30.0, 90.0, pix));
-  float major = gridLine(p, 500.0, 1.9);
+  // The 12 m dots only exist in a middle band. On the street they crawl against the buildings,
+  // and past a couple of metres per pixel each dot is one flickering pixel.
+  float dotBand = smoothstep(0.55, 1.15, pix) * (1.0 - smoothstep(1.6, 3.2, pix));
+  float dots = (1.0 - smoothstep(r - pix * 0.6, r + pix * 0.6, dd)) * dotBand;
+  float minor = gridLine(p, 100.0, 1.6) * smoothstep(0.45, 1.1, pix) * (1.0 - smoothstep(18.0, 48.0, pix));
+  float major = gridLine(p, 500.0, 2.2) * 0.55;
   float far = 1.0 - smoothstep(1800.0, 9000.0, dist);
   // This quad is one loaded tile. It fades in with that tile, and it never
   // paints the parts of the view whose tiles have not arrived.
   float arrive = far * u_tf;
-  vec3 glow = vec3(0.45, 0.62, 1.0) * dots * 0.28;
-  glow += vec3(0.45, 0.62, 1.0) * minor * 0.22;
-  glow += vec3(1.0, 0.42, 0.18) * major * 0.55;
+  vec3 glow = vec3(0.45, 0.62, 1.0) * dots * 0.16;
+  glow += vec3(0.45, 0.62, 1.0) * minor * 0.1;
+  glow += vec3(1.0, 0.42, 0.18) * major * 0.28;
   vec3 dark = vec3(0.012, 0.028, 0.06);
-  float plate = 0.9 * arrive;
+  // Opaque once the tile is in. A veil over the street map beats against it while panning.
+  float plate = arrive;
   vec3 rgb = dark * plate + glow * arrive;
   float lines = clamp(max(glow.r, max(glow.g, glow.b)) * 1.6, 0.0, 0.6) * arrive;
   o = vec4(rgb, max(plate, lines));
@@ -370,7 +377,7 @@ void main() {
   vec2 c = gl_PointCoord * 2.0 - 1.0;
   float r = length(c);
   if (r > 1.0) discard;
-  float body = smoothstep(0.96, 0.2, r);
+  float body = smoothstep(1.0, 0.45, r);
   float edge = smoothstep(0.55, 0.92, r);
   float co = cos(v_head);
   float si = sin(v_head);
@@ -469,14 +476,19 @@ uniform float u_time;
 uniform float u_flick;
 uniform float u_bloom;
 uniform float u_dof;
+uniform vec2 u_res;
 out vec4 o;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 void main() {
-  vec4 sharp = texture(u_scene, v_uv);
+  // The scene buffer is the canvas size. Sample texel centres so a 1px edge does not
+  // blend with its neighbour and crawl as the camera moves.
+  vec2 uv = (floor(gl_FragCoord.xy) + 0.5) / max(u_res, vec2(1.0));
+  vec4 sharp = texture(u_scene, uv);
   vec4 soft = texture(u_blur, v_uv);
-  float zn = texture(u_depth, v_uv).r * 2.0 - 1.0;
+  float zn = texture(u_depth, uv).r * 2.0 - 1.0;
   float d = u_proj.y / (zn + u_proj.x);
-  // Background goes soft, a little of the very near foreground too.
+  // Depth of field stays off unless asked. The buffer is logarithmic, and treating it
+  // as a normal perspective depth paints a soft copy over the sharp one in patches.
   float coc = u_dof * (smoothstep(u_focusDepth * 1.15, u_focusDepth * 3.4, d) * 0.95
             + smoothstep(u_focusDepth * 0.5, u_focusDepth * 0.12, d) * 0.5);
   vec4 c = mix(sharp, soft, clamp(coc, 0.0, 1.0));
@@ -713,7 +725,7 @@ export class HologramCityLayer implements CustomLayerInterface {
     pick("down", program(g, FULL_VS, DOWN_FS, ["u_src", "u_px"]));
     pick("blur", program(g, FULL_VS, BLUR_FS, ["u_src", "u_dir"]));
     pick("comp", program(g, FULL_VS, COMP_FS, [
-      "u_scene", "u_blur", "u_depth", "u_proj", "u_focusDepth", "u_fade", "u_time", "u_flick", "u_bloom", "u_dof",
+      "u_scene", "u_blur", "u_depth", "u_proj", "u_focusDepth", "u_fade", "u_time", "u_flick", "u_bloom", "u_dof", "u_res",
     ]));
 
     this.quadBuf = g.createBuffer();
@@ -1921,8 +1933,9 @@ export class HologramCityLayer implements CustomLayerInterface {
       g.uniform1f(p.u.u_fade!, this.fade);
       g.uniform1f(p.u.u_time!, time);
       g.uniform1f(p.u.u_flick!, this.flick);
-      g.uniform1f(p.u.u_bloom!, 0.38);
-      g.uniform1f(p.u.u_dof!, 0.65);
+      g.uniform2f(p.u.u_res!, w, h);
+      g.uniform1f(p.u.u_bloom!, 0.12);
+      g.uniform1f(p.u.u_dof!, 0);
       this.draws++;
       g.drawArrays(g.TRIANGLES, 0, 3);
     }
