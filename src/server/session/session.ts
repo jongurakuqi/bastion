@@ -9,7 +9,7 @@ import {
 import type { SessionRow } from "../dal/sessions";
 import { clock } from "../clock";
 import { config } from "../config";
-import { randomToken, safeEqual, sha256, uuid } from "../crypto";
+import { hmac, randomToken, safeEqual, sha256, uuid } from "../crypto";
 import type { RequestContext } from "../context";
 import { AppError } from "../errors";
 import { lookupGeo, parseUserAgent } from "../geo/device";
@@ -110,6 +110,115 @@ export async function validateSession(token: string | null | undefined, opts: { 
     }
   }
   return s;
+}
+
+type SealBody = {
+  v: 1;
+  id: string;
+  uid: string;
+  st: SessionRow["state"];
+  abs: string;
+  auth: string;
+  step: string | null;
+  factors: string[];
+  th: string;
+  ch: string;
+};
+
+function isSealBody(value: unknown): value is SealBody {
+  if (!value || typeof value !== "object") return false;
+  const v = value as Record<string, unknown>;
+  return (
+    v.v === 1 &&
+    typeof v.id === "string" &&
+    typeof v.uid === "string" &&
+    (v.st === "mfa_pending" || v.st === "full") &&
+    typeof v.abs === "string" &&
+    typeof v.auth === "string" &&
+    (v.step === null || typeof v.step === "string") &&
+    Array.isArray(v.factors) &&
+    v.factors.every((factor) => typeof factor === "string") &&
+    typeof v.th === "string" &&
+    typeof v.ch === "string"
+  );
+}
+
+/**
+ * The session row lives on whichever server copy handled sign-in.
+ * This signed cookie lets the next copy open the dashboard until the absolute expiry.
+ * A copy that still has the row, including a revoked row, ignores this cookie.
+ */
+export function sealSession(issued: IssuedSession): string {
+  const s = issued.session;
+  const payload = Buffer.from(
+    JSON.stringify({
+      v: 1,
+      id: s.id,
+      uid: s.user_id,
+      st: s.state,
+      abs: s.absolute_expires_at.toISOString(),
+      auth: s.auth_at.toISOString(),
+      step: s.step_up_at ? s.step_up_at.toISOString() : null,
+      factors: s.factors,
+      th: s.token_hash,
+      ch: s.csrf_hash,
+    } satisfies SealBody),
+    "utf8",
+  ).toString("base64url");
+  return `${payload}.${hmac(payload)}`;
+}
+
+export function openSealedSession(
+  seal: string | null | undefined,
+  token: string | null | undefined,
+  opts: { allowPending?: boolean } = {},
+): SessionRow | null {
+  if (!seal || !token || token.length > 128 || seal.length > 4000) return null;
+  const dot = seal.lastIndexOf(".");
+  if (dot <= 0) return null;
+  const payload = seal.slice(0, dot);
+  const sig = seal.slice(dot + 1);
+  const expected = hmac(payload);
+  if (expected.length !== sig.length || !safeEqual(expected, sig)) return null;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
+  } catch {
+    return null;
+  }
+  if (!isSealBody(parsed)) return null;
+  const tokenHash = sha256(token);
+  if (tokenHash.length !== parsed.th.length || !safeEqual(tokenHash, parsed.th)) return null;
+  const absolute = new Date(parsed.abs);
+  const auth = new Date(parsed.auth);
+  const stepUp = parsed.step ? new Date(parsed.step) : null;
+  if (Number.isNaN(absolute.getTime()) || Number.isNaN(auth.getTime())) return null;
+  if (stepUp && Number.isNaN(stepUp.getTime())) return null;
+  if (absolute <= clock.now()) return null;
+  if (parsed.st === "mfa_pending" && !opts.allowPending) return null;
+  return {
+    id: parsed.id,
+    token_hash: parsed.th,
+    csrf_hash: parsed.ch,
+    user_id: parsed.uid,
+    state: parsed.st,
+    created_at: auth,
+    last_activity_at: auth,
+    idle_expires_at: absolute,
+    absolute_expires_at: absolute,
+    auth_at: auth,
+    step_up_at: stepUp,
+    factors: parsed.factors,
+    ip: null,
+    device_id: null,
+    browser: null,
+    os: null,
+    device_kind: null,
+    city: null,
+    country: null,
+    revoked_at: null,
+    revoked_reason: null,
+  };
 }
 
 export function hasFreshStepUp(s: SessionRow): boolean {

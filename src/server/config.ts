@@ -38,6 +38,7 @@ export const config = {
 
   session: {
     cookie: "__Host-bx_session",
+    grantCookie: "__Host-bx_grant",
     idleMs: num("BX_SESSION_IDLE_MIN", 30) * 60_000,
     absoluteMs: num("BX_SESSION_ABSOLUTE_H", 12) * 3_600_000,
     mfaPendingMs: 10 * 60_000,

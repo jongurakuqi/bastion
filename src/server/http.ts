@@ -6,9 +6,11 @@ import { ZodError } from "zod";
 
 import { config } from "./config";
 import type { RequestContext } from "./context";
+import { findSessionByTokenHash } from "./dal/sessions";
 import type { SessionRow } from "./dal/sessions";
+import { sha256 } from "./crypto";
 import { AppError } from "./errors";
-import { checkSessionCsrf, validateSession } from "./session/session";
+import { checkSessionCsrf, openSealedSession, sealSession, validateSession } from "./session/session";
 import type { IssuedSession } from "./session/session";
 
 const baseCookie = {
@@ -29,22 +31,36 @@ export async function requestContext(): Promise<RequestContext> {
   };
 }
 
-export async function writeSession(issued: IssuedSession): Promise<void> {
-  const jar = await cookies();
+function applySession(jar: { set: (name: string, value: string, opts: typeof baseCookie & { expires: Date; httpOnly?: boolean }) => void }, issued: IssuedSession) {
   const expires = issued.session.absolute_expires_at;
   jar.set(config.session.cookie, issued.token, { ...baseCookie, expires });
   jar.set(config.csrfCookie, issued.csrf, { ...baseCookie, httpOnly: false, expires });
+  jar.set(config.session.grantCookie, sealSession(issued), { ...baseCookie, expires });
+}
+
+export async function writeSession(issued: IssuedSession): Promise<void> {
+  applySession(await cookies(), issued);
 }
 
 export async function clearSessionCookies(): Promise<void> {
   const jar = await cookies();
   jar.delete(config.session.cookie);
   jar.delete(config.csrfCookie);
+  jar.delete(config.session.grantCookie);
 }
 
 export async function currentSession(opts?: { allowPending?: boolean }): Promise<SessionRow | null> {
   const jar = await cookies();
-  return validateSession(jar.get(config.session.cookie)?.value, opts);
+  const token = jar.get(config.session.cookie)?.value;
+  try {
+    if (token && token.length <= 128) {
+      const stored = await findSessionByTokenHash(sha256(token));
+      if (stored) return validateSession(token, opts);
+    }
+  } catch (err) {
+    console.error(err);
+  }
+  return openSealedSession(jar.get(config.session.grantCookie)?.value, token, opts);
 }
 
 /** Full session plus a matching CSRF header. Anonymous endpoints do not call this. */
@@ -88,11 +104,7 @@ export function ok(body: unknown, status = 200): NextResponse {
 /** Browser redirect that carries the session cookies on the response itself. */
 export function sessionRedirect(path: string, issued?: IssuedSession): NextResponse {
   const res = NextResponse.redirect(new URL(path, config.origin), 302);
-  if (issued) {
-    const expires = issued.session.absolute_expires_at;
-    res.cookies.set(config.session.cookie, issued.token, { ...baseCookie, expires });
-    res.cookies.set(config.csrfCookie, issued.csrf, { ...baseCookie, httpOnly: false, expires });
-  }
+  if (issued) applySession(res.cookies, issued);
   return res;
 }
 
