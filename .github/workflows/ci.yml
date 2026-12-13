@@ -24,7 +24,7 @@ jobs:
           set -euo pipefail
           for s in \
             agents-world-check agents-model-check agents-utility-check \
-            camera-stress population-stress \
+            camera-stress population-stress heat-grid-check \
             dashboard-logic-check dashboard-model-check \
             account-identity-check account-mfa-check account-privacy-check \
             panel-attention-check score-mix-check nearby-cities-check mail-format-check
