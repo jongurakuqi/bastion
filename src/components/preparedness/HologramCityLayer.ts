@@ -43,11 +43,13 @@ import {
   mercX,
   mercY,
   metresPerUnit,
+  projectPoint,
   smoothstep,
   tileCentreLat,
   tileKey,
   tileOf,
 } from "@/lib/hologram/geo";
+import { FIGURE_HEIGHT_M, type FigureMesh } from "@/lib/hologram/figure";
 import {
   B,
   B_STRIDE,
@@ -59,6 +61,19 @@ import {
 } from "@/lib/hologram/types";
 import { altitudeFor } from "@/lib/camera/rig";
 import { PALETTES, getPrefs, hexToRgb, subscribePrefs, type PaletteId } from "@/lib/ui/prefs";
+import {
+  BLD_VS,
+  DEPTH_FS,
+  FILL_FS,
+  KIND_COLORS,
+  LOGZ,
+  V3,
+  WIRE_FS,
+  hologramFlicker,
+  program,
+  type GL,
+  type Prog,
+} from "@/lib/hologram/material";
 
 /** Tiles start loading during the approach, so the city is drawn when the camera arrives. */
 const LOAD_FROM = 9.0;
@@ -119,106 +134,6 @@ type GpuTile = {
 };
 
 /* ------------------------------------------------------------------ shaders */
-
-const V3 = "#version 300 es\n";
-
-/** Logarithmic depth, so a street-level camera and a skyline share one depth buffer. */
-const LOGZ = `
-uniform float u_far;
-void applyLogZ() {
-  float w = max(gl_Position.w, 1.0e-4);
-  gl_Position.z = log2(1.0 + w) / log2(1.0 + max(u_far, 2.0)) * w;
-}
-`;
-
-const BLD_VS = `${V3}
-layout(location=0) in vec4 a_pos;
-layout(location=1) in float a_id;
-uniform mat4 u_mvp;
-uniform vec2 u_off;
-uniform float u_unit;
-${LOGZ}
-out vec3 v_pos;
-flat out float v_id;
-flat out float v_nk;
-void main() {
-  vec3 p = vec3(a_pos.xy * u_unit + u_off, a_pos.z * 0.0625);
-  v_pos = p;
-  v_id = a_id;
-  v_nk = a_pos.w;
-  gl_Position = u_mvp * vec4(p, 1.0);
-  applyLogZ();
-}`;
-
-const DEPTH_FS = `${V3}
-precision mediump float;
-out vec4 o;
-void main() { o = vec4(0.0); }`;
-
-const BLD_COMMON = `
-precision highp float;
-in vec3 v_pos;
-flat in float v_id;
-flat in float v_nk;
-uniform vec3 u_cam;
-uniform vec3 u_focus;
-uniform float u_time;
-uniform float u_flick;
-uniform float u_sel;
-uniform float u_hover;
-uniform float u_tf;
-uniform vec3 u_kind[6];
-out vec4 o;
-float highlight(float kind) {
-  float hl = 1.0;
-  // The picked building is brighter. The rest of the city stays readable.
-  if (u_sel >= 0.0) hl = abs(v_id - u_sel) < 0.5 ? 2.4 : 0.72;
-  if (abs(v_id - u_hover) < 0.5) hl = max(hl, 1.55);
-  return hl;
-}
-`;
-
-const FILL_FS = `${V3}${BLD_COMMON}
-void main() {
-  float kind = floor(v_nk / 64.0);
-  float n = v_nk - kind * 64.0;
-  bool roof = n > 61.5;
-  float ang = n / 62.0 * 6.2831853;
-  vec3 N = roof ? vec3(0.0, 0.0, 1.0) : vec3(cos(ang), sin(ang), 0.0);
-  vec3 V = normalize(u_cam - v_pos);
-  float fres = pow(1.0 - abs(dot(N, V)), 2.3);
-  // Blue at the street, violet toward the roof. Bright enough that a block reads as buildings.
-  vec3 base = mix(vec3(0.10, 0.32, 0.95), vec3(0.46, 0.24, 0.95), clamp(v_pos.z / 150.0, 0.0, 1.0));
-  vec3 tint = kind > 0.5 ? mix(base, u_kind[int(kind + 0.5)], 0.82) : base;
-  float scan = 1.0 - min(u_flick, 0.35) * 0.08 * (0.5 + 0.5 * sin(v_pos.z * 0.55 + v_pos.y * 0.06 - u_time * 0.8));
-  float body = 0.16 + 0.52 * fres + (roof ? 0.06 : 0.0);
-  float storey = fract(v_pos.z / 3.2);
-  // Floors thinner than a few pixels turn into a crawling comb while the camera moves.
-  float floors = 3.2 / max(fwidth(v_pos.z), 1e-3);
-  float windows = roof ? 0.0 : smoothstep(0.12, 0.2, storey) * (1.0 - smoothstep(0.7, 0.82, storey));
-  windows *= smoothstep(1.4, 3.6, floors);
-  float sill = roof ? 0.0 : 1.0 - smoothstep(0.0, 0.07, abs(storey - 0.92));
-  float dist = length(v_pos.xy - u_focus.xy);
-  float fade = (1.0 - smoothstep(2200.0, 8600.0, dist)) * u_tf;
-  float hl = highlight(kind);
-  float tagged = (kind > 0.5 && kind < 4.5) ? 1.0 + 0.16 * (0.5 + 0.5 * sin(u_time * 1.6 + v_id)) : 1.0;
-  vec3 rgb = tint * body * scan * fade * hl * tagged;
-  rgb += vec3(0.62, 0.8, 1.0) * (windows * 0.1 + sill * 0.2) * fade;
-  float alpha = clamp(body * 0.62, 0.18, 0.62) * fade * min(hl, 1.15);
-  o = vec4(rgb, alpha);
-}`;
-
-const WIRE_FS = `${V3}${BLD_COMMON}
-void main() {
-  float kind = floor(v_nk / 64.0);
-  vec3 edge = kind > 0.5 ? u_kind[int(kind + 0.5)] * 1.15 + 0.2 : vec3(0.55, 0.88, 1.0);
-  float fade = (1.0 - smoothstep(2200.0, 8600.0, length(v_pos.xy - u_focus.xy))) * u_tf;
-  float hl = highlight(kind);
-  float tw = 0.9 + u_flick * 0.08 * sin(u_time * 1.0 + v_id * 0.37);
-  float pulse = (kind > 0.5 && kind < 4.5) ? 1.0 + 0.18 * sin(u_time * 1.8 + v_id) : 1.0;
-  float a = 0.88 * fade * min(hl, 1.25);
-  o = vec4(edge * a * tw * pulse, a);
-}`;
 
 const FLAT_VS = `${V3}
 layout(location=0) in vec4 a_g;
@@ -510,52 +425,6 @@ void main() {
 
 /* ------------------------------------------------------------------ helpers */
 
-type GL = WebGL2RenderingContext;
-
-function compile(gl: GL, type: number, src: string): WebGLShader | null {
-  const s = gl.createShader(type);
-  if (!s) return null;
-  gl.shaderSource(s, src);
-  gl.compileShader(s);
-  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
-    console.error("[hologram] shader", gl.getShaderInfoLog(s));
-    gl.deleteShader(s);
-    return null;
-  }
-  return s;
-}
-
-type Prog = { p: WebGLProgram; u: Record<string, WebGLUniformLocation | null> };
-
-function program(gl: GL, vs: string, fs: string, uniforms: string[]): Prog | null {
-  const v = compile(gl, gl.VERTEX_SHADER, vs);
-  const f = compile(gl, gl.FRAGMENT_SHADER, fs);
-  if (!v || !f) return null;
-  const p = gl.createProgram();
-  if (!p) return null;
-  gl.attachShader(p, v);
-  gl.attachShader(p, f);
-  gl.linkProgram(p);
-  gl.deleteShader(v);
-  gl.deleteShader(f);
-  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
-    console.error("[hologram] link", gl.getProgramInfoLog(p));
-    return null;
-  }
-  const u: Record<string, WebGLUniformLocation | null> = {};
-  for (const name of uniforms) u[name] = gl.getUniformLocation(p, name);
-  return { p, u };
-}
-
-const KIND_COLORS: [number, number, number][] = [
-  [0.12, 0.34, 1.0],
-  [0.28, 0.95, 0.78], // hospital
-  [1.0, 0.74, 0.24], // school
-  [0.92, 0.42, 1.0], // station
-  [0.48, 0.92, 1.0], // airport
-  [0.36, 0.4, 0.95], // generated block
-];
-
 function stateColors(id: PaletteId): Float32Array {
   const p = PALETTES[id];
   const out = new Float32Array(18);
@@ -596,6 +465,8 @@ export class HologramCityLayer implements CustomLayerInterface {
 
   private progs: Record<string, Prog | null> = {};
   private quadBuf: WebGLBuffer | null = null;
+  private quadIdx: WebGLBuffer | null = null;
+  private quadCount = 0;
   private quadVao: WebGLVertexArrayObject | null = null;
   private emptyVao: WebGLVertexArrayObject | null = null;
   private dynBuf: WebGLBuffer | null = null;
@@ -670,6 +541,20 @@ export class HologramCityLayer implements CustomLayerInterface {
   /** Test hook: pins the infection shares so the colours can be inspected on a clean scenario. */
   forceShares: CityShares | null = null;
 
+  /** One light figure at the camera target. Absent on the live map until a review page sets it. */
+  private figureMesh: FigureMesh | null = null;
+  private figureVaoFill: WebGLVertexArrayObject | null = null;
+  private figureVaoWire: WebGLVertexArrayObject | null = null;
+  private figureBufs: WebGLBuffer[] = [];
+  private figurePx = 0;
+  onFigurePixels: (px: number) => void = () => undefined;
+
+  setFigure(mesh: FigureMesh) {
+    this.figureMesh = mesh;
+    if (this.gl) this.uploadFigure(this.gl);
+    this.map?.triggerRepaint();
+  }
+
   stats: HoloStats = { tiles: 0, loading: 0, buildings: 0, generated: 0, agents: 0, walking: 0, fade: 0, gpuMb: 0 };
   /** Draw calls and milliseconds of the last hologram frame, for the dev overlay. */
   draws = 0;
@@ -728,13 +613,45 @@ export class HologramCityLayer implements CustomLayerInterface {
       "u_scene", "u_blur", "u_depth", "u_proj", "u_focusDepth", "u_fade", "u_time", "u_flick", "u_bloom", "u_dof", "u_res",
     ]));
 
+    // A single quad the size of a tile has corners behind a street camera. Some
+    // clippers then drop the whole triangle and the plate never appears, so the
+    // plate is a grid of blocks that sit in front of the camera.
+    const cells = 16;
+    const edge = cells + 1;
+    const xy = new Float32Array(edge * edge * 2);
+    const idx = new Uint16Array(cells * cells * 6);
+    let vp = 0;
+    for (let y = 0; y < edge; y++) {
+      for (let x = 0; x < edge; x++) {
+        xy[vp++] = -1 + (2 * x) / cells;
+        xy[vp++] = -1 + (2 * y) / cells;
+      }
+    }
+    let ip = 0;
+    for (let y = 0; y < cells; y++) {
+      for (let x = 0; x < cells; x++) {
+        const i = y * edge + x;
+        idx[ip++] = i;
+        idx[ip++] = i + 1;
+        idx[ip++] = i + edge;
+        idx[ip++] = i + 1;
+        idx[ip++] = i + edge + 1;
+        idx[ip++] = i + edge;
+      }
+    }
     this.quadBuf = g.createBuffer();
     g.bindBuffer(g.ARRAY_BUFFER, this.quadBuf);
-    g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), g.STATIC_DRAW);
+    g.bufferData(g.ARRAY_BUFFER, xy, g.STATIC_DRAW);
+    this.quadIdx = g.createBuffer();
+    g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, this.quadIdx);
+    g.bufferData(g.ELEMENT_ARRAY_BUFFER, idx, g.STATIC_DRAW);
+    this.quadCount = idx.length;
     this.quadVao = g.createVertexArray();
     g.bindVertexArray(this.quadVao);
+    g.bindBuffer(g.ARRAY_BUFFER, this.quadBuf);
     g.enableVertexAttribArray(0);
     g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
+    g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, this.quadIdx);
     this.emptyVao = g.createVertexArray();
 
     const dyn = (stride: number, attrs: [number, number, number][]) => {
@@ -774,7 +691,7 @@ export class HologramCityLayer implements CustomLayerInterface {
     const syncPrefs = () => {
       const p = getPrefs();
       // Flicker is off unless asked for. Reduce motion removes scanlines as well.
-      this.flick = p.reduceMotion ? 0 : p.flicker ? 1 : 0.18;
+      this.flick = hologramFlicker(p);
       if (p.palette !== this.palette) {
         this.palette = p.palette;
         this.stateCols = stateColors(p.palette);
@@ -832,7 +749,8 @@ export class HologramCityLayer implements CustomLayerInterface {
     for (const t of this.tiles.values()) this.freeTile(g, t);
     this.tiles.clear();
     for (const p of Object.values(this.progs)) if (p) g.deleteProgram(p.p);
-    for (const b of [this.quadBuf, this.dynBuf, this.trailBuf, this.arcBuf]) if (b) g.deleteBuffer(b);
+    this.dropFigure(g);
+    for (const b of [this.quadBuf, this.quadIdx, this.dynBuf, this.trailBuf, this.arcBuf]) if (b) g.deleteBuffer(b);
     for (const v of [this.quadVao, this.emptyVao, this.dynVao, this.trailVao, this.arcVao]) if (v) g.deleteVertexArray(v);
     this.freeTargets(g);
     this.overlay.dispose();
@@ -880,12 +798,21 @@ export class HologramCityLayer implements CustomLayerInterface {
   }
 
   private async ensureTemplate() {
-    if (this.template || performance.now() - this.templateTried < 4000) return;
+    if (this.template) return;
+    // templateTried starts at 0, and performance.now() is still under 4000 on the
+    // first frames. A bare subtraction would skip the only attempt, then a still
+    // camera would never ask again.
+    if (this.templateTried > 0 && performance.now() - this.templateTried < 4000) return;
     this.templateTried = performance.now();
     try {
       const res = await fetch(TEMPLATE_URL);
       const tj = (await res.json()) as { tiles?: string[] };
-      if (tj.tiles?.[0]) this.template = tj.tiles[0];
+      if (tj.tiles?.[0]) {
+        this.template = tj.tiles[0];
+        // The scan that queued these tiles ran before the address existed.
+        this.pump();
+        this.lastWantedAt = 0;
+      }
       this.map?.triggerRepaint();
     } catch {
       /* try again in a few seconds */
@@ -1571,6 +1498,107 @@ export class HologramCityLayer implements CustomLayerInterface {
     this.overlay.setLabels(labels, tr);
   }
 
+  private dropFigure(g: GL) {
+    for (const buf of this.figureBufs) g.deleteBuffer(buf);
+    if (this.figureVaoFill) g.deleteVertexArray(this.figureVaoFill);
+    if (this.figureVaoWire) g.deleteVertexArray(this.figureVaoWire);
+    this.figureBufs = [];
+    this.figureVaoFill = null;
+    this.figureVaoWire = null;
+  }
+
+  private uploadFigure(g: GL) {
+    const mesh = this.figureMesh;
+    if (!mesh) return;
+    this.dropFigure(g);
+    const verts = g.createBuffer();
+    const ids = g.createBuffer();
+    const fill = g.createBuffer();
+    const wire = g.createBuffer();
+    const vaoFill = g.createVertexArray();
+    const vaoWire = g.createVertexArray();
+    if (!verts || !ids || !fill || !wire || !vaoFill || !vaoWire) return;
+    g.bindBuffer(g.ARRAY_BUFFER, verts);
+    g.bufferData(g.ARRAY_BUFFER, mesh.verts, g.STATIC_DRAW);
+    g.bindBuffer(g.ARRAY_BUFFER, ids);
+    g.bufferData(g.ARRAY_BUFFER, mesh.ids, g.STATIC_DRAW);
+    const bind = (vao: WebGLVertexArrayObject, index: WebGLBuffer, data: Uint32Array) => {
+      g.bindVertexArray(vao);
+      g.bindBuffer(g.ARRAY_BUFFER, verts);
+      g.enableVertexAttribArray(0);
+      g.vertexAttribPointer(0, 4, g.FLOAT, false, 16, 0);
+      g.bindBuffer(g.ARRAY_BUFFER, ids);
+      g.enableVertexAttribArray(1);
+      g.vertexAttribPointer(1, 1, g.FLOAT, false, 4, 0);
+      g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, index);
+      g.bufferData(g.ELEMENT_ARRAY_BUFFER, data, g.STATIC_DRAW);
+    };
+    bind(vaoFill, fill, mesh.fill);
+    bind(vaoWire, wire, mesh.wire);
+    g.bindVertexArray(null);
+    this.figureVaoFill = vaoFill;
+    this.figureVaoWire = vaoWire;
+    this.figureBufs = [verts, ids, fill, wire];
+  }
+
+  /** The review figure, in the same pass and the same programs as the buildings. */
+  private drawFocusFigure(g: GL, progs: Record<string, Prog | null>, time: number) {
+    const mesh = this.figureMesh;
+    const depth = progs.bDepth;
+    const fill = progs.bFill;
+    const wire = progs.bWire;
+    if (!mesh || !depth || !fill || !wire) return;
+    if (!this.figureVaoFill || !this.figureVaoWire) this.uploadFigure(g);
+    const vaoFill = this.figureVaoFill;
+    const vaoWire = this.figureVaoWire;
+    if (!vaoFill || !vaoWire) return;
+    const kind = new Float32Array(KIND_COLORS.flat());
+    const pass = (p: Prog, vao: WebGLVertexArrayObject, count: number, mode: number) => {
+      g.useProgram(p.p);
+      if (p.u.u_far) g.uniform1f(p.u.u_far, this.depthFar);
+      g.uniformMatrix4fv(p.u.u_mvp!, false, this.mvp32);
+      if (p.u.u_cam) g.uniform3f(p.u.u_cam, this.cam.x, this.cam.y, this.cam.z);
+      if (p.u.u_focus) g.uniform3f(p.u.u_focus, this.focus.x, this.focus.y, 0);
+      if (p.u.u_time) g.uniform1f(p.u.u_time, time);
+      if (p.u.u_flick) g.uniform1f(p.u.u_flick, this.flick);
+      if (p.u.u_sel) g.uniform1f(p.u.u_sel, -1);
+      if (p.u.u_hover) g.uniform1f(p.u.u_hover, -1);
+      if (p.u.u_kind) g.uniform3fv(p.u.u_kind, kind);
+      g.uniform2f(p.u.u_off!, this.focus.x, this.focus.y);
+      g.uniform1f(p.u.u_unit!, 1);
+      if (p.u.u_tf) g.uniform1f(p.u.u_tf, 1);
+      g.bindVertexArray(vao);
+      this.draws++;
+      g.drawElements(mode, count, g.UNSIGNED_INT, 0);
+    };
+    g.enable(g.DEPTH_TEST);
+    g.depthFunc(g.LESS);
+    g.depthMask(true);
+    g.disable(g.BLEND);
+    g.colorMask(false, false, false, false);
+    g.enable(g.POLYGON_OFFSET_FILL);
+    g.polygonOffset(1, 2);
+    pass(depth, vaoFill, mesh.fill.length, g.TRIANGLES);
+    g.disable(g.POLYGON_OFFSET_FILL);
+    g.colorMask(true, true, true, true);
+    g.depthMask(false);
+    g.depthFunc(g.LEQUAL);
+    g.enable(g.BLEND);
+    g.blendFuncSeparate(g.ONE, g.ONE, g.ONE, g.ONE_MINUS_SRC_ALPHA);
+    pass(fill, vaoFill, mesh.fill.length, g.TRIANGLES);
+    pass(wire, vaoWire, mesh.wire.length, g.LINES);
+    g.depthMask(true);
+    const canvas = this.map?.getCanvas();
+    if (!canvas) return;
+    const feet = projectPoint(this.mvp, this.focus.x, this.focus.y, 0, canvas.clientWidth, canvas.clientHeight);
+    const head = projectPoint(this.mvp, this.focus.x, this.focus.y, FIGURE_HEIGHT_M, canvas.clientWidth, canvas.clientHeight);
+    const px = feet && head ? Math.hypot(head.x - feet.x, head.y - feet.y) : 0;
+    if (Number.isFinite(px) && Math.abs(px - this.figurePx) > 0.5) {
+      this.figurePx = px;
+      this.onFigurePixels(px);
+    }
+  }
+
   /* ---------------------------------------------------------- render */
 
   /** Drop GPU handles after a context loss. The next frame rebuilds them. */
@@ -1580,6 +1608,9 @@ export class HologramCityLayer implements CustomLayerInterface {
     this.uploadQueue = [];
     this.gpuBytes = 0;
     this.progs = {};
+    this.figureVaoFill = null;
+    this.figureVaoWire = null;
+    this.figureBufs = [];
     this.gl = null;
     this.fbo = null;
     this.sceneTex = null;
@@ -1722,7 +1753,7 @@ export class HologramCityLayer implements CustomLayerInterface {
         g.uniform1f(p.u.u_r!, half * 1.004);
         g.uniform1f(p.u.u_tf!, tf(t));
         this.draws++;
-        g.drawArrays(g.TRIANGLE_STRIP, 0, 4);
+        g.drawElements(g.TRIANGLES, this.quadCount, g.UNSIGNED_SHORT, 0);
       }
     }
 
@@ -1820,6 +1851,7 @@ export class HologramCityLayer implements CustomLayerInterface {
     };
     bldPass(P.bFill, (t) => t.vaoFill, (t) => t.nFill, g.TRIANGLES);
     bldPass(P.bWire, (t) => t.vaoWire, (t) => t.nWire, g.LINES);
+    this.drawFocusFigure(g, P, time);
 
     // 4. Links, then people
     g.blendFunc(g.ONE, g.ONE);

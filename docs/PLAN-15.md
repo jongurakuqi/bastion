@@ -1,6 +1,6 @@
 # PLAN-15 - Hologram humans
 
-Status: NOT STARTED as a character build. The moving close-up view was fixed first.
+Status: phase 1 is built (`/dev/humans`, one generated mesh, the shared hologram material). Phases 2 to 6 are not started. The moving close-up view was fixed first.
 Source: bastion-prompt-15-hologram-humans.md. Date: 29 November 2026.
 
 `docs/PLAN-05.md` is not in the repo. Prompt 13's street agents are points with a heading tick. Prompt 14's motion tokens stay as they are. Population counts and the seeded crowd are unchanged.

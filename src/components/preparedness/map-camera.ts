@@ -809,7 +809,10 @@ export class MapCamera {
   flyTo(target: { lng: number; lat: number; heading?: number; pitch?: number }, altitude: number, duration: number) {
     this.stop();
     this.rig.flyTo(target, altitude, duration, performance.now());
-    this.kick();
+    // A zero duration has already landed in the rig. Nothing is flying, so the
+    // frame loop would not write it. Put the camera there now.
+    if (duration <= 0) this.push();
+    else this.kick();
   }
 
   /** Drop tilt and heading. Used when the user switches to the flat map. */
