@@ -1,0 +1,12 @@
+{
+  "cold": true,
+  "interactiveMs": 178,
+  "paint": {
+    "ttfb": 108,
+    "firstPaint": null,
+    "fcp": null
+  },
+  "requests": 20,
+  "bytes": 392643,
+  "threeRequests": 0
+}

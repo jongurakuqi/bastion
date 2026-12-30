@@ -1,0 +1,46 @@
+{
+  "windowMs": 10000,
+  "href": "http://localhost:3000/console?s=singapore-importation-2027",
+  "live": true,
+  "count": 9,
+  "maxMs": 1.164,
+  "over4ms": 0,
+  "top": [
+    {
+      "name": "MinorGC",
+      "ms": 1.164
+    },
+    {
+      "name": "MinorGC",
+      "ms": 0.963
+    },
+    {
+      "name": "MinorGC",
+      "ms": 0.871
+    },
+    {
+      "name": "MinorGC",
+      "ms": 0.817
+    },
+    {
+      "name": "MinorGC",
+      "ms": 0.816
+    },
+    {
+      "name": "MinorGC",
+      "ms": 0.807
+    },
+    {
+      "name": "MinorGC",
+      "ms": 0.772
+    },
+    {
+      "name": "MinorGC",
+      "ms": 0.76
+    },
+    {
+      "name": "MinorGC",
+      "ms": 0.605
+    }
+  ]
+}

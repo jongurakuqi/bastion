@@ -1,0 +1,56 @@
+{
+  "measuredAt": "2026-12-22T16:50:23.480Z",
+  "chrome": "headless, gpu enabled, fresh profile",
+  "dashMs": 265,
+  "dashOk": true,
+  "briefMs": 304,
+  "briefOk": true,
+  "brief": {
+    "ok": true,
+    "ms": 168
+  },
+  "beginMs": 94,
+  "liveOk": true,
+  "live": {
+    "ok": true,
+    "ms": 17
+  },
+  "hud": "60 fps   16.6 ms   worst 16.7 ms\ndraws 0   gpu 0 MB   holo 0.0 ms\ntiles 0   loading 0\nGLOBE  blend 1.00   19113 km\n1 dot = 1,000,000 people\n\nBuildings and roads © Ope",
+  "heapMB": 61.8,
+  "nodes": 1321,
+  "listeners": 841,
+  "allocBytesDuringBeginAnd2_5s": 54661328,
+  "allocTop": [
+    {
+      "name": "vs",
+      "self": 36180816
+    },
+    {
+      "name": "vs",
+      "self": 8418812
+    },
+    {
+      "name": "vs",
+      "self": 2222144
+    },
+    {
+      "name": "vs",
+      "self": 1480652
+    },
+    {
+      "name": "receive",
+      "self": 918356
+    },
+    {
+      "name": "vs",
+      "self": 540884
+    }
+  ],
+  "backToDashboardMs": 466,
+  "resumeButton": true,
+  "resumeMs": 143,
+  "resumeReachedConsole": true,
+  "resumeShowsContinueOrBegin": false,
+  "routeConsoleToDashboardMs": 468,
+  "routeOk": true
+}

@@ -32,10 +32,19 @@ export type TickOpts = {
 };
 
 /** Edges are [from, to, kind, weight] packed, weight 1–1000. */
-export function stepPopulation(s: PopState, edges: Int32Array<ArrayBufferLike>, opt: TickOpts) {
+export type StepTiming = {
+  progressMs: number;
+  travelMs: number;
+  handoffMs?: number;
+  progressBytes?: number;
+  travelBytes?: number;
+};
+
+export function stepPopulation(s: PopState, edges: Int32Array<ArrayBufferLike>, opt: TickOpts, timing?: StepTiming) {
   const n = s.pop.length;
   const sev = clamp01(opt.severity);
   const mob = clamp01(opt.mobility);
+  const progressStart = timing ? performance.now() : 0;
   for (let i = 0; i < n; i++) {
     const progressed = s.light[i]! * 0.015 * sev;
     if (progressed <= 0) continue;
@@ -47,7 +56,15 @@ export function stepPopulation(s: PopState, edges: Int32Array<ArrayBufferLike>, 
     s.serious[i] = Math.max(0, s.serious[i]! - heal);
     s.recovered[i] = Math.min(s.pop[i]!, s.recovered[i]! + heal);
   }
+  const progressEnd = timing ? performance.now() : 0;
+  if (timing) {
+    timing.progressMs = progressEnd - progressStart;
+    timing.progressBytes =
+      s.pop.byteLength + s.light.byteLength + s.serious.byteLength + s.recovered.byteLength + s.dead.byteLength;
+  }
 
+  const travelStart = timing ? performance.now() : 0;
+  if (timing) timing.handoffMs = Math.max(0, travelStart - progressEnd);
   const add = new Float32Array(n);
   const sub = new Float32Array(n);
   for (let e = 0; e + 3 < edges.length; e += 4) {
@@ -62,6 +79,10 @@ export function stepPopulation(s: PopState, edges: Int32Array<ArrayBufferLike>, 
   }
   for (let i = 0; i < n; i++) {
     s.light[i] = Math.max(0, Math.min(s.pop[i]!, s.light[i]! - sub[i]! + add[i]!));
+  }
+  if (timing) {
+    timing.travelMs = performance.now() - travelStart;
+    timing.travelBytes = edges.byteLength + s.light.byteLength + s.work.byteLength + s.pop.byteLength;
   }
 }
 

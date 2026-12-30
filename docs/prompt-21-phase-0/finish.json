@@ -1,0 +1,714 @@
+{
+  "measuredAt": "2026-12-22T18:30:33.328Z",
+  "emulation": "headless Chrome on this Mac. Not a real phone, tablet, trackpad, or hand.",
+  "usbDevices": "no iPhone, iPad, or Android matched on USB",
+  "gate": {
+    "open": {
+      "ms": 13,
+      "href": "http://localhost:3000/"
+    },
+    "press": {
+      "label": "Continue with passkey",
+      "box": {
+        "label": "Continue with passkey",
+        "x": 320.796875,
+        "y": 373.796875,
+        "w": 440,
+        "h": 48,
+        "top": 349.796875,
+        "bottom": 397.796875,
+        "inView": true,
+        "covered": false,
+        "hit": "Continue with passkey",
+        "touchAction": "auto",
+        "cursor": "pointer",
+        "innerHeight": 900
+      },
+      "samples": [
+        14.6
+      ],
+      "p50": 14.6,
+      "p95": 14.6,
+      "seen": 1
+    },
+    "email": {
+      "label": "",
+      "x": 320.796875,
+      "y": 608.6953125,
+      "w": 410,
+      "h": 20.796875,
+      "top": 598.296875,
+      "bottom": 619.09375,
+      "inView": true,
+      "covered": false,
+      "hit": "INPUT",
+      "touchAction": "auto",
+      "cursor": "text",
+      "innerHeight": 900
+    },
+    "bodyTouch": "manipulation",
+    "tapHighlight": "rgba(0, 0, 0, 0)"
+  },
+  "dashboard": {
+    "open": {
+      "ms": 96,
+      "href": "http://localhost:3000/dashboard"
+    },
+    "press": {
+      "label": "Run scenario",
+      "box": {
+        "label": "Run scenario",
+        "x": 1211.5,
+        "y": 273.5,
+        "w": 327,
+        "h": 40,
+        "top": 253.5,
+        "bottom": 293.5,
+        "inView": true,
+        "covered": false,
+        "hit": "Run scenario",
+        "touchAction": "auto",
+        "cursor": "pointer",
+        "innerHeight": 900
+      },
+      "samples": [
+        1.6,
+        0.6
+      ],
+      "p50": 0.6,
+      "p95": 0.6,
+      "seen": 2
+    },
+    "eventTiming": {
+      "events": [
+        {
+          "name": "pointerup",
+          "duration": 96,
+          "delay": 0.30000000074505806
+        },
+        {
+          "name": "mouseup",
+          "duration": 96,
+          "delay": 0.5
+        },
+        {
+          "name": "click",
+          "duration": 96,
+          "delay": 0.5
+        },
+        {
+          "name": "pointerover",
+          "duration": 16,
+          "delay": 1.900000000372529
+        },
+        {
+          "name": "pointerenter",
+          "duration": 16,
+          "delay": 2
+        },
+        {
+          "name": "pointerenter",
+          "duration": 16,
+          "delay": 2
+        },
+        {
+          "name": "pointerenter",
+          "duration": 16,
+          "delay": 2
+        },
+        {
+          "name": "pointerenter",
+          "duration": 16,
+          "delay": 2
+        },
+        {
+          "name": "pointerenter",
+          "duration": 16,
+          "delay": 2
+        },
+        {
+          "name": "pointerenter",
+          "duration": 16,
+          "delay": 2
+        },
+        {
+          "name": "mouseover",
+          "duration": 16,
+          "delay": 2
+        },
+        {
+          "name": "pointerup",
+          "duration": 16,
+          "delay": 0.19999999925494194
+        },
+        {
+          "name": "mouseup",
+          "duration": 16,
+          "delay": 0.19999999925494194
+        },
+        {
+          "name": "pointerdown",
+          "duration": 16,
+          "delay": 2.5
+        },
+        {
+          "name": "mousedown",
+          "duration": 16,
+          "delay": 2.5
+        },
+        {
+          "name": "pointerup",
+          "duration": 32,
+          "delay": 0.2000000011175871
+        },
+        {
+          "name": "mouseup",
+          "duration": 32,
+          "delay": 0.2000000011175871
+        },
+        {
+          "name": "click",
+          "duration": 32,
+          "delay": 0.30000000074505806
+        },
+        {
+          "name": "pointerdown",
+          "duration": 32,
+          "delay": 0.40000000037252903
+        },
+        {
+          "name": "mousedown",
+          "duration": 32,
+          "delay": 0.40000000037252903
+        },
+        {
+          "name": "pointerup",
+          "duration": 24,
+          "delay": 0.2999999988824129
+        },
+        {
+          "name": "mouseup",
+          "duration": 24,
+          "delay": 0.5
+        },
+        {
+          "name": "click",
+          "duration": 24,
+          "delay": 0.5
+        },
+        {
+          "name": "pointerdown",
+          "duration": 24,
+          "delay": 0.40000000037252903
+        },
+        {
+          "name": "mousedown",
+          "duration": 24,
+          "delay": 0.40000000037252903
+        },
+        {
+          "name": "pointerup",
+          "duration": 24,
+          "delay": 0.2000000011175871
+        },
+        {
+          "name": "mouseup",
+          "duration": 24,
+          "delay": 0.30000000074505806
+        },
+        {
+          "name": "click",
+          "duration": 24,
+          "delay": 0.30000000074505806
+        },
+        {
+          "name": "pointerdown",
+          "duration": 24,
+          "delay": 0.19999999925494194
+        },
+        {
+          "name": "mousedown",
+          "duration": 24,
+          "delay": 0.19999999925494194
+        },
+        {
+          "name": "pointerup",
+          "duration": 32,
+          "delay": 2
+        },
+        {
+          "name": "mouseup",
+          "duration": 32,
+          "delay": 2.099999999627471
+        },
+        {
+          "name": "click",
+          "duration": 32,
+          "delay": 2.200000001117587
+        },
+        {
+          "name": "pointerdown",
+          "duration": 32,
+          "delay": 0.2999999988824129
+        },
+        {
+          "name": "mousedown",
+          "duration": 32,
+          "delay": 0.40000000037252903
+        }
+      ],
+      "long": [
+        90,
+        50,
+        64
+      ],
+      "eventsError": null,
+      "longError": null
+    },
+    "run": null,
+    "globe": {
+      "touchAction": "none",
+      "cursor": "grab",
+      "w": 1440,
+      "h": 900
+    },
+    "lists": [
+      {
+        "tag": "MAIN",
+        "cls": "relative h-[100dvh] w-screen overflow-hi",
+        "touchAction": "auto",
+        "overflowY": "hidden"
+      },
+      {
+        "tag": "SECTION",
+        "cls": "holo-panel",
+        "touchAction": "auto",
+        "overflowY": "visible"
+      },
+      {
+        "tag": "DL",
+        "cls": "cc-list",
+        "touchAction": "auto",
+        "overflowY": "visible"
+      },
+      {
+        "tag": "UL",
+        "cls": "pp-list",
+        "touchAction": "auto",
+        "overflowY": "visible"
+      },
+      {
+        "tag": "SECTION",
+        "cls": "holo-panel",
+        "touchAction": "auto",
+        "overflowY": "visible"
+      },
+      {
+        "tag": "UL",
+        "cls": "osiris-layer-list",
+        "touchAction": "auto",
+        "overflowY": "visible"
+      },
+      {
+        "tag": "SECTION",
+        "cls": "holo-panel is-collapsed",
+        "touchAction": "auto",
+        "overflowY": "visible"
+      },
+      {
+        "tag": "UL",
+        "cls": "osiris-layer-list",
+        "touchAction": "auto",
+        "overflowY": "visible"
+      },
+      {
+        "tag": "UL",
+        "cls": "osiris-layer-list",
+        "touchAction": "auto",
+        "overflowY": "visible"
+      },
+      {
+        "tag": "UL",
+        "cls": "osiris-layer-list",
+        "touchAction": "auto",
+        "overflowY": "visible"
+      },
+      {
+        "tag": "UL",
+        "cls": "osiris-layer-list",
+        "touchAction": "auto",
+        "overflowY": "visible"
+      },
+      {
+        "tag": "UL",
+        "cls": "osiris-layer-list",
+        "touchAction": "auto",
+        "overflowY": "visible"
+      }
+    ]
+  },
+  "dashboardPhone": {
+    "open": {
+      "ms": 66,
+      "href": "http://localhost:3000/dashboard"
+    },
+    "run": {
+      "label": "Run scenario",
+      "x": 195,
+      "y": 327.5,
+      "w": 324,
+      "h": 40,
+      "top": 307.5,
+      "bottom": 347.5,
+      "inView": true,
+      "covered": false,
+      "hit": "Run scenario",
+      "touchAction": "auto",
+      "cursor": "pointer",
+      "innerHeight": 844
+    },
+    "lowerThird": false
+  },
+  "consoleBrief": {
+    "open": {
+      "ms": null,
+      "href": "http://localhost:3000/console?s=singapore-importation-2027",
+      "text": "Buildings and roads © OpenStreetMap contributors via OpenFreeMap. Dots are people on the sidewalk. Green is well. Red has it.\n\nPEOPLE\n0 KNOWN SICK\nFOLD\n\nOne dot stands for 10,000 p"
+    },
+    "begin": {
+      "label": "Begin scenario",
+      "x": 1292,
+      "y": 862,
+      "w": 200,
+      "h": 44,
+      "top": 840,
+      "bottom": 884,
+      "inView": true,
+      "covered": true,
+      "hit": "1 day/s",
+      "touchAction": "auto",
+      "cursor": "pointer",
+      "innerHeight": 900
+    },
+    "textHasBegin": false
+  },
+  "consolePhone": {
+    "open": {
+      "ms": 72,
+      "href": "http://localhost:3000/console?s=singapore-importation-2027"
+    },
+    "begin": {
+      "label": "Begin scenario",
+      "x": 253.90625,
+      "y": 824,
+      "w": 258.1875,
+      "h": 44,
+      "top": 802,
+      "bottom": 846,
+      "inView": true,
+      "covered": true,
+      "hit": "15 min/s",
+      "touchAction": "auto",
+      "cursor": "pointer",
+      "innerHeight": 862
+    },
+    "lowerThird": true
+  },
+  "consoleTablet": {
+    "open": {
+      "ms": 116,
+      "href": "http://localhost:3000/console?s=singapore-importation-2027"
+    },
+    "begin": {
+      "label": "Begin scenario",
+      "x": 464.40625,
+      "y": 1142,
+      "w": 679.1875,
+      "h": 44,
+      "top": 1120,
+      "bottom": 1164,
+      "inView": true,
+      "covered": true,
+      "hit": "15 min/s",
+      "touchAction": "auto",
+      "cursor": "pointer",
+      "innerHeight": 1180
+    }
+  },
+  "consoleRun": {
+    "href": "http://localhost:3000/console?s=singapore-importation-2027",
+    "hasAsk": false,
+    "canvas": {
+      "touchAction": "none",
+      "cursor": "grab",
+      "w": 1440,
+      "h": 900,
+      "x": 720,
+      "y": 450
+    }
+  },
+  "tasks": [
+    {
+      "name": "1 tap Begin or already running",
+      "pass": false,
+      "detail": "Ask the map missing"
+    },
+    {
+      "name": "2 drag pans the globe",
+      "pass": false,
+      "detail": {
+        "before": 1107816709,
+        "after": 1107816709
+      }
+    },
+    {
+      "name": "3 mouse wheel notch zooms",
+      "pass": false,
+      "detail": {
+        "before": 1107816709,
+        "after": 1107816709
+      }
+    },
+    {
+      "name": "4 small wheel delta zooms or pans",
+      "pass": false,
+      "detail": {
+        "before": 1107816709,
+        "after": 1107816709,
+        "note": "deltaY 12 is treated as trackpad-like pan in notchesFromWheel"
+      }
+    },
+    {
+      "name": "5 double click flies in",
+      "pass": true,
+      "detail": {
+        "changedText": true,
+        "hashBefore": null
+      }
+    },
+    {
+      "name": "6 long press 500 ms opens actions",
+      "pass": false,
+      "detail": {
+        "menu": false
+      }
+    },
+    {
+      "name": "7 right click opens actions",
+      "pass": false,
+      "detail": {
+        "menu": false
+      }
+    },
+    {
+      "name": "8 two-finger pinch zooms",
+      "pass": false,
+      "detail": {
+        "before": 1107816709,
+        "after": 1107816709
+      }
+    },
+    {
+      "name": "9 two-finger rotate changes bearing",
+      "pass": false,
+      "detail": {
+        "hashBefore": 1107816709,
+        "hashAfter": 1107816709,
+        "before": "0°",
+        "after": "0°",
+        "note": "map-camera two-finger path pinches and pans; it does not read angle"
+      }
+    },
+    {
+      "name": "10 two-finger vertical drag tilts",
+      "pass": false,
+      "detail": {
+        "before": 1107816709,
+        "after": 1107816709,
+        "changed": false,
+        "note": "two-finger move currently pans and pinches; tilt is not a separate gesture"
+      }
+    },
+    {
+      "name": "11 two-finger tap zooms out",
+      "pass": false,
+      "detail": {
+        "before": 1107816709,
+        "after": 1107816709,
+        "changed": false
+      }
+    },
+    {
+      "name": "12 key + zooms",
+      "pass": false,
+      "detail": {
+        "before": 1107816709,
+        "after": 1107816709
+      }
+    },
+    {
+      "name": "13 arrow pans",
+      "pass": false,
+      "detail": {
+        "before": 1107816709,
+        "after": 1107816709
+      }
+    },
+    {
+      "name": "14 Q rotates bearing",
+      "pass": false,
+      "detail": {
+        "before": 1107816709,
+        "after": 1107816709
+      }
+    },
+    {
+      "name": "15 heatmap layer toggle",
+      "pass": true,
+      "detail": {
+        "label": "●Incidence heatRegional case incidence",
+        "x": 145,
+        "y": 604,
+        "w": 252,
+        "h": 30,
+        "top": 589,
+        "bottom": 619,
+        "inView": true,
+        "covered": true,
+        "hit": "00 Spatial preview+-◎ Selected Importati",
+        "touchAction": "auto",
+        "cursor": "pointer",
+        "innerHeight": 900
+      }
+    },
+    {
+      "name": "16 flick leaves the globe moving",
+      "pass": false,
+      "detail": {
+        "a": 1107816709,
+        "b": 1107816709
+      }
+    },
+    {
+      "name": "17 dashboard Run scenario tap",
+      "pass": true,
+      "detail": {
+        "href": "http://localhost:3000/console?s=singapore-importation-2027&seed=071D-7A50&day=0",
+        "h": 40
+      }
+    },
+    {
+      "name": "18 neural scrubber drag",
+      "pass": true,
+      "detail": {
+        "before": "0",
+        "after": "263",
+        "h": 16,
+        "w": 420
+      }
+    },
+    {
+      "name": "19 form email field accepts tap",
+      "pass": true,
+      "detail": {
+        "active": "INPUT",
+        "h": 20.796875
+      }
+    },
+    {
+      "name": "20 phone Begin scenario reachable without clipping",
+      "pass": false,
+      "detail": {
+        "label": "Begin scenario",
+        "x": 249.40625,
+        "y": 806,
+        "w": 249.1875,
+        "h": 44,
+        "top": 784,
+        "bottom": 828,
+        "inView": true,
+        "covered": true,
+        "hit": "15 min/s",
+        "touchAction": "auto",
+        "cursor": "pointer",
+        "innerHeight": 844
+      }
+    }
+  ],
+  "taskScore": {
+    "ran": 20,
+    "passed": 5,
+    "failed": 15
+  },
+  "inputCaps": {
+    "coalesced": true,
+    "predicted": true,
+    "vibrate": true,
+    "vibrateProbe": false,
+    "maxTouchPoints": 5,
+    "canvasTouch": "none",
+    "bodyTouch": "manipulation",
+    "overscroll": "none"
+  },
+  "touchAction": [
+    {
+      "name": "body",
+      "touchAction": "manipulation",
+      "cursor": "auto",
+      "tag": "BODY"
+    },
+    {
+      "name": "console canvas",
+      "touchAction": "none",
+      "cursor": "grab",
+      "tag": "CANVAS"
+    },
+    {
+      "name": "map container",
+      "touchAction": "auto",
+      "cursor": "grab",
+      "tag": "DIV"
+    },
+    {
+      "name": "people list",
+      "touchAction": "auto",
+      "cursor": "auto",
+      "tag": "ASIDE"
+    },
+    {
+      "name": "neural canvas",
+      "missing": true
+    }
+  ],
+  "neural": {
+    "canvas": {
+      "touchAction": "none",
+      "cursor": "grab"
+    },
+    "scrub": {
+      "label": "Scrub the last 10 minutes",
+      "x": 458.828125,
+      "y": 892.5,
+      "w": 420,
+      "h": 16,
+      "top": 884.5,
+      "bottom": 900.5,
+      "inView": true,
+      "covered": false,
+      "hit": "Scrub the last 10 minutes",
+      "touchAction": "auto",
+      "cursor": "default",
+      "innerHeight": 900
+    }
+  },
+  "dashboardTouch": {
+    "body": "manipulation",
+    "canvas": "none",
+    "canvasCursor": "grab"
+  },
+  "phoneMapCss": {
+    "map": "auto",
+    "canvas": "none",
+    "body": "manipulation"
+  }
+}

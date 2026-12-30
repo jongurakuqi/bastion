@@ -1,0 +1,212 @@
+{
+  "startedAt": "2026-12-22T16:47:05.317Z",
+  "series": [
+    {
+      "minute": 0,
+      "elapsedMs": 3,
+      "jsHeapUsed": 363327580,
+      "jsHeapTotal": 525664256,
+      "nodes": 44021,
+      "listeners": 18250,
+      "documents": 12
+    },
+    {
+      "minute": 0.5,
+      "elapsedMs": 30011,
+      "jsHeapUsed": 285736440,
+      "jsHeapTotal": 466944000,
+      "nodes": 38117,
+      "listeners": 8755,
+      "documents": 8
+    },
+    {
+      "minute": 1,
+      "elapsedMs": 60017,
+      "jsHeapUsed": 272910456,
+      "jsHeapTotal": 466944000,
+      "nodes": 38117,
+      "listeners": 12559,
+      "documents": 8
+    },
+    {
+      "minute": 1.5,
+      "elapsedMs": 90022,
+      "jsHeapUsed": 275955200,
+      "jsHeapTotal": 466944000,
+      "nodes": 38122,
+      "listeners": 16350,
+      "documents": 8
+    },
+    {
+      "minute": 2,
+      "elapsedMs": 120025,
+      "jsHeapUsed": 207623432,
+      "jsHeapTotal": 267714560,
+      "nodes": 34863,
+      "listeners": 6614,
+      "documents": 7
+    },
+    {
+      "minute": 2.5,
+      "elapsedMs": 150028,
+      "jsHeapUsed": 211240376,
+      "jsHeapTotal": 281346048,
+      "nodes": 34863,
+      "listeners": 9503,
+      "documents": 7
+    },
+    {
+      "minute": 3,
+      "elapsedMs": 180032,
+      "jsHeapUsed": 213378756,
+      "jsHeapTotal": 282918912,
+      "nodes": 34863,
+      "listeners": 13298,
+      "documents": 7
+    },
+    {
+      "minute": 3.5,
+      "elapsedMs": 210038,
+      "jsHeapUsed": 234723820,
+      "jsHeapTotal": 283705344,
+      "nodes": 34863,
+      "listeners": 17080,
+      "documents": 7
+    },
+    {
+      "minute": 4,
+      "elapsedMs": 240045,
+      "jsHeapUsed": 211697512,
+      "jsHeapTotal": 239403008,
+      "nodes": 34863,
+      "listeners": 6462,
+      "documents": 7
+    },
+    {
+      "minute": 4.5,
+      "elapsedMs": 270049,
+      "jsHeapUsed": 226532892,
+      "jsHeapTotal": 268500992,
+      "nodes": 34863,
+      "listeners": 10266,
+      "documents": 7
+    },
+    {
+      "minute": 5,
+      "elapsedMs": 300054,
+      "jsHeapUsed": 226295636,
+      "jsHeapTotal": 270598144,
+      "nodes": 34863,
+      "listeners": 14063,
+      "documents": 7
+    },
+    {
+      "minute": 5.5,
+      "elapsedMs": 330057,
+      "jsHeapUsed": 222433948,
+      "jsHeapTotal": 274006016,
+      "nodes": 34863,
+      "listeners": 17854,
+      "documents": 7
+    },
+    {
+      "minute": 6,
+      "elapsedMs": 360060,
+      "jsHeapUsed": 218972900,
+      "jsHeapTotal": 285016064,
+      "nodes": 34859,
+      "listeners": 7679,
+      "documents": 7
+    },
+    {
+      "minute": 6.5,
+      "elapsedMs": 390066,
+      "jsHeapUsed": 210220392,
+      "jsHeapTotal": 285016064,
+      "nodes": 34859,
+      "listeners": 11461,
+      "documents": 7
+    },
+    {
+      "minute": 7,
+      "elapsedMs": 420071,
+      "jsHeapUsed": 209965912,
+      "jsHeapTotal": 285016064,
+      "nodes": 34859,
+      "listeners": 15261,
+      "documents": 7
+    },
+    {
+      "minute": 7.5,
+      "elapsedMs": 450076,
+      "jsHeapUsed": 210030816,
+      "jsHeapTotal": 285016064,
+      "nodes": 34859,
+      "listeners": 19073,
+      "documents": 7
+    },
+    {
+      "minute": 8,
+      "elapsedMs": 480086,
+      "jsHeapUsed": 237549644,
+      "jsHeapTotal": 285016064,
+      "nodes": 34859,
+      "listeners": 22881,
+      "documents": 7
+    },
+    {
+      "minute": 8.5,
+      "elapsedMs": 510089,
+      "jsHeapUsed": 74378444,
+      "jsHeapTotal": 199655424,
+      "nodes": 2176,
+      "listeners": 3405,
+      "documents": 1
+    },
+    {
+      "minute": 9,
+      "elapsedMs": 540093,
+      "jsHeapUsed": 77321396,
+      "jsHeapTotal": 199655424,
+      "nodes": 2176,
+      "listeners": 7212,
+      "documents": 1
+    },
+    {
+      "minute": 9.5,
+      "elapsedMs": 570098,
+      "jsHeapUsed": 96017088,
+      "jsHeapTotal": 201490432,
+      "nodes": 2176,
+      "listeners": 11004,
+      "documents": 1
+    },
+    {
+      "minute": 10,
+      "elapsedMs": 600102,
+      "jsHeapUsed": 68989628,
+      "jsHeapTotal": 85360640,
+      "nodes": 2176,
+      "listeners": 881,
+      "documents": 1
+    },
+    {
+      "minute": 10.5,
+      "elapsedMs": 630105,
+      "jsHeapUsed": 95742344,
+      "jsHeapTotal": 134643712,
+      "nodes": 2176,
+      "listeners": 4687,
+      "documents": 1
+    },
+    {
+      "minute": 11,
+      "elapsedMs": 660109,
+      "jsHeapUsed": 98683764,
+      "jsHeapTotal": 136740864,
+      "nodes": 2176,
+      "listeners": 8492,
+      "documents": 1
+    }
+  ]
+}

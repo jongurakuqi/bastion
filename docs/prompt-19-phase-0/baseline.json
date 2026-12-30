@@ -1,0 +1,518 @@
+{
+  "phase": 0,
+  "measuredAt": "2026-12-22T18:35:00+01:00",
+  "environment": "next dev on localhost:3000, headless Chrome, signed-in local session",
+  "determinism": {
+    "status": "pass",
+    "ticks": 48,
+    "cells": 27979,
+    "sha256": "96977096c0d66d20bbcfcdb967db8457996a2d2eaf26c6adfd79aa2a731478c3"
+  },
+  "budgets": {
+    "firstPaintWarmMs": 600,
+    "firstPaintColdMs": 1200,
+    "interactiveWarmMs": 1500,
+    "interactiveColdMs": 3000,
+    "resumeMs": 2000,
+    "routeChangeMs": 100,
+    "fpsAt200kDots": 60,
+    "mainThreadMs": 6,
+    "gcPauseMs": 4,
+    "hotReloadMs": 300,
+    "incrementalBuildMs": 5000,
+    "unitSuiteMs": 60000,
+    "ciMs": 600000
+  },
+  "startup": {
+    "coldGate": {
+      "firstPaintMs": 76,
+      "interactiveMs": 208,
+      "ttfbMs": 33,
+      "requests": 29,
+      "bytes": 1304848,
+      "heapMB": 10.2
+    },
+    "coldDashboard": {
+      "firstPaintMs": 504,
+      "interactiveMs": 308,
+      "ttfbMs": 137,
+      "requests": 28,
+      "bytes": 1528135,
+      "heapMB": 28.8
+    },
+    "coldConsole": {
+      "firstPaintMs": 96,
+      "interactiveMs": 251,
+      "ttfbMs": 68,
+      "requests": 42,
+      "bytes": 672840,
+      "heapMB": 33.3
+    },
+    "coldSystemsDemo": {
+      "firstPaintMs": 116,
+      "interactiveMs": 83,
+      "ttfbMs": 67,
+      "requests": 23,
+      "bytes": 25888
+    },
+    "coldSystemsLive": {
+      "firstPaintMs": 96,
+      "interactiveMs": 237,
+      "ttfbMs": 71,
+      "requests": 26,
+      "bytes": 169444
+    },
+    "warmGate": {
+      "firstPaintMs": 344,
+      "interactiveMs": 459,
+      "ttfbMs": 291,
+      "requests": 30,
+      "bytes": 22928,
+      "note": "Heap stayed high from earlier surfaces in the same profile."
+    },
+    "warmDashboard": {
+      "firstPaintMs": 224,
+      "interactiveMs": 317,
+      "ttfbMs": 146,
+      "bytes": 22926
+    },
+    "warmConsole": {
+      "firstPaintMs": 164,
+      "interactiveMs": 277,
+      "ttfbMs": 109,
+      "requests": 45,
+      "bytes": 27164,
+      "fps": 59.3
+    },
+    "signedInDashboardToBriefMs": 304,
+    "briefToLiveMs": 94,
+    "consoleOpenToLiveMs": 273,
+    "resumeToConsoleMs": 143,
+    "routeConsoleToDashboardMs": 468,
+    "production": {
+      "note": "next start on localhost:3001. Signed-in dashboard and console returned 500 because BX_HMAC_KEY and BX_FIELD_KEY are required in production and are not set in .env.local.",
+      "coldGate": {
+        "interactiveMs": 178,
+        "ttfbMs": 108,
+        "firstPaintMs": null,
+        "requests": 20,
+        "bytes": 392643
+      },
+      "laterGateSameProfile": {
+        "firstPaintMs": 48,
+        "interactiveMs": 32,
+        "ttfbMs": 13,
+        "requests": 61,
+        "bytes": 55432
+      },
+      "systemsDemo": {
+        "firstPaintMs": 224,
+        "interactiveMs": 233,
+        "bytes": 11673
+      },
+      "systemsLive": {
+        "firstPaintMs": 28,
+        "interactiveMs": 63,
+        "bytes": 149254
+      },
+      "efficiency": {
+        "firstPaintMs": 60,
+        "interactiveMs": 54,
+        "bytes": 15006
+      },
+      "signedInDashboard": "500",
+      "signedInConsole": "500"
+    }
+  },
+  "runtime": {
+    "globeFps": 60.25,
+    "globeFrameP95Ms": 16.8,
+    "globeLongTasks": 6,
+    "globeLongTaskMaxMs": 1263,
+    "cityFps": 60.25,
+    "cityFrameP95Ms": 16.8,
+    "cityLongTaskMaxMs": 183,
+    "cityHud": "REGION 19 km, draws 67, gpu 5.3 MB, holo 0.1 ms, tiles 10, loading 16",
+    "cpuIdleShare": 0.863,
+    "cpuJsxDevShare": 0.026,
+    "cpuMapLibreDrawShare": 0.0037,
+    "cpuGcShare": 0.0015,
+    "populationTickP50Ms": 0.429,
+    "populationTickP95Ms": 0.507,
+    "populationTickP99Ms": 0.62,
+    "populationTickMaxMs": 4.418,
+    "gcWindowMs": 10000,
+    "gcCount": 9,
+    "gcMaxMs": 1.164,
+    "gcOver4ms": 0,
+    "allocSampleBytesBeginPlus2_5s": 54661328,
+    "dots200k": "unmeasured",
+    "gpuPassBreakdown": "partial: city HUD only",
+    "mainThreadWorkMs": "unmeasured as a single budget number; frame p95 is 16.8 ms including vsync"
+  },
+  "memory": {
+    "shortSeriesMB": [
+      203,
+      254.2,
+      197.7,
+      197.9,
+      198,
+      198.2
+    ],
+    "leaveBeforeMB": 218.8,
+    "leaveAfterMB": 141,
+    "leaveNodesBefore": 46329,
+    "leaveNodesAfter": 45988,
+    "cityHeapMB": 331.7,
+    "thirtyMinute": {
+      "durationMin": 31.8,
+      "samplesOk": 57,
+      "samplesTimedOut": 4,
+      "liveThroughout": true,
+      "domNodes": 617,
+      "chromeNodesAfterWarmup": 2688,
+      "heapAt30sMB": 80,
+      "heapEndMB": 81.6,
+      "heapMinAfterWarmupMB": 60.9,
+      "heapMaxMB": 93.4,
+      "heapMeanAfterWarmupMB": 76.3,
+      "listenerMin": 817,
+      "listenerMax": 11067,
+      "listenerEnd": 7180,
+      "note": "Fresh profile. Heap stayed between 60.9 and 93.4 MB after the first 30 seconds. Listeners rose and fell between 817 and 11,067. Four CDP samples timed out and the next sample recovered."
+    }
+  },
+  "network": {
+    "dashboardDuplicateCriticalWav": 2,
+    "consoleDuplicateWorkerChunk": 2,
+    "warmConsoleDuplicateWorkerChunk": 3,
+    "statusQuoBytes": 1423565,
+    "criticalWavBytes": 2115314,
+    "eyeOfStormBytes": 3777653,
+    "gridGzipBytes": 137926,
+    "gridBrotliBytes": 77633,
+    "gridCacheControl": "public, max-age=0",
+    "htmlCacheControl": "no-cache, must-revalidate",
+    "dashboardReloadBytes": 22928,
+    "dashboardReloadCacheFlagRate": 0.103,
+    "externalHosts": [
+      "server.arcgisonline.com",
+      "tiles.openfreemap.org",
+      "demotiles.maplibre.org"
+    ]
+  },
+  "bundle": {
+    "note": "Production build not measured yet. These are the largest dev responses seen in the cold audit.",
+    "largestDevResponses": [
+      {
+        "url": "/audio/status-quo.mp3",
+        "bytes": 1423565
+      },
+      {
+        "url": "maplibre-gl js",
+        "bytes": 330752
+      },
+      {
+        "url": "three.core",
+        "bytes": 288223
+      },
+      {
+        "url": "next-devtools",
+        "bytes": 218403
+      },
+      {
+        "url": "react-dom",
+        "bytes": 184263
+      },
+      {
+        "url": "next client",
+        "bytes": 151389
+      },
+      {
+        "url": "/data/population/grid.json",
+        "bytes": 138409
+      },
+      {
+        "url": "three.module",
+        "bytes": 131813
+      }
+    ],
+    "unusedRuntimeDeps": [
+      "@anthropic-ai/sdk",
+      "react-globe.gl",
+      "satellite.js"
+    ],
+    "duplicatePackageNames": 15,
+    "publicMB": 25,
+    "publicDataMB": 18,
+    "nextCacheGB": 1.7,
+    "nodeModulesMB": 720,
+    "production": {
+      "coldBuildMs": 33003,
+      "incrementalBuildMs": 21516,
+      "staticBytes": 3494719,
+      "largestChunk": {
+        "name": "maplibre",
+        "bytes": 1032092,
+        "gzipBytes": 274037
+      },
+      "initialHtmlAssetsGzip": {
+        "gate": 207606,
+        "systemsDemo": 200198,
+        "systemsLive": 201061,
+        "efficiency": 196098
+      },
+      "note": "Initial HTML asset totals exclude chunks loaded after hydration. Signed-in route totals were not taken because those pages returned 500 under next start."
+    }
+  },
+  "build": {
+    "hotReloadMs": 104,
+    "checkSuiteMs": 10659,
+    "checkSuiteParallel": false,
+    "checkSuiteFailures": [
+      "account-identity-check",
+      "account-mfa-check",
+      "account-privacy-check"
+    ],
+    "tscMs": 2569,
+    "eslintMs": 10348,
+    "eslintErrors": 13,
+    "eslintWarnings": 4,
+    "coldBuild": "33003 ms",
+    "incrementalBuild": "21516 ms, budget 5000 ms, gap 16516 ms",
+    "ciTime": "unmeasured on CI. Local equivalent of tsc, eslint, and the check scripts took 27659 ms and failed.",
+    "oneCommand": "README documents npm install, then npm run dev. No Makefile.",
+    "coldBuildMs": 33003,
+    "incrementalBuildMs": 21516,
+    "localCiEquivalentMs": 27659
+  },
+  "flow": {
+    "newUserSteps": [
+      "Open /",
+      "Choose passkey, Google, Apple, or email",
+      "Type email and Continue",
+      "Type name and password, Create account",
+      "If sign-in is refused, open the activation mail, then sign in",
+      "On the dashboard, Run scenario",
+      "On the briefing, Begin scenario"
+    ],
+    "newUserDecisions": 3,
+    "signedInSteps": [
+      "Open / which redirects to dashboard",
+      "Run scenario",
+      "Begin scenario"
+    ],
+    "signedInDecisions": 0,
+    "signedInNote": "The default scenario is already selected. Resume adds Continue run.",
+    "expertTasks": [
+      {
+        "task": "Resume last run",
+        "steps": 2,
+        "note": "Continue run, then Continue if the briefing asks"
+      },
+      {
+        "task": "Start the default scenario",
+        "steps": 2,
+        "note": "Run scenario, Begin scenario"
+      },
+      {
+        "task": "Fly to a city",
+        "steps": 3,
+        "note": "Focus search, type, Enter"
+      },
+      {
+        "task": "Toggle hospitals layer",
+        "steps": 1
+      },
+      {
+        "task": "Pause the clock",
+        "steps": 1
+      },
+      {
+        "task": "Change speed",
+        "steps": 1
+      },
+      {
+        "task": "Change a policy lever",
+        "steps": 2,
+        "note": "Open Policy, then the lever"
+      },
+      {
+        "task": "Open hospital ranking",
+        "steps": 1
+      },
+      {
+        "task": "Open Neural View",
+        "steps": 1,
+        "note": "No in-app link. The expert must know /systems."
+      },
+      {
+        "task": "Open account settings",
+        "steps": 1
+      }
+    ],
+    "userTests": "unmeasured: NASA-TLX, SUS, 5-user run, and first-click test were not run"
+  },
+  "waste": [
+    {
+      "rank": 1,
+      "item": "A new user must create an account before any scenario runs",
+      "timeSavedMs": 30000,
+      "frequency": "every new user",
+      "score": 30000,
+      "evidence": "Estimated 30 s of account steps. Home page requires sign-in. Signed-in dashboard to live took 398 ms after the account already existed."
+    },
+    {
+      "rank": 2,
+      "item": "Incremental production build takes 21.5 s, and next start cannot open signed-in pages",
+      "timeSavedMs": 16516,
+      "frequency": "every incremental build, and every local production check of dashboard or console",
+      "score": 16516,
+      "evidence": "Cold build 33,003 ms. Incremental build 21,516 ms against a 5,000 ms budget. next start returns 500 on dashboard and console: BX_HMAC_KEY and BX_FIELD_KEY are required in production."
+    },
+    {
+      "rank": 3,
+      "item": "Neural View has no in-app link",
+      "timeSavedMs": 15000,
+      "frequency": "each expert who needs it and does not know the URL",
+      "score": 15000,
+      "evidence": "Estimated 15 s of searching. No href to /systems in src."
+    },
+    {
+      "rank": 4,
+      "item": "Email Continue always opens Create account",
+      "timeSavedMs": 4000,
+      "frequency": "every returning email sign-in",
+      "score": 4000,
+      "evidence": "Estimated 4 s. continueEmail sets the register step. A known address then fails sign-in and asks for the password."
+    },
+    {
+      "rank": 5,
+      "item": "Dashboard downloads the 1.42 MB music bed while Music is off",
+      "timeSavedMs": 1100,
+      "frequency": "every first dashboard visit on a 10 Mbps link",
+      "score": 2200,
+      "evidence": "Cold dashboard transferred 1,423,565 bytes of status-quo.mp3. Local transfer was 11 ms. The 1,100 ms figure is the 10 Mbps estimate. Score assumes two dashboard visits."
+    },
+    {
+      "rank": 6,
+      "item": "Dev console shows a 2 Issues badge",
+      "timeSavedMs": 2000,
+      "frequency": "every dev console visit",
+      "score": 2000,
+      "evidence": "Estimated 2 s of attention. Screenshots show 2 Issues. PopulationLayer logs a shader precision mismatch."
+    },
+    {
+      "rank": 7,
+      "item": "Leaving a scenario keeps almost every DOM node",
+      "timeSavedMs": 800,
+      "frequency": "every scenario exit",
+      "score": 1600,
+      "evidence": "Estimated 800 ms of later cost. Nodes 46,329 to 45,988. Heap 218.8 MB to 141.0 MB. Later city visit reached 331.7 MB. Score assumes two exits."
+    },
+    {
+      "rank": 8,
+      "item": "Begin scenario starts with a 1,263 ms long task",
+      "timeSavedMs": 1263,
+      "frequency": "first scenario start in the cold audit",
+      "score": 1263,
+      "evidence": "Measured. Cold console after Begin: 6 long tasks, max 1,263 ms, sum 2,323 ms."
+    },
+    {
+      "rank": 9,
+      "item": "critical-moment.wav is requested two or three times",
+      "timeSavedMs": 400,
+      "frequency": "dashboard and console visits",
+      "score": 1200,
+      "evidence": "Estimated 400 ms per visit. Cold dashboard duplicate count 2. Warm gate duplicate count 3. File is 2,115,314 bytes. Score assumes three visits."
+    },
+    {
+      "rank": 10,
+      "item": "Console to dashboard route change takes 468 ms",
+      "timeSavedMs": 368,
+      "frequency": "every return to the dashboard",
+      "score": 736,
+      "evidence": "Measured gap. Budget is 100 ms. Measured 468 ms. Score assumes two returns."
+    },
+    {
+      "rank": 11,
+      "item": "Account checks fail before they run",
+      "timeSavedMs": 600,
+      "frequency": "every local or CI check run",
+      "score": 600,
+      "evidence": "Measured failure. ERR_MODULE_NOT_FOUND for @/lib from workbook.ts. Three account checks failed. Suite wall time 10,659 ms."
+    },
+    {
+      "rank": 12,
+      "item": "ESLint fails with 13 errors",
+      "timeSavedMs": 500,
+      "frequency": "every CI run",
+      "score": 500,
+      "evidence": "Estimated repair attention. eslint exit 1 in 10,348 ms. 13 errors, 4 warnings."
+    },
+    {
+      "rank": 13,
+      "item": "Static data is served with max-age=0",
+      "timeSavedMs": 150,
+      "frequency": "every data reload",
+      "score": 450,
+      "evidence": "Estimated 150 ms. grid.json Cache-Control public, max-age=0. Gzip transfer 137,926 bytes. Score assumes three reloads."
+    },
+    {
+      "rank": 14,
+      "item": "Gate loads Three.js for the decorative globe",
+      "timeSavedMs": 200,
+      "frequency": "every signed-out visit",
+      "score": 400,
+      "evidence": "Estimated 200 ms. three.core 288,223 bytes and three.module 131,813 bytes on the cold gate. Score assumes two visits."
+    },
+    {
+      "rank": 15,
+      "item": "Console depends on three external tile and font hosts",
+      "timeSavedMs": 300,
+      "frequency": "every console visit",
+      "score": 300,
+      "evidence": "Estimated 300 ms. Console requested arcgisonline, openfreemap, and demotiles.maplibre.org."
+    },
+    {
+      "rank": 16,
+      "item": "Console worker chunk is requested two or three times",
+      "timeSavedMs": 80,
+      "frequency": "every console visit",
+      "score": 240,
+      "evidence": "Estimated 80 ms. Cold console duplicate count 2. Warm console duplicate count 3. Score assumes three visits."
+    },
+    {
+      "rank": 17,
+      "item": "City fly leaves 16 tiles loading",
+      "timeSavedMs": 200,
+      "frequency": "each city fly in the audit",
+      "score": 200,
+      "evidence": "Estimated 200 ms. HUD after New York: tiles 10, loading 16, heap 331.7 MB."
+    },
+    {
+      "rank": 18,
+      "item": "Three runtime dependencies have no source import",
+      "timeSavedMs": 100,
+      "frequency": "every install",
+      "score": 100,
+      "evidence": "Estimated install cost. @anthropic-ai/sdk, react-globe.gl, satellite.js. next.config still optimizes react-globe.gl."
+    },
+    {
+      "rank": 19,
+      "item": "Fifteen package names resolve to more than one version",
+      "timeSavedMs": 50,
+      "frequency": "every install",
+      "score": 50,
+      "evidence": "Estimated. Includes @maplibre/geojson-vt 6.1.0 and 5.0.4, @tweenjs/tween.js 25 and 23."
+    },
+    {
+      "rank": 20,
+      "item": "CI does not enforce performance budgets or the determinism hash",
+      "timeSavedMs": 0,
+      "frequency": "every pull request",
+      "score": 0,
+      "evidence": "Time saved is unmeasured. CI prints that Playwright, axe, determinism hash, frame-time budget, bundle size, and INP are not wired."
+    }
+  ]
+}

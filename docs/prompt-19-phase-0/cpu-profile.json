@@ -1,0 +1,106 @@
+{
+  "durationMs": 5000,
+  "samples": 4063,
+  "top": [
+    {
+      "name": "(idle) @ ",
+      "samples": 3508,
+      "share": 0.8634014275166133
+    },
+    {
+      "name": "exports.jsxDEV @ node_modules_next_dist_0kd8cah._.js",
+      "samples": 106,
+      "share": 0.02608909672655673
+    },
+    {
+      "name": "(program) @ ",
+      "samples": 95,
+      "share": 0.02338173763229141
+    },
+    {
+      "name": "commitPassiveUnmountOnFiber @ node_modules_next_dist_compiled_react-dom_058-ah~._.js",
+      "samples": 33,
+      "share": 0.008122077282795964
+    },
+    {
+      "name": "recursivelyTraversePassiveUnmountEffects @ node_modules_next_dist_compiled_react-dom_058-ah~._.js",
+      "samples": 32,
+      "share": 0.007875953728771843
+    },
+    {
+      "name": "draw @ node_modules_maplibre-gl_dist_maplibre-gl_0.x4rah.js",
+      "samples": 15,
+      "share": 0.0036918533103618015
+    },
+    {
+      "name": "render @ src_03fxl05._.js",
+      "samples": 12,
+      "share": 0.002953482648289441
+    },
+    {
+      "name": "render @ node_modules_maplibre-gl_dist_maplibre-gl_0.x4rah.js",
+      "samples": 11,
+      "share": 0.002707359094265321
+    },
+    {
+      "name": "drawElements @ ",
+      "samples": 8,
+      "share": 0.0019689884321929607
+    },
+    {
+      "name": "t.S @ node_modules_maplibre-gl_dist_maplibre-gl_0.x4rah.js",
+      "samples": 8,
+      "share": 0.0019689884321929607
+    },
+    {
+      "name": "set @ node_modules_maplibre-gl_dist_maplibre-gl_0.x4rah.js",
+      "samples": 8,
+      "share": 0.0019689884321929607
+    },
+    {
+      "name": "prepare @ node_modules_maplibre-gl_dist_maplibre-gl_0.x4rah.js",
+      "samples": 7,
+      "share": 0.0017228648781688408
+    },
+    {
+      "name": "tick @ src_03fxl05._.js",
+      "samples": 6,
+      "share": 0.0014767413241447206
+    },
+    {
+      "name": "getRenderableIds @ node_modules_maplibre-gl_dist_maplibre-gl_0.x4rah.js",
+      "samples": 6,
+      "share": 0.0014767413241447206
+    },
+    {
+      "name": "(garbage collector) @ ",
+      "samples": 6,
+      "share": 0.0014767413241447206
+    },
+    {
+      "name": "uniformMatrix4fv @ ",
+      "samples": 6,
+      "share": 0.0014767413241447206
+    },
+    {
+      "name": "useProgram @ node_modules_maplibre-gl_dist_maplibre-gl_0.x4rah.js",
+      "samples": 6,
+      "share": 0.0014767413241447206
+    },
+    {
+      "name": "addLayer @ node_modules_maplibre-gl_dist_maplibre-gl_0.x4rah.js",
+      "samples": 5,
+      "share": 0.0012306177701206006
+    },
+    {
+      "name": "bufferSubData @ ",
+      "samples": 5,
+      "share": 0.0012306177701206006
+    },
+    {
+      "name": "ReactElement @ node_modules_next_dist_0kd8cah._.js",
+      "samples": 5,
+      "share": 0.0012306177701206006
+    }
+  ]
+}

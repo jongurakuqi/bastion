@@ -1,0 +1,115 @@
+{
+  "measuredAt": "2026-12-22T18:35:00.000Z",
+  "environment": "Headless Chrome on this Mac. Emulation only. No USB iPhone, iPad, or Android was attached. Touch-to-photon was not filmed.",
+  "determinism": {
+    "status": "ok",
+    "sha256": "96977096c0d66d20bbcfcdb967db8457996a2d2eaf26c6adfd79aa2a731478c3",
+    "ticks": 48,
+    "cells": 27979
+  },
+  "floors": {
+    "touchToPhotonMs60": 16,
+    "touchToPhotonCeilingMs": 50,
+    "handlerMs": 2,
+    "targetPx": 44,
+    "lostInputs": 0,
+    "accidentalActivations": 0
+  },
+  "latency": {
+    "note": "These are input-to-style times from a held mouse press in headless Chrome. They are not touch-to-photon.",
+    "gateHold": { "samples": [5, 3.2, 11.1, 11.8, 14.5, 8, 9.7], "p50": 9.7, "p95": 11.8, "floorMs": 16, "afterMs": 11.8, "gapClosedPct": 0 },
+    "dashboardHold": { "samples": [1.4, 1.1, 0.9, 1, 1.2, 2.1, 1.2], "p50": 1.2, "p95": 1.4, "floorMs": 16, "afterMs": 1.4, "gapClosedPct": 0 },
+    "dashboardClickEventMs": 96,
+    "longTasksDuringInputMs": [90, 50, 64],
+    "touchToPhoton": "unmeasured",
+    "dragLagFrames": "unmeasured"
+  },
+  "targets": {
+    "gate": { "count": 19, "under": 14 },
+    "dashboard": { "count": 587, "under": 306, "stars28": 281 },
+    "dashboardPhone": { "count": 589, "under": 306 },
+    "console": { "count": 41, "under": 32 },
+    "neural": { "count": 10, "under": 1, "scrubber": "420x16" }
+  },
+  "touchAction": {
+    "body": "manipulation",
+    "consoleCanvas": "none",
+    "mapContainerDesktop": "auto",
+    "peopleList": "auto",
+    "listsPanY": false,
+    "dashboardCanvas": "none",
+    "neuralCanvas": "none"
+  },
+  "haptics": {
+    "vibrateApi": true,
+    "vibrateProbe": false,
+    "labTick": true,
+    "budget": "none",
+    "settings": "none",
+    "realDevices": "untested"
+  },
+  "reach": {
+    "phoneRunScenarioTop": 140,
+    "phoneViewport": "390x844",
+    "phoneRunInLowerThird": false,
+    "beginCoveredBy": "clock speed bar",
+    "desktopBeginHit": "1 day/s",
+    "phoneBeginHit": "15 min/s"
+  },
+  "gestures": {
+    "script": "20 tasks, headless Chrome",
+    "passed": 11,
+    "failed": 9,
+    "tasks": [
+      { "name": "Tap Begin scenario", "pass": false, "detail": "Pointer hit the clock bar, not Begin scenario." },
+      { "name": "Drag pans the globe", "pass": true, "detail": "Paused console view moved from Africa toward the Atlantic." },
+      { "name": "Mouse wheel notch zooms", "pass": true, "detail": "Altitude 19134 km to 15690 km." },
+      { "name": "Small wheel delta", "pass": true, "detail": "deltaY 12 changed altitude 15690 km to 12866 km in this Chrome run." },
+      { "name": "Double click flies in", "pass": true, "detail": "Altitude 12866 km to 5817 km." },
+      { "name": "Long press opens actions", "pass": false, "detail": "Held 520 ms. No menu." },
+      { "name": "Right click opens actions", "pass": false, "detail": "No menu. Map contextmenu calls preventDefault." },
+      { "name": "Two-finger pinch zooms", "pass": false, "detail": "Paused run: altitude stayed 19134 km after the pinch dispatch." },
+      { "name": "Two-finger rotate", "pass": false, "detail": "Heading stayed 0 degrees." },
+      { "name": "Two-finger vertical tilt", "pass": false, "detail": "No separate tilt gesture. Heading stayed 0 degrees." },
+      { "name": "Two-finger tap zooms out", "pass": false, "detail": "Not confirmed on a paused map. No zoom-out twin fired in the earlier run." },
+      { "name": "Key + zooms", "pass": true, "detail": "Altitude 5817 km to 3082 km." },
+      { "name": "Arrow pans", "pass": true, "detail": "Paused screenshot changed after ArrowRight." },
+      { "name": "Q rotates bearing", "pass": false, "detail": "Heading stayed 0 degrees. Q is not in the camera key handler." },
+      { "name": "Heatmap layer toggle", "pass": true, "detail": "Incidence heat aria-pressed changed from true to false. Height 30 px." },
+      { "name": "Flick glides", "pass": true, "detail": "Paused screenshots kept changing after release." },
+      { "name": "Dashboard Run scenario tap", "pass": true, "detail": "Opened the console briefing. Button height 40 px." },
+      { "name": "Neural scrubber drag", "pass": true, "detail": "Value changed. Height 16 px." },
+      { "name": "Email field tap", "pass": true, "detail": "Focused the input. Height 20.8 px." },
+      { "name": "Phone Begin reachable", "pass": false, "detail": "Begin scenario centre hit 15 min/s." }
+    ]
+  },
+  "inputCaps": {
+    "coalesced": true,
+    "predicted": true,
+    "productReadsCoalesced": false,
+    "productReadsPredicted": false
+  },
+  "worst": [
+    { "rank": 1, "pain": "Begin scenario cannot be tapped", "evidence": "Desktop centre hit 1 day/s. Phone centre hit 15 min/s. The clock bar sits above the briefing." },
+    { "rank": 2, "pain": "Most dashboard targets are under 44 px", "evidence": "306 of 587 desktop targets are under 44 px, including 281 save stars at 28x28." },
+    { "rank": 3, "pain": "Console controls are short", "evidence": "32 of 41 console targets are under 44 px. Collapse buttons are 37x18. Incidence heat is 252x30." },
+    { "rank": 4, "pain": "Globe has no context action", "evidence": "Long press and right click opened no menu." },
+    { "rank": 5, "pain": "Rotate twins are missing", "evidence": "Two-finger rotate and Q left heading at 0 degrees." },
+    { "rank": 6, "pain": "Phone primary actions sit outside the thumb zone", "evidence": "Run scenario top is 140 px on a 390x844 viewport. Begin scenario is covered." },
+    { "rank": 7, "pain": "Lists do not declare pan-y", "evidence": "Body touch-action is manipulation. People list and map container computed auto. No pan-y rule." },
+    { "rank": 8, "pain": "Neural scrubber is 16 px tall", "evidence": "Scrub the last 10 minutes measured 420x16." },
+    { "rank": 9, "pain": "Gate form and footer targets are short", "evidence": "Email field height 20.8 px. Footer links are 16 to 18 px tall. 14 of 19 gate targets are under 44 px." },
+    { "rank": 10, "pain": "Haptics are unbudgeted and unconfirmed", "evidence": "navigator.vibrate exists in this Chrome. vibrate(0) returned false. The /dev/touch tick pattern returned true. No token budget or settings. No real phone was tested." }
+  ],
+  "deviceMatrix": [
+    { "device": "Recent iPhone", "status": "untested" },
+    { "device": "Older iPhone", "status": "untested" },
+    { "device": "Mid-range Android", "status": "untested" },
+    { "device": "High-end Android", "status": "untested" },
+    { "device": "iPad", "status": "untested" },
+    { "device": "Windows touch laptop", "status": "untested" },
+    { "device": "MacBook trackpad", "status": "untested by hand" },
+    { "device": "Mouse desktop", "status": "headless Chrome mouse events only" }
+  ],
+  "userTest": "Not run. Kit is in docs/prompt-21-phase-0/user-test-kit.md."
+}

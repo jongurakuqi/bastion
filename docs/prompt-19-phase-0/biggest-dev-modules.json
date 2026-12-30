@@ -1,0 +1,82 @@
+[
+  {
+    "url": "/audio/status-quo.mp3",
+    "bytes": 1423565
+  },
+  {
+    "url": "/_next/static/chunks/node_modules_maplibre-gl_dist_maplibre-gl_0.x4rah.js",
+    "bytes": 330752
+  },
+  {
+    "url": "/_next/static/chunks/node_modules_three_build_three_core_0qefhn6.js",
+    "bytes": 288223
+  },
+  {
+    "url": "/_next/static/chunks/node_modules_next_dist_compiled_next-devtools_index_0553esy.js",
+    "bytes": 218403
+  },
+  {
+    "url": "/_next/static/chunks/node_modules_next_dist_compiled_react-dom_058-ah~._.js",
+    "bytes": 184263
+  },
+  {
+    "url": "/_next/static/chunks/node_modules_next_dist_client_0fhqo1d._.js",
+    "bytes": 151389
+  },
+  {
+    "url": "/data/population/grid.json",
+    "bytes": 138409
+  },
+  {
+    "url": "/_next/static/chunks/node_modules_three_build_three_module_024z3_h.js",
+    "bytes": 131813
+  },
+  {
+    "url": "/_next/static/chunks/src_lib_0~ix3di._.js",
+    "bytes": 106702
+  },
+  {
+    "url": "/_next/static/chunks/src_components_041as.3._.js",
+    "bytes": 72666
+  },
+  {
+    "url": "/_next/static/chunks/src_03fxl05._.js",
+    "bytes": 70990
+  },
+  {
+    "url": "/_next/static/chunks/src_0c6lrys._.js",
+    "bytes": 49770
+  },
+  {
+    "url": "/_next/static/chunks/node_modules_next_dist_115brz8._.js",
+    "bytes": 46454
+  },
+  {
+    "url": "/_next/static/chunks/node_modules_next_dist_0tt2wve._.js",
+    "bytes": 37068
+  },
+  {
+    "url": "/_next/static/chunks/node_modules_next_dist_compiled_react-server-dom-turbopack_0p3wegg._.js",
+    "bytes": 32189
+  },
+  {
+    "url": "/_next/static/media/caa3a2e1cccd8315-s.p.09~u27dqhyhd6.woff2",
+    "bytes": 29588
+  },
+  {
+    "url": "/_next/static/chunks/%5Broot-of-the-server%5D__0odnt9t._.css",
+    "bytes": 28962
+  },
+  {
+    "url": "/_next/static/chunks/src_0r741nj._.js",
+    "bytes": 28775
+  },
+  {
+    "url": "/_next/static/chunks/node_modules_next_dist_compiled_0rpq4pf._.js",
+    "bytes": 28744
+  },
+  {
+    "url": "/__nextjs_font/geist-latin.woff2",
+    "bytes": 28578
+  }
+]

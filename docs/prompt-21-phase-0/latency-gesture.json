@@ -1,0 +1,137 @@
+{
+  "gateBoxes": [
+    {
+      "label": "Continue with passkey",
+      "w": 440,
+      "h": 48
+    },
+    {
+      "label": "Continue with Google",
+      "w": 440,
+      "h": 48
+    },
+    {
+      "label": "Continue with Apple",
+      "w": 440,
+      "h": 48
+    },
+    {
+      "label": "name@institution.org",
+      "w": 410,
+      "h": 21
+    },
+    {
+      "label": "Continue",
+      "w": 440,
+      "h": 48
+    },
+    {
+      "label": "Terms of Service",
+      "w": 91,
+      "h": 16
+    },
+    {
+      "label": "Privacy Policy",
+      "w": 76,
+      "h": 16
+    },
+    {
+      "label": "Cookie Use",
+      "w": 62,
+      "h": 16
+    },
+    {
+      "label": "Scan to get the app",
+      "w": 148,
+      "h": 168
+    },
+    {
+      "label": "About",
+      "w": 33,
+      "h": 18
+    },
+    {
+      "label": "Get the app",
+      "w": 64,
+      "h": 18
+    },
+    {
+      "label": "Scenarios",
+      "w": 54,
+      "h": 18
+    },
+    {
+      "label": "Help",
+      "w": 25,
+      "h": 18
+    },
+    {
+      "label": "Terms",
+      "w": 33,
+      "h": 18
+    },
+    {
+      "label": "Privacy",
+      "w": 40,
+      "h": 18
+    },
+    {
+      "label": "Cookies",
+      "w": 44,
+      "h": 18
+    },
+    {
+      "label": "Careers",
+      "w": 43,
+      "h": 18
+    },
+    {
+      "label": "Press",
+      "w": 31,
+      "h": 18
+    },
+    {
+      "label": "Imprint",
+      "w": 39,
+      "h": 18
+    }
+  ],
+  "gatePress": {
+    "label": "Continue with passkey",
+    "missing": true,
+    "samples": []
+  },
+  "runPress": {
+    "label": "Run scenario",
+    "samples": [
+      1.2,
+      132.4,
+      123.5,
+      114.6,
+      131.6,
+      118.9,
+      11.4
+    ],
+    "p50": 118.9,
+    "p95": 131.6,
+    "seen": 7
+  },
+  "drag": {
+    "beforeDrag": 2043237204,
+    "afterDrag": 1224622029,
+    "changed": true
+  },
+  "mouseWheel": {
+    "beforeWheel": 3894764281,
+    "afterWheel": 2410553750,
+    "changed": true,
+    "altBefore": "",
+    "altAfter": ""
+  },
+  "smallWheel": {
+    "beforePad": 2410553750,
+    "afterPad": 2410553750,
+    "changed": false,
+    "altPad": ""
+  }
+}

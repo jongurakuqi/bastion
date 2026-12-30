@@ -42,6 +42,7 @@ const ROWS: { href: string; label: string; detail: string }[] = [
   { href: "/account/operator", label: "Call sign", detail: "Name on this console" },
   { href: "/account/security", label: "Keys", detail: "Sign-in, authenticator, passkeys" },
   { href: "/account/privacy", label: "File", detail: "A copy of this account, or deletion" },
+  { href: "/account/touch", label: "Touch", detail: "Touch and sensation lab" },
 ];
 
 function countryName(code: string): string {

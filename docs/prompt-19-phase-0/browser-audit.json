@@ -1,0 +1,1939 @@
+{
+  "measuredAt": "2026-12-22T16:44:22.284Z",
+  "cold": {
+    "gate": {
+      "since": 7,
+      "interactiveMs": 208,
+      "ready": true,
+      "paint": {
+        "ttfb": 32.90000000037253,
+        "domContentLoaded": 55.700000000186265,
+        "load": 152.90000000037253,
+        "firstPaint": 76,
+        "firstContentfulPaint": 76
+      },
+      "heap": {
+        "jsHeapUsed": 10683184,
+        "jsHeapTotal": 18874368,
+        "documents": 8,
+        "nodes": 342,
+        "listeners": 634
+      },
+      "network": {
+        "requests": 29,
+        "bytes": 1304848,
+        "cacheHits": 0,
+        "cacheHitRate": 0,
+        "ttfbMs": 60.327000000143016,
+        "duplicates": [],
+        "urls": [
+          {
+            "url": "/",
+            "bytes": 8638,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/media/797e433ab948586e-s.p.08e28id.o-okb.woff2",
+            "bytes": 23408,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/media/caa3a2e1cccd8315-s.p.09~u27dqhyhd6.woff2",
+            "bytes": 29588,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/%5Broot-of-the-server%5D__0odnt9t._.css",
+            "bytes": 28962,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/src_components_gate_gate_module_0f7tp8-.css",
+            "bytes": 2192,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_10z625~._.js",
+            "bytes": 1012,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_compiled_next-devtools_index_0553esy.js",
+            "bytes": 218403,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_compiled_react-dom_058-ah~._.js",
+            "bytes": 184263,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_compiled_react-server-dom-turbopack_0p3wegg._.js",
+            "bytes": 32189,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_compiled_0rpq4pf._.js",
+            "bytes": 28744,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_client_0fhqo1d._.js",
+            "bytes": 151389,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_115brz8._.js",
+            "bytes": 46454,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_%40swc_helpers_cjs_0-4ujiy._.js",
+            "bytes": 1124,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/_0rqeker._.js",
+            "bytes": 1093,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/turbopack-_0p44nws._.js",
+            "bytes": 22798,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_0tt2wve._.js",
+            "bytes": 37068,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/src_app_layout_tsx_004glpo._.js",
+            "bytes": 652,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_client_components_builtin_global-error_04r3p47.js",
+            "bytes": 548,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/src_components_gate_GateGlobe_tsx_0t53yhg._.js",
+            "bytes": 1116,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/_10irzng._.js",
+            "bytes": 28136,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/src_app_page_tsx_04r3p47._.js",
+            "bytes": 701,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_0yjw1oe._.js",
+            "bytes": 4261,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_10mygs7._.js",
+            "bytes": 626,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/bastion-mark.svg",
+            "bytes": 761,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_three_build_three_core_0qefhn6.js",
+            "bytes": 288223,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_three_build_three_module_024z3_h.js",
+            "bytes": 131813,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/src_0r741nj._.js",
+            "bytes": 28775,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/src_components_gate_GateGlobe_tsx_0xhgt48._.js",
+            "bytes": 709,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/gate-qr.svg",
+            "bytes": 1202,
+            "status": 200,
+            "cached": false
+          }
+        ]
+      },
+      "frames": {
+        "frames": 121,
+        "fps": 60.5,
+        "p50": 16.699999999999818,
+        "p95": 16.799999999999955,
+        "p99": 16.800000000000068,
+        "max": 16.800000000000182,
+        "longTasks": 0,
+        "longTaskMax": 0,
+        "longTaskSum": 0
+      }
+    },
+    "dashboard": {
+      "since": 512,
+      "interactiveMs": 308,
+      "ready": true,
+      "paint": {
+        "ttfb": 136.80000000074506,
+        "domContentLoaded": 229.90000000037253,
+        "load": 263.30000000074506,
+        "firstPaint": 504,
+        "firstContentfulPaint": 504
+      },
+      "heap": {
+        "jsHeapUsed": 30149136,
+        "jsHeapTotal": 54263808,
+        "documents": 4,
+        "nodes": 13621,
+        "listeners": 2413
+      },
+      "network": {
+        "requests": 28,
+        "bytes": 1528135,
+        "cacheHits": 0,
+        "cacheHitRate": 0,
+        "ttfbMs": 136.65900000069087,
+        "duplicates": [
+          {
+            "url": "http://localhost:3000/audio/critical-moment.wav",
+            "count": 2
+          }
+        ],
+        "urls": [
+          {
+            "url": "/dashboard",
+            "bytes": 16931,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/media/797e433ab948586e-s.p.08e28id.o-okb.woff2",
+            "bytes": 0,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/media/caa3a2e1cccd8315-s.p.09~u27dqhyhd6.woff2",
+            "bytes": 0,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/%5Broot-of-the-server%5D__0odnt9t._.css",
+            "bytes": 252,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/src_components_0gkybge._.css",
+            "bytes": 3717,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_10z625~._.js",
+            "bytes": 250,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_compiled_next-devtools_index_0553esy.js",
+            "bytes": 252,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_compiled_react-dom_058-ah~._.js",
+            "bytes": 253,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_compiled_react-server-dom-turbopack_0p3wegg._.js",
+            "bytes": 252,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_compiled_0rpq4pf._.js",
+            "bytes": 252,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_client_0fhqo1d._.js",
+            "bytes": 252,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_115brz8._.js",
+            "bytes": 252,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_%40swc_helpers_cjs_0-4ujiy._.js",
+            "bytes": 250,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/_0rqeker._.js",
+            "bytes": 250,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/turbopack-_0p44nws._.js",
+            "bytes": 252,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_0tt2wve._.js",
+            "bytes": 252,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/src_app_layout_tsx_004glpo._.js",
+            "bytes": 250,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_client_components_builtin_global-error_04r3p47.js",
+            "bytes": 249,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/src_0c6lrys._.js",
+            "bytes": 49770,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_0xu.xuv._.js",
+            "bytes": 10715,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/src_app_dashboard_page_tsx_04r3p47._.js",
+            "bytes": 673,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_0yjw1oe._.js",
+            "bytes": 251,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_10mygs7._.js",
+            "bytes": 250,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/turbopack-worker-%5Bclient-fs%5D__next_static_chunks_12ee_mp._.js",
+            "bytes": 0,
+            "status": 0,
+            "cached": false
+          },
+          {
+            "url": "/audio/status-quo.mp3",
+            "bytes": 1423565,
+            "status": 206,
+            "cached": false
+          },
+          {
+            "url": "/audio/eye-of-the-storm.mp3",
+            "bytes": 0,
+            "status": 206,
+            "cached": false
+          },
+          {
+            "url": "/audio/critical-moment.wav",
+            "bytes": 0,
+            "status": 206,
+            "cached": false
+          },
+          {
+            "url": "/audio/critical-moment.wav",
+            "bytes": 18745,
+            "status": 206,
+            "cached": false
+          }
+        ]
+      },
+      "frames": {
+        "frames": 151,
+        "fps": 60.4,
+        "p50": 16.699999999999818,
+        "p95": 16.799999999999955,
+        "p99": 16.800000000000068,
+        "max": 16.800000000000182,
+        "longTasks": 2,
+        "longTaskMax": 81,
+        "longTaskSum": 140
+      }
+    },
+    "console": {
+      "since": 1539,
+      "interactiveMs": 251,
+      "ready": true,
+      "paint": {
+        "ttfb": 68.19999999925494,
+        "domContentLoaded": 130,
+        "load": 0,
+        "firstPaint": 96,
+        "firstContentfulPaint": null
+      },
+      "heap": {
+        "jsHeapUsed": 34877352,
+        "jsHeapTotal": 63602688,
+        "documents": 5,
+        "nodes": 16972,
+        "listeners": 2631
+      },
+      "network": {
+        "requests": 42,
+        "bytes": 672840,
+        "cacheHits": 0,
+        "cacheHitRate": 0,
+        "ttfbMs": 183.922000000166,
+        "duplicates": [
+          {
+            "url": "http://localhost:3000/_next/static/chunks/turbopack-worker-%5Bclient-fs%5D__next_static_chunks_12ee_mp._.js",
+            "count": 2
+          },
+          {
+            "url": "http://localhost:3000/audio/critical-moment.wav",
+            "count": 2
+          }
+        ],
+        "urls": [
+          {
+            "url": "/console?s=singapore-importation-2027",
+            "bytes": 16245,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/media/797e433ab948586e-s.p.08e28id.o-okb.woff2",
+            "bytes": 0,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/media/caa3a2e1cccd8315-s.p.09~u27dqhyhd6.woff2",
+            "bytes": 0,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/%5Broot-of-the-server%5D__0odnt9t._.css",
+            "bytes": 252,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/src_components_093iwb~._.css",
+            "bytes": 4279,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_10z625~._.js",
+            "bytes": 250,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_compiled_next-devtools_index_0553esy.js",
+            "bytes": 252,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_compiled_react-dom_058-ah~._.js",
+            "bytes": 253,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_compiled_react-server-dom-turbopack_0p3wegg._.js",
+            "bytes": 252,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_compiled_0rpq4pf._.js",
+            "bytes": 252,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_client_0fhqo1d._.js",
+            "bytes": 252,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_115brz8._.js",
+            "bytes": 252,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_%40swc_helpers_cjs_0-4ujiy._.js",
+            "bytes": 250,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/_0rqeker._.js",
+            "bytes": 250,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/turbopack-_0p44nws._.js",
+            "bytes": 252,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_0tt2wve._.js",
+            "bytes": 252,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/src_app_layout_tsx_004glpo._.js",
+            "bytes": 250,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_client_components_builtin_global-error_04r3p47.js",
+            "bytes": 249,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/src_components_preparedness_PreparednessMap_tsx_0j7d9l7._.js",
+            "bytes": 1295,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/src_components_041as.3._.js",
+            "bytes": 72666,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/src_lib_0~ix3di._.js",
+            "bytes": 106702,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_0kd8cah._.js",
+            "bytes": 12569,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/src_app_console_page_tsx_04r3p47._.js",
+            "bytes": 803,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_0yjw1oe._.js",
+            "bytes": 251,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_10mygs7._.js",
+            "bytes": 250,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/0/0/0",
+            "bytes": 8316,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/turbopack-worker-%5Bclient-fs%5D__next_static_chunks_12ee_mp._.js",
+            "bytes": 0,
+            "status": 0,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_maplibre-gl_dist_maplibre-gl_0_o_lx4.css",
+            "bytes": 10735,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_maplibre-gl_dist_maplibre-gl_0~2apm8.js",
+            "bytes": 1006,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/src_03fxl05._.js",
+            "bytes": 70990,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/src_components_preparedness_PreparednessMap_tsx_0lepq7u._.js",
+            "bytes": 720,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/audio/status-quo.mp3",
+            "bytes": 486,
+            "status": 206,
+            "cached": false
+          },
+          {
+            "url": "/audio/eye-of-the-storm.mp3",
+            "bytes": 0,
+            "status": 206,
+            "cached": false
+          },
+          {
+            "url": "/audio/critical-moment.wav",
+            "bytes": 0,
+            "status": 206,
+            "cached": false
+          },
+          {
+            "url": "/__nextjs_original-stack-frames",
+            "bytes": 1576,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/__nextjs_font/geist-latin.woff2",
+            "bytes": 28578,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/audio/critical-moment.wav",
+            "bytes": 486,
+            "status": 206,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_maplibre-gl_dist_maplibre-gl_0.x4rah.js",
+            "bytes": 330752,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_maplibre-gl_dist_maplibre-gl_0kxoeqh.js",
+            "bytes": 617,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/data/geo/label-countries.json",
+            "bytes": 0,
+            "status": 0,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/turbopack-worker-%5Bclient-fs%5D__next_static_chunks_12ee_mp._.js",
+            "bytes": 0,
+            "status": 0,
+            "cached": false
+          },
+          {
+            "url": "https://tiles.openfreemap.org/planet",
+            "bytes": 0,
+            "status": 0,
+            "cached": false
+          }
+        ]
+      }
+    },
+    "scenario": {
+      "beginFound": true,
+      "beginMs": 1655,
+      "frames": {
+        "frames": 241,
+        "fps": 60.25,
+        "p50": 16.699999999999818,
+        "p95": 16.799999999999272,
+        "p99": 16.800000000000182,
+        "max": 16.800000000000182,
+        "longTasks": 6,
+        "longTaskMax": 1263,
+        "longTaskSum": 2323
+      },
+      "heap": {
+        "jsHeapUsed": 137140408,
+        "jsHeapTotal": 190218240,
+        "documents": 4,
+        "nodes": 16290,
+        "listeners": 3402
+      }
+    },
+    "systemsDemo": {
+      "since": 2761,
+      "interactiveMs": 83,
+      "ready": true,
+      "paint": {
+        "ttfb": 67.20000000018626,
+        "domContentLoaded": 93.80000000074506,
+        "load": 122,
+        "firstPaint": 116,
+        "firstContentfulPaint": 116
+      },
+      "heap": {
+        "jsHeapUsed": 128489852,
+        "jsHeapTotal": 193626112,
+        "documents": 6,
+        "nodes": 16545,
+        "listeners": 4064
+      },
+      "network": {
+        "requests": 23,
+        "bytes": 25888,
+        "cacheHits": 0,
+        "cacheHitRate": 0,
+        "ttfbMs": 66.80300000061834,
+        "duplicates": [],
+        "urls": [
+          {
+            "url": "/dev/systems",
+            "bytes": 6214,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/media/797e433ab948586e-s.p.08e28id.o-okb.woff2",
+            "bytes": 0,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/media/caa3a2e1cccd8315-s.p.09~u27dqhyhd6.woff2",
+            "bytes": 0,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/%5Broot-of-the-server%5D__0odnt9t._.css",
+            "bytes": 252,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/src_styles_systems_0dektv8.css",
+            "bytes": 1142,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_10z625~._.js",
+            "bytes": 250,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_compiled_next-devtools_index_0553esy.js",
+            "bytes": 252,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_compiled_react-dom_058-ah~._.js",
+            "bytes": 253,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_compiled_react-server-dom-turbopack_0p3wegg._.js",
+            "bytes": 252,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_compiled_0rpq4pf._.js",
+            "bytes": 252,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_client_0fhqo1d._.js",
+            "bytes": 252,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_115brz8._.js",
+            "bytes": 252,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_%40swc_helpers_cjs_0-4ujiy._.js",
+            "bytes": 250,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/_0rqeker._.js",
+            "bytes": 250,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/turbopack-_0p44nws._.js",
+            "bytes": 252,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_0tt2wve._.js",
+            "bytes": 252,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/src_app_layout_tsx_004glpo._.js",
+            "bytes": 250,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/_0sshqsx._.js",
+            "bytes": 13888,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/src_app_dev_systems_page_tsx_04r3p47._.js",
+            "bytes": 625,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_client_components_builtin_global-error_04r3p47.js",
+            "bytes": 249,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_0yjw1oe._.js",
+            "bytes": 251,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_10mygs7._.js",
+            "bytes": 250,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/__nextjs_font/geist-latin.woff2",
+            "bytes": 0,
+            "status": 200,
+            "cached": false
+          }
+        ]
+      },
+      "frames": {
+        "frames": 151,
+        "fps": 60.4,
+        "p50": 16.699999999999818,
+        "p95": 16.799999999999955,
+        "p99": 16.800000000000182,
+        "max": 16.800000000000182,
+        "longTasks": 0,
+        "longTaskMax": 0,
+        "longTaskSum": 0
+      },
+      "boardMs": 0.599999999627471
+    },
+    "systemsLive": {
+      "since": 3133,
+      "interactiveMs": 237,
+      "ready": true,
+      "paint": {
+        "ttfb": 70.59999999962747,
+        "domContentLoaded": 88.5,
+        "load": 133.09999999962747,
+        "firstPaint": 96,
+        "firstContentfulPaint": 96
+      },
+      "heap": {
+        "jsHeapUsed": 94832596,
+        "jsHeapTotal": 179470336,
+        "documents": 7,
+        "nodes": 16736,
+        "listeners": 3846
+      },
+      "network": {
+        "requests": 26,
+        "bytes": 169444,
+        "cacheHits": 0,
+        "cacheHitRate": 0,
+        "ttfbMs": 70.77900000058435,
+        "duplicates": [],
+        "urls": [
+          {
+            "url": "/systems",
+            "bytes": 5708,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/media/797e433ab948586e-s.p.08e28id.o-okb.woff2",
+            "bytes": 0,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/media/caa3a2e1cccd8315-s.p.09~u27dqhyhd6.woff2",
+            "bytes": 0,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/%5Broot-of-the-server%5D__0odnt9t._.css",
+            "bytes": 252,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/src_styles_systems_0dektv8.css",
+            "bytes": 250,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_10z625~._.js",
+            "bytes": 250,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_compiled_next-devtools_index_0553esy.js",
+            "bytes": 252,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_compiled_react-dom_058-ah~._.js",
+            "bytes": 253,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_compiled_react-server-dom-turbopack_0p3wegg._.js",
+            "bytes": 252,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_compiled_0rpq4pf._.js",
+            "bytes": 252,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_client_0fhqo1d._.js",
+            "bytes": 252,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_115brz8._.js",
+            "bytes": 252,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_%40swc_helpers_cjs_0-4ujiy._.js",
+            "bytes": 250,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/_0rqeker._.js",
+            "bytes": 250,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/turbopack-_0p44nws._.js",
+            "bytes": 252,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_0tt2wve._.js",
+            "bytes": 252,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/src_app_layout_tsx_004glpo._.js",
+            "bytes": 250,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/_04y14yf._.js",
+            "bytes": 15631,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/src_app_systems_page_tsx_04r3p47._.js",
+            "bytes": 625,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_client_components_builtin_global-error_04r3p47.js",
+            "bytes": 249,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_0yjw1oe._.js",
+            "bytes": 251,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_10mygs7._.js",
+            "bytes": 250,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/__nextjs_font/geist-latin.woff2",
+            "bytes": 0,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/data/population/grid.json",
+            "bytes": 138409,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/data/population/routes.json",
+            "bytes": 4802,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/turbopack-worker-%5Bclient-fs%5D__next_static_chunks_12ee_mp._.js",
+            "bytes": 0,
+            "status": 0,
+            "cached": false
+          }
+        ]
+      },
+      "frames": {
+        "frames": 151,
+        "fps": 60.4,
+        "p50": 16.699999999999818,
+        "p95": 16.700000000000273,
+        "p99": 16.800000000000182,
+        "max": 16.800000000000182,
+        "longTasks": 0,
+        "longTaskMax": 0,
+        "longTaskSum": 0
+      },
+      "boardMs": 0.40000000037252903
+    }
+  },
+  "warm": {
+    "gate": {
+      "since": 3541,
+      "interactiveMs": 459,
+      "ready": true,
+      "paint": {
+        "ttfb": 291.09999999962747,
+        "domContentLoaded": 335.5,
+        "load": 365.19999999925494,
+        "firstPaint": 312,
+        "firstContentfulPaint": 344
+      },
+      "heap": {
+        "jsHeapUsed": 100698388,
+        "jsHeapTotal": 181829632,
+        "documents": 9,
+        "nodes": 30046,
+        "listeners": 5662
+      },
+      "network": {
+        "requests": 30,
+        "bytes": 22928,
+        "cacheHits": 0,
+        "cacheHitRate": 0,
+        "ttfbMs": 168.19699999996374,
+        "duplicates": [
+          {
+            "url": "http://localhost:3000/audio/critical-moment.wav",
+            "count": 3
+          }
+        ],
+        "urls": [
+          {
+            "url": "/dashboard",
+            "bytes": 16933,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/media/797e433ab948586e-s.p.08e28id.o-okb.woff2",
+            "bytes": 0,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/media/caa3a2e1cccd8315-s.p.09~u27dqhyhd6.woff2",
+            "bytes": 0,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/%5Broot-of-the-server%5D__0odnt9t._.css",
+            "bytes": 252,
+            "status": 304,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/src_components_0gkybge._.css",
+            "bytes": 251,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_10z625~._.js",
+            "bytes": 250,
+            "status": 304,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_compiled_next-devtools_index_0553esy.js",
+            "bytes": 252,
+            "status": 304,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_compiled_react-dom_058-ah~._.js",
+            "bytes": 253,
+            "status": 304,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_compiled_react-server-dom-turbopack_0p3wegg._.js",
+            "bytes": 252,
+            "status": 304,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_compiled_0rpq4pf._.js",
+            "bytes": 252,
+            "status": 304,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_client_0fhqo1d._.js",
+            "bytes": 252,
+            "status": 304,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_115brz8._.js",
+            "bytes": 252,
+            "status": 304,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_%40swc_helpers_cjs_0-4ujiy._.js",
+            "bytes": 250,
+            "status": 304,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/_0rqeker._.js",
+            "bytes": 250,
+            "status": 304,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/turbopack-_0p44nws._.js",
+            "bytes": 252,
+            "status": 304,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_0tt2wve._.js",
+            "bytes": 252,
+            "status": 304,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/src_app_layout_tsx_004glpo._.js",
+            "bytes": 250,
+            "status": 304,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_client_components_builtin_global-error_04r3p47.js",
+            "bytes": 249,
+            "status": 304,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/src_0c6lrys._.js",
+            "bytes": 252,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_0xu.xuv._.js",
+            "bytes": 251,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/src_app_dashboard_page_tsx_04r3p47._.js",
+            "bytes": 250,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_0yjw1oe._.js",
+            "bytes": 251,
+            "status": 304,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_10mygs7._.js",
+            "bytes": 250,
+            "status": 304,
+            "cached": false
+          },
+          {
+            "url": "/__nextjs_font/geist-latin.woff2",
+            "bytes": 0,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/turbopack-worker-%5Bclient-fs%5D__next_static_chunks_12ee_mp._.js",
+            "bytes": 0,
+            "status": 0,
+            "cached": false
+          },
+          {
+            "url": "/audio/status-quo.mp3",
+            "bytes": 486,
+            "status": 206,
+            "cached": false
+          },
+          {
+            "url": "/audio/eye-of-the-storm.mp3",
+            "bytes": 0,
+            "status": 206,
+            "cached": false
+          },
+          {
+            "url": "/audio/critical-moment.wav",
+            "bytes": 0,
+            "status": 206,
+            "cached": false
+          },
+          {
+            "url": "/audio/critical-moment.wav",
+            "bytes": 486,
+            "status": 206,
+            "cached": false
+          },
+          {
+            "url": "/audio/critical-moment.wav",
+            "bytes": 0,
+            "status": 206,
+            "cached": false
+          }
+        ]
+      }
+    },
+    "dashboard": {
+      "since": 4550,
+      "interactiveMs": 317,
+      "ready": true,
+      "paint": {
+        "ttfb": 146.20000000018626,
+        "domContentLoaded": 234,
+        "load": 238,
+        "firstPaint": 172,
+        "firstContentfulPaint": 224
+      },
+      "heap": {
+        "jsHeapUsed": 101791476,
+        "jsHeapTotal": 172130304,
+        "documents": 8,
+        "nodes": 43323,
+        "listeners": 5032
+      },
+      "network": {
+        "requests": 29,
+        "bytes": 22926,
+        "cacheHits": 0,
+        "cacheHitRate": 0,
+        "ttfbMs": 146.15299999968556,
+        "duplicates": [
+          {
+            "url": "http://localhost:3000/audio/critical-moment.wav",
+            "count": 2
+          }
+        ],
+        "urls": [
+          {
+            "url": "/dashboard",
+            "bytes": 16931,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/media/797e433ab948586e-s.p.08e28id.o-okb.woff2",
+            "bytes": 0,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/media/caa3a2e1cccd8315-s.p.09~u27dqhyhd6.woff2",
+            "bytes": 0,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/%5Broot-of-the-server%5D__0odnt9t._.css",
+            "bytes": 252,
+            "status": 304,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/src_components_0gkybge._.css",
+            "bytes": 251,
+            "status": 304,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_10z625~._.js",
+            "bytes": 250,
+            "status": 304,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_compiled_next-devtools_index_0553esy.js",
+            "bytes": 252,
+            "status": 304,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_compiled_react-dom_058-ah~._.js",
+            "bytes": 253,
+            "status": 304,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_compiled_react-server-dom-turbopack_0p3wegg._.js",
+            "bytes": 252,
+            "status": 304,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_compiled_0rpq4pf._.js",
+            "bytes": 252,
+            "status": 304,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_client_0fhqo1d._.js",
+            "bytes": 252,
+            "status": 304,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_115brz8._.js",
+            "bytes": 252,
+            "status": 304,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_%40swc_helpers_cjs_0-4ujiy._.js",
+            "bytes": 250,
+            "status": 304,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/_0rqeker._.js",
+            "bytes": 250,
+            "status": 304,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/turbopack-_0p44nws._.js",
+            "bytes": 252,
+            "status": 304,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_0tt2wve._.js",
+            "bytes": 252,
+            "status": 304,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/src_app_layout_tsx_004glpo._.js",
+            "bytes": 250,
+            "status": 304,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_client_components_builtin_global-error_04r3p47.js",
+            "bytes": 249,
+            "status": 304,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/src_0c6lrys._.js",
+            "bytes": 252,
+            "status": 304,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_0xu.xuv._.js",
+            "bytes": 251,
+            "status": 304,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/src_app_dashboard_page_tsx_04r3p47._.js",
+            "bytes": 250,
+            "status": 304,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_0yjw1oe._.js",
+            "bytes": 251,
+            "status": 304,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_10mygs7._.js",
+            "bytes": 250,
+            "status": 304,
+            "cached": false
+          },
+          {
+            "url": "/__nextjs_font/geist-latin.woff2",
+            "bytes": 0,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/turbopack-worker-%5Bclient-fs%5D__next_static_chunks_12ee_mp._.js",
+            "bytes": 0,
+            "status": 0,
+            "cached": false
+          },
+          {
+            "url": "/audio/status-quo.mp3",
+            "bytes": 486,
+            "status": 206,
+            "cached": false
+          },
+          {
+            "url": "/audio/eye-of-the-storm.mp3",
+            "bytes": 0,
+            "status": 206,
+            "cached": false
+          },
+          {
+            "url": "/audio/critical-moment.wav",
+            "bytes": 0,
+            "status": 206,
+            "cached": false
+          },
+          {
+            "url": "/audio/critical-moment.wav",
+            "bytes": 486,
+            "status": 206,
+            "cached": false
+          }
+        ]
+      }
+    },
+    "console": {
+      "since": 5504,
+      "interactiveMs": 277,
+      "ready": true,
+      "paint": {
+        "ttfb": 108.90000000037253,
+        "domContentLoaded": 146.20000000018626,
+        "load": 206.90000000037253,
+        "firstPaint": 136,
+        "firstContentfulPaint": 164
+      },
+      "heap": {
+        "jsHeapUsed": 138828232,
+        "jsHeapTotal": 204013568,
+        "documents": 10,
+        "nodes": 46328,
+        "listeners": 6072
+      },
+      "network": {
+        "requests": 45,
+        "bytes": 27164,
+        "cacheHits": 2,
+        "cacheHitRate": 0.044444444444444446,
+        "ttfbMs": 108.05400000026566,
+        "duplicates": [
+          {
+            "url": "http://localhost:3000/_next/static/chunks/turbopack-worker-%5Bclient-fs%5D__next_static_chunks_12ee_mp._.js",
+            "count": 3
+          },
+          {
+            "url": "http://localhost:3000/audio/critical-moment.wav",
+            "count": 2
+          },
+          {
+            "url": "http://localhost:3000/__nextjs_original-stack-frames",
+            "count": 2
+          }
+        ],
+        "urls": [
+          {
+            "url": "/console?s=singapore-importation-2027",
+            "bytes": 16245,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/media/797e433ab948586e-s.p.08e28id.o-okb.woff2",
+            "bytes": 0,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/media/caa3a2e1cccd8315-s.p.09~u27dqhyhd6.woff2",
+            "bytes": 0,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/%5Broot-of-the-server%5D__0odnt9t._.css",
+            "bytes": 252,
+            "status": 304,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/src_components_093iwb~._.css",
+            "bytes": 251,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_10z625~._.js",
+            "bytes": 250,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_compiled_next-devtools_index_0553esy.js",
+            "bytes": 252,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_compiled_react-dom_058-ah~._.js",
+            "bytes": 253,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_compiled_react-server-dom-turbopack_0p3wegg._.js",
+            "bytes": 252,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_compiled_0rpq4pf._.js",
+            "bytes": 252,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_client_0fhqo1d._.js",
+            "bytes": 252,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_115brz8._.js",
+            "bytes": 252,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_%40swc_helpers_cjs_0-4ujiy._.js",
+            "bytes": 250,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/_0rqeker._.js",
+            "bytes": 250,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/turbopack-_0p44nws._.js",
+            "bytes": 252,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_0tt2wve._.js",
+            "bytes": 252,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/src_app_layout_tsx_004glpo._.js",
+            "bytes": 250,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_client_components_builtin_global-error_04r3p47.js",
+            "bytes": 249,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/src_components_preparedness_PreparednessMap_tsx_0j7d9l7._.js",
+            "bytes": 250,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/src_components_041as.3._.js",
+            "bytes": 252,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/src_lib_0~ix3di._.js",
+            "bytes": 252,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_next_dist_0kd8cah._.js",
+            "bytes": 251,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/src_app_console_page_tsx_04r3p47._.js",
+            "bytes": 250,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/0/0/0",
+            "bytes": 0,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_0yjw1oe._.js",
+            "bytes": 251,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_10mygs7._.js",
+            "bytes": 250,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/__nextjs_font/geist-latin.woff2",
+            "bytes": 0,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/turbopack-worker-%5Bclient-fs%5D__next_static_chunks_12ee_mp._.js",
+            "bytes": 0,
+            "status": 0,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_maplibre-gl_dist_maplibre-gl_0_o_lx4.css",
+            "bytes": 252,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_maplibre-gl_dist_maplibre-gl_0~2apm8.js",
+            "bytes": 250,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/src_03fxl05._.js",
+            "bytes": 252,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/src_components_preparedness_PreparednessMap_tsx_0lepq7u._.js",
+            "bytes": 250,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/audio/status-quo.mp3",
+            "bytes": 486,
+            "status": 206,
+            "cached": false
+          },
+          {
+            "url": "/audio/eye-of-the-storm.mp3",
+            "bytes": 0,
+            "status": 206,
+            "cached": false
+          },
+          {
+            "url": "/audio/critical-moment.wav",
+            "bytes": 0,
+            "status": 206,
+            "cached": false
+          },
+          {
+            "url": "/__nextjs_original-stack-frames",
+            "bytes": 1576,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/audio/critical-moment.wav",
+            "bytes": 486,
+            "status": 206,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_maplibre-gl_dist_maplibre-gl_0.x4rah.js",
+            "bytes": 253,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/node_modules_maplibre-gl_dist_maplibre-gl_0kxoeqh.js",
+            "bytes": 250,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/data/geo/label-countries.json",
+            "bytes": 243,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "/_next/static/chunks/turbopack-worker-%5Bclient-fs%5D__next_static_chunks_12ee_mp._.js",
+            "bytes": 0,
+            "status": 0,
+            "cached": false
+          },
+          {
+            "url": "https://tiles.openfreemap.org/planet",
+            "bytes": 0,
+            "status": 200,
+            "cached": true
+          },
+          {
+            "url": "/__nextjs_original-stack-frames",
+            "bytes": 1096,
+            "status": 200,
+            "cached": false
+          },
+          {
+            "url": "https://demotiles.maplibre.org/font/Noto%20Sans%20Regular/0-255.pbf",
+            "bytes": 0,
+            "status": 200,
+            "cached": true
+          },
+          {
+            "url": "/_next/static/chunks/turbopack-worker-%5Bclient-fs%5D__next_static_chunks_12ee_mp._.js",
+            "bytes": 0,
+            "status": 0,
+            "cached": false
+          }
+        ]
+      },
+      "frames": {
+        "frames": 178,
+        "fps": 59.333333333333336,
+        "p50": 16.699999999999818,
+        "p95": 16.799999999999727,
+        "p99": 33.299999999999955,
+        "max": 66.70000000000005,
+        "longTasks": 3,
+        "longTaskMax": 130,
+        "longTaskSum": 244
+      }
+    }
+  },
+  "runtime": {
+    "consoleHud": "60 fps   16.6 ms   worst 16.7 ms\ndraws 0   gpu 0 MB   holo 0.0 ms\ntiles 0   loading 0\nGLOBE  blend 1.00   19113 km\n1 dot = 1,000,000 people"
+  },
+  "memory": {
+    "leaveScenario": {
+      "beforeLeave": {
+        "jsHeapUsed": 229385164,
+        "jsHeapTotal": 283099136,
+        "documents": 10,
+        "nodes": 46329,
+        "listeners": 6325
+      },
+      "afterLeave": {
+        "jsHeapUsed": 147795232,
+        "jsHeapTotal": 152731648,
+        "documents": 8,
+        "nodes": 45988,
+        "listeners": 6387
+      }
+    },
+    "shortSeries": [
+      {
+        "t": 0,
+        "jsHeapUsed": 203005436,
+        "jsHeapTotal": 253820928,
+        "documents": 10,
+        "nodes": 48993,
+        "listeners": 7500
+      },
+      {
+        "t": 5,
+        "jsHeapUsed": 254151616,
+        "jsHeapTotal": 317112320,
+        "documents": 8,
+        "nodes": 48952,
+        "listeners": 6142
+      },
+      {
+        "t": 10,
+        "jsHeapUsed": 197729932,
+        "jsHeapTotal": 201392128,
+        "documents": 7,
+        "nodes": 35653,
+        "listeners": 5995
+      },
+      {
+        "t": 15,
+        "jsHeapUsed": 197871820,
+        "jsHeapTotal": 201392128,
+        "documents": 7,
+        "nodes": 35653,
+        "listeners": 5995
+      },
+      {
+        "t": 20,
+        "jsHeapUsed": 198033248,
+        "jsHeapTotal": 201916416,
+        "documents": 7,
+        "nodes": 35653,
+        "listeners": 5995
+      },
+      {
+        "t": 25,
+        "jsHeapUsed": 198194060,
+        "jsHeapTotal": 201916416,
+        "documents": 7,
+        "nodes": 35653,
+        "listeners": 5995
+      }
+    ]
+  },
+  "notes": []
+}

@@ -1,0 +1,198 @@
+{
+  "measuredAt": "2026-12-22T17:33:28.819Z",
+  "routes": [
+    {
+      "route": "/",
+      "status": 200,
+      "htmlBytes": 12712,
+      "assets": 12,
+      "bytes": 712837,
+      "gzip": 207606,
+      "missing": []
+    },
+    {
+      "route": "/dashboard",
+      "status": 307,
+      "htmlBytes": 9285,
+      "assets": 9,
+      "bytes": 705695,
+      "gzip": 199699,
+      "missing": []
+    },
+    {
+      "route": "/console",
+      "status": 307,
+      "htmlBytes": 9231,
+      "assets": 9,
+      "bytes": 705695,
+      "gzip": 199699,
+      "missing": []
+    },
+    {
+      "route": "/dev/systems",
+      "status": 200,
+      "htmlBytes": 12358,
+      "assets": 11,
+      "bytes": 690011,
+      "gzip": 200198,
+      "missing": []
+    },
+    {
+      "route": "/systems",
+      "status": 200,
+      "htmlBytes": 10457,
+      "assets": 11,
+      "bytes": 692959,
+      "gzip": 201061,
+      "missing": []
+    },
+    {
+      "route": "/dev/efficiency",
+      "status": 200,
+      "htmlBytes": 31513,
+      "assets": 10,
+      "bytes": 683067,
+      "gzip": 196098,
+      "missing": []
+    },
+    {
+      "route": "/preparedness",
+      "status": 307,
+      "htmlBytes": 8975,
+      "assets": 8,
+      "bytes": 674273,
+      "gzip": 193511,
+      "missing": []
+    }
+  ],
+  "largest": [
+    {
+      "name": "05f6971a.c9b48d819056fd49.js",
+      "bytes": 1032092,
+      "gzip": 274037,
+      "tags": [
+        "maplibre"
+      ]
+    },
+    {
+      "name": "b536a0f1.d593ecf914660e84.js",
+      "bytes": 347363,
+      "gzip": 83325,
+      "tags": []
+    },
+    {
+      "name": "3794-418f6b9f85b7d0dd.js",
+      "bytes": 222191,
+      "gzip": 60799,
+      "tags": []
+    },
+    {
+      "name": "2791-626cc805bf8c10d8.js",
+      "bytes": 212568,
+      "gzip": 69385,
+      "tags": []
+    },
+    {
+      "name": "4bd1b696-c2f6e0877b6c10aa.js",
+      "bytes": 199865,
+      "gzip": 62877,
+      "tags": [
+        "react-dom"
+      ]
+    },
+    {
+      "name": "framework-d1de002210ddaaef.js",
+      "bytes": 189679,
+      "gzip": 59821,
+      "tags": [
+        "react-dom"
+      ]
+    },
+    {
+      "name": "bd904a5c.db9cff98fd1319cc.js",
+      "bytes": 184238,
+      "gzip": 50146,
+      "tags": []
+    },
+    {
+      "name": "main-92b1f0b1e0eea5b7.js",
+      "bytes": 137642,
+      "gzip": 39665,
+      "tags": []
+    },
+    {
+      "name": "9964.8f909e31da1d5f55.js",
+      "bytes": 119486,
+      "gzip": 39420,
+      "tags": [
+        "maplibre"
+      ]
+    },
+    {
+      "name": "polyfills-42372ed130431b0a.js",
+      "bytes": 112594,
+      "gzip": 39627,
+      "tags": []
+    },
+    {
+      "name": "2734-bd6d66b3a9452ef8.js",
+      "bytes": 66435,
+      "gzip": 22905,
+      "tags": []
+    },
+    {
+      "name": "936.734eeae1465ad575.js",
+      "bytes": 52144,
+      "gzip": 17230,
+      "tags": []
+    },
+    {
+      "name": "6182.15c88637df15f109.js",
+      "bytes": 21776,
+      "gzip": 7218,
+      "tags": []
+    },
+    {
+      "name": "2668.4b9476d2a95b7e76.js",
+      "bytes": 18452,
+      "gzip": 7743,
+      "tags": []
+    },
+    {
+      "name": "1751-135a16c647169f31.js",
+      "bytes": 17197,
+      "gzip": 5456,
+      "tags": []
+    },
+    {
+      "name": "9585-c66f36fc9ef8ab5d.js",
+      "bytes": 13956,
+      "gzip": 6830,
+      "tags": []
+    },
+    {
+      "name": "9201-5ce75e84a581fb47.js",
+      "bytes": 11278,
+      "gzip": 4576,
+      "tags": []
+    },
+    {
+      "name": "3996-4b55752f2a9eb3e5.js",
+      "bytes": 8750,
+      "gzip": 2918,
+      "tags": []
+    },
+    {
+      "name": "8500-3953cc33eeceb44e.js",
+      "bytes": 8698,
+      "gzip": 3531,
+      "tags": []
+    },
+    {
+      "name": "webpack-11c97de9bef2414a.js",
+      "bytes": 5250,
+      "gzip": 2568,
+      "tags": []
+    }
+  ]
+}

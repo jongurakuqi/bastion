@@ -1,0 +1,1905 @@
+{
+  "measuredAt": "2026-12-22T18:26:48.911Z",
+  "device": "headless Chrome on this Mac, pointer and touch emulation",
+  "surfaces": {
+    "gateDesktop": {
+      "openMs": 97,
+      "targets": {
+        "count": 586,
+        "under44": 305,
+        "smallest": [
+          {
+            "label": "INPUT",
+            "tag": "input",
+            "w": 16,
+            "h": 16,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "INPUT",
+            "tag": "input",
+            "w": 186,
+            "h": 19.5,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Bastion home",
+            "tag": "a",
+            "w": 120,
+            "h": 21,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Save Singapore Importation Drill",
+            "tag": "button",
+            "w": 28,
+            "h": 28,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Save Munich Winter Surge",
+            "tag": "button",
+            "w": 28,
+            "h": 28,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Save London Mass-Gathering Drill",
+            "tag": "button",
+            "w": 28,
+            "h": 28,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Save COVID-19 in Lombardy",
+            "tag": "button",
+            "w": 28,
+            "h": 28,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Save Pneumonic Plague, Madagascar",
+            "tag": "button",
+            "w": 28,
+            "h": 28,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Save West Africa Ebola",
+            "tag": "button",
+            "w": 28,
+            "h": 28,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Save Cholera in Haiti",
+            "tag": "button",
+            "w": 28,
+            "h": 28,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Save H1N1 Emergence",
+            "tag": "button",
+            "w": 28,
+            "h": 28,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Save SARS in Toronto",
+            "tag": "button",
+            "w": 28,
+            "h": 28,
+            "under44": true,
+            "touchAction": "auto"
+          }
+        ],
+        "samples": [
+          {
+            "label": "Bastion home",
+            "tag": "a",
+            "w": 120,
+            "h": 21,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "C3",
+            "tag": "a",
+            "w": 48.8,
+            "h": 36,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Music off",
+            "tag": "button",
+            "w": 90.3,
+            "h": 36,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Switch to light mode",
+            "tag": "button",
+            "w": 36,
+            "h": 36,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Account settings",
+            "tag": "a",
+            "w": 36,
+            "h": 36,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Featured 281",
+            "tag": "button",
+            "w": 115.2,
+            "h": 40,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Historical 8",
+            "tag": "button",
+            "w": 106,
+            "h": 40,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Hypothetical 273",
+            "tag": "button",
+            "w": 141.9,
+            "h": 40,
+            "under44": true,
+            "touchAction": "auto"
+          }
+        ]
+      },
+      "surface": {
+        "body": {
+          "selector": "body",
+          "touchAction": "manipulation",
+          "cursor": "auto",
+          "w": 1440,
+          "h": 900
+        },
+        "canvas": {
+          "selector": "canvas",
+          "touchAction": "none",
+          "cursor": "grab",
+          "w": 327,
+          "h": 327
+        },
+        "map": {
+          "selector": ".maplibregl-canvas, .maplibregl-canvas-container, canvas",
+          "touchAction": "none",
+          "cursor": "grab",
+          "w": 327,
+          "h": 327
+        },
+        "list": {
+          "selector": "[aria-label='Scenario library'], main, .systems-board",
+          "touchAction": "auto",
+          "cursor": "auto",
+          "w": 1440,
+          "h": 20436
+        },
+        "vibrate": true,
+        "vibrateResult": false,
+        "maxTouchPoints": 0,
+        "coarse": false,
+        "hover": true
+      },
+      "press": {
+        "ok": true,
+        "handlerMs": 143.2000000011176,
+        "changedInHandler": false,
+        "before": "none|1|dashboard-module___vDUZq__pill",
+        "after": "none|1|dashboard-module___vDUZq__pill"
+      }
+    },
+    "dashboardDesktop": {
+      "openMs": 71,
+      "targets": {
+        "count": 586,
+        "under44": 305,
+        "smallest": [
+          {
+            "label": "INPUT",
+            "tag": "input",
+            "w": 16,
+            "h": 16,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "INPUT",
+            "tag": "input",
+            "w": 186,
+            "h": 19.5,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Bastion home",
+            "tag": "a",
+            "w": 120,
+            "h": 21,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Save Singapore Importation Drill",
+            "tag": "button",
+            "w": 28,
+            "h": 28,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Save Munich Winter Surge",
+            "tag": "button",
+            "w": 28,
+            "h": 28,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Save London Mass-Gathering Drill",
+            "tag": "button",
+            "w": 28,
+            "h": 28,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Save COVID-19 in Lombardy",
+            "tag": "button",
+            "w": 28,
+            "h": 28,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Save Pneumonic Plague, Madagascar",
+            "tag": "button",
+            "w": 28,
+            "h": 28,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Save West Africa Ebola",
+            "tag": "button",
+            "w": 28,
+            "h": 28,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Save Cholera in Haiti",
+            "tag": "button",
+            "w": 28,
+            "h": 28,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Save H1N1 Emergence",
+            "tag": "button",
+            "w": 28,
+            "h": 28,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Save SARS in Toronto",
+            "tag": "button",
+            "w": 28,
+            "h": 28,
+            "under44": true,
+            "touchAction": "auto"
+          }
+        ],
+        "samples": [
+          {
+            "label": "Bastion home",
+            "tag": "a",
+            "w": 120,
+            "h": 21,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "C3",
+            "tag": "a",
+            "w": 48.8,
+            "h": 36,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Music off",
+            "tag": "button",
+            "w": 90.3,
+            "h": 36,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Switch to light mode",
+            "tag": "button",
+            "w": 36,
+            "h": 36,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Account settings",
+            "tag": "a",
+            "w": 36,
+            "h": 36,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Featured 281",
+            "tag": "button",
+            "w": 115.2,
+            "h": 40,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Historical 8",
+            "tag": "button",
+            "w": 106,
+            "h": 40,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Hypothetical 273",
+            "tag": "button",
+            "w": 141.9,
+            "h": 40,
+            "under44": true,
+            "touchAction": "auto"
+          }
+        ]
+      },
+      "surface": {
+        "body": {
+          "selector": "body",
+          "touchAction": "manipulation",
+          "cursor": "auto",
+          "w": 1440,
+          "h": 900
+        },
+        "canvas": {
+          "selector": "canvas",
+          "touchAction": "none",
+          "cursor": "grab",
+          "w": 327,
+          "h": 327
+        },
+        "map": {
+          "selector": ".maplibregl-canvas, .maplibregl-canvas-container, canvas",
+          "touchAction": "none",
+          "cursor": "grab",
+          "w": 327,
+          "h": 327
+        },
+        "list": {
+          "selector": "[aria-label='Scenario library'], main, .systems-board",
+          "touchAction": "auto",
+          "cursor": "auto",
+          "w": 1440,
+          "h": 20436
+        },
+        "vibrate": true,
+        "vibrateResult": false,
+        "maxTouchPoints": 0,
+        "coarse": false,
+        "hover": true
+      },
+      "press": {
+        "ok": true,
+        "handlerMs": 101.19999999925494,
+        "changedInHandler": false,
+        "before": "none|1|dashboard-module___vDUZq__pill",
+        "after": "none|1|dashboard-module___vDUZq__pill"
+      }
+    },
+    "consoleDesktop": {
+      "openMs": 70,
+      "targets": {
+        "count": 54,
+        "under44": 44,
+        "smallest": [
+          {
+            "label": "Collapse People",
+            "tag": "button",
+            "w": 37,
+            "h": 18,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Collapse Map layers",
+            "tag": "button",
+            "w": 37,
+            "h": 18,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Expand Pathogens",
+            "tag": "button",
+            "w": 37,
+            "h": 18,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Collapse Legend",
+            "tag": "button",
+            "w": 37,
+            "h": 18,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Bastion home",
+            "tag": "a",
+            "w": 120,
+            "h": 21,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "3D",
+            "tag": "button",
+            "w": 27,
+            "h": 24,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "2D",
+            "tag": "button",
+            "w": 27,
+            "h": 24,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Go to country or city",
+            "tag": "input",
+            "w": 340,
+            "h": 26,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Music off",
+            "tag": "button",
+            "w": 48.4,
+            "h": 26,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Layers",
+            "tag": "button",
+            "w": 54.9,
+            "h": 26,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "View",
+            "tag": "button",
+            "w": 41.9,
+            "h": 26,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Regions",
+            "tag": "button",
+            "w": 61.4,
+            "h": 26,
+            "under44": true,
+            "touchAction": "auto"
+          }
+        ],
+        "samples": [
+          {
+            "label": "Ask the map",
+            "tag": "input",
+            "w": 360,
+            "h": 34,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Collapse People",
+            "tag": "button",
+            "w": 37,
+            "h": 18,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Outbreak",
+            "tag": "button",
+            "w": 76.4,
+            "h": 27,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Next day",
+            "tag": "button",
+            "w": 76.4,
+            "h": 27,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "03:00",
+            "tag": "button",
+            "w": 56,
+            "h": 27,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "10:00",
+            "tag": "button",
+            "w": 56,
+            "h": 27,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "19:00",
+            "tag": "button",
+            "w": 56,
+            "h": 27,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Child at homeStay home",
+            "tag": "button",
+            "w": 296,
+            "h": 29,
+            "under44": true,
+            "touchAction": "auto"
+          }
+        ]
+      },
+      "surface": {
+        "body": {
+          "selector": "body",
+          "touchAction": "manipulation",
+          "cursor": "auto",
+          "w": 1440,
+          "h": 900
+        },
+        "canvas": {
+          "selector": "canvas",
+          "touchAction": "none",
+          "cursor": "grab",
+          "w": 361,
+          "h": 361
+        },
+        "map": {
+          "selector": ".maplibregl-canvas, .maplibregl-canvas-container, canvas",
+          "touchAction": "none",
+          "cursor": "grab",
+          "w": 361,
+          "h": 361
+        },
+        "list": {
+          "selector": "[aria-label='Scenario library'], main, .systems-board",
+          "touchAction": "auto",
+          "cursor": "auto",
+          "w": 1440,
+          "h": 900
+        },
+        "vibrate": true,
+        "vibrateResult": false,
+        "maxTouchPoints": 0,
+        "coarse": false,
+        "hover": true
+      }
+    },
+    "consoleRunning": {
+      "targets": {
+        "count": 47,
+        "under44": 40,
+        "smallest": [
+          {
+            "label": "Collapse People",
+            "tag": "button",
+            "w": 37,
+            "h": 18,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Collapse Map layers",
+            "tag": "button",
+            "w": 37,
+            "h": 18,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Expand Pathogens",
+            "tag": "button",
+            "w": 37,
+            "h": 18,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Collapse Legend",
+            "tag": "button",
+            "w": 37,
+            "h": 18,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "3D",
+            "tag": "button",
+            "w": 27,
+            "h": 24,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "2D",
+            "tag": "button",
+            "w": 27,
+            "h": 24,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Go to country or city",
+            "tag": "input",
+            "w": 340,
+            "h": 26,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Music off",
+            "tag": "button",
+            "w": 48.4,
+            "h": 26,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Layers",
+            "tag": "button",
+            "w": 54.9,
+            "h": 26,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "View",
+            "tag": "button",
+            "w": 41.9,
+            "h": 26,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Regions",
+            "tag": "button",
+            "w": 61.4,
+            "h": 26,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Hospitals",
+            "tag": "button",
+            "w": 74.3,
+            "h": 26,
+            "under44": true,
+            "touchAction": "auto"
+          }
+        ],
+        "samples": [
+          {
+            "label": "Ask the map",
+            "tag": "input",
+            "w": 360,
+            "h": 34,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Collapse People",
+            "tag": "button",
+            "w": 37,
+            "h": 18,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Outbreak",
+            "tag": "button",
+            "w": 76.4,
+            "h": 27,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Next day",
+            "tag": "button",
+            "w": 76.4,
+            "h": 27,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "03:00",
+            "tag": "button",
+            "w": 56,
+            "h": 27,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "10:00",
+            "tag": "button",
+            "w": 56,
+            "h": 27,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "19:00",
+            "tag": "button",
+            "w": 56,
+            "h": 27,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Child at homeStay home",
+            "tag": "button",
+            "w": 296,
+            "h": 29,
+            "under44": true,
+            "touchAction": "auto"
+          }
+        ]
+      },
+      "surface": {
+        "body": {
+          "selector": "body",
+          "touchAction": "manipulation",
+          "cursor": "auto",
+          "w": 1440,
+          "h": 900
+        },
+        "canvas": {
+          "selector": "canvas",
+          "touchAction": "none",
+          "cursor": "grab",
+          "w": 1440,
+          "h": 900
+        },
+        "map": {
+          "selector": ".maplibregl-canvas, .maplibregl-canvas-container, canvas",
+          "touchAction": "auto",
+          "cursor": "grab",
+          "w": 1440,
+          "h": 0
+        },
+        "list": {
+          "selector": "[aria-label='Scenario library'], main, .systems-board",
+          "touchAction": "auto",
+          "cursor": "auto",
+          "w": 1440,
+          "h": 900
+        },
+        "vibrate": true,
+        "vibrateResult": false,
+        "maxTouchPoints": 0,
+        "coarse": false,
+        "hover": true
+      },
+      "canvasTouchAction": "none",
+      "canvasInlineTouchAction": "none"
+    },
+    "neuralDemo": {
+      "openMs": 14,
+      "targets": {
+        "count": 10,
+        "under44": 1,
+        "smallest": [
+          {
+            "label": "Scrub the last 10 minutes",
+            "tag": "input",
+            "w": 420,
+            "h": 16,
+            "under44": true,
+            "touchAction": "auto"
+          }
+        ],
+        "samples": [
+          {
+            "label": "Performance",
+            "tag": "button",
+            "w": 123.2,
+            "h": 44,
+            "under44": false,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Load",
+            "tag": "button",
+            "w": 66.1,
+            "h": 44,
+            "under44": false,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Latency",
+            "tag": "button",
+            "w": 88.2,
+            "h": 44,
+            "under44": false,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Memory",
+            "tag": "button",
+            "w": 89.8,
+            "h": 44,
+            "under44": false,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Causality",
+            "tag": "button",
+            "w": 98,
+            "h": 44,
+            "under44": false,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Tilt off",
+            "tag": "button",
+            "w": 75.5,
+            "h": 44,
+            "under44": false,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Tour",
+            "tag": "button",
+            "w": 61.8,
+            "h": 44,
+            "under44": false,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Fit",
+            "tag": "button",
+            "w": 48.7,
+            "h": 44,
+            "under44": false,
+            "touchAction": "auto"
+          }
+        ]
+      },
+      "surface": {
+        "body": {
+          "selector": "body",
+          "touchAction": "manipulation",
+          "cursor": "auto",
+          "w": 1440,
+          "h": 900
+        },
+        "canvas": {
+          "selector": "canvas",
+          "touchAction": "none",
+          "cursor": "grab",
+          "w": 1440,
+          "h": 690
+        },
+        "map": {
+          "selector": ".maplibregl-canvas, .maplibregl-canvas-container, canvas",
+          "touchAction": "none",
+          "cursor": "grab",
+          "w": 1440,
+          "h": 690
+        },
+        "list": {
+          "selector": "[aria-label='Scenario library'], main, .systems-board",
+          "touchAction": "auto",
+          "cursor": "auto",
+          "w": 1440,
+          "h": 934
+        },
+        "vibrate": true,
+        "vibrateResult": false,
+        "maxTouchPoints": 0,
+        "coarse": false,
+        "hover": true
+      }
+    },
+    "neuralLive": {
+      "openMs": 112,
+      "targets": {
+        "count": 10,
+        "under44": 1,
+        "smallest": [
+          {
+            "label": "Scrub the last 10 minutes",
+            "tag": "input",
+            "w": 420,
+            "h": 16,
+            "under44": true,
+            "touchAction": "auto"
+          }
+        ],
+        "samples": [
+          {
+            "label": "Performance",
+            "tag": "button",
+            "w": 123.2,
+            "h": 44,
+            "under44": false,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Load",
+            "tag": "button",
+            "w": 66.1,
+            "h": 44,
+            "under44": false,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Latency",
+            "tag": "button",
+            "w": 88.2,
+            "h": 44,
+            "under44": false,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Memory",
+            "tag": "button",
+            "w": 89.8,
+            "h": 44,
+            "under44": false,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Causality",
+            "tag": "button",
+            "w": 98,
+            "h": 44,
+            "under44": false,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Tilt off",
+            "tag": "button",
+            "w": 75.5,
+            "h": 44,
+            "under44": false,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Tour",
+            "tag": "button",
+            "w": 61.8,
+            "h": 44,
+            "under44": false,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Fit",
+            "tag": "button",
+            "w": 48.7,
+            "h": 44,
+            "under44": false,
+            "touchAction": "auto"
+          }
+        ]
+      },
+      "surface": {
+        "body": {
+          "selector": "body",
+          "touchAction": "manipulation",
+          "cursor": "auto",
+          "w": 1440,
+          "h": 900
+        },
+        "canvas": {
+          "selector": "canvas",
+          "touchAction": "none",
+          "cursor": "grab",
+          "w": 1440,
+          "h": 690
+        },
+        "map": {
+          "selector": ".maplibregl-canvas, .maplibregl-canvas-container, canvas",
+          "touchAction": "none",
+          "cursor": "grab",
+          "w": 1440,
+          "h": 690
+        },
+        "list": {
+          "selector": "[aria-label='Scenario library'], main, .systems-board",
+          "touchAction": "auto",
+          "cursor": "auto",
+          "w": 1440,
+          "h": 934
+        },
+        "vibrate": true,
+        "vibrateResult": false,
+        "maxTouchPoints": 0,
+        "coarse": false,
+        "hover": true
+      }
+    },
+    "gatePhone": {
+      "openMs": 70,
+      "targets": {
+        "count": 588,
+        "under44": 305,
+        "smallest": [
+          {
+            "label": "INPUT",
+            "tag": "input",
+            "w": 16,
+            "h": 16,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "INPUT",
+            "tag": "input",
+            "w": 186,
+            "h": 19.5,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Bastion home",
+            "tag": "a",
+            "w": 120,
+            "h": 21,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Save Singapore Importation Drill",
+            "tag": "button",
+            "w": 28,
+            "h": 28,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Save Munich Winter Surge",
+            "tag": "button",
+            "w": 28,
+            "h": 28,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Save London Mass-Gathering Drill",
+            "tag": "button",
+            "w": 28,
+            "h": 28,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Save COVID-19 in Lombardy",
+            "tag": "button",
+            "w": 28,
+            "h": 28,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Save Pneumonic Plague, Madagascar",
+            "tag": "button",
+            "w": 28,
+            "h": 28,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Save West Africa Ebola",
+            "tag": "button",
+            "w": 28,
+            "h": 28,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Save Cholera in Haiti",
+            "tag": "button",
+            "w": 28,
+            "h": 28,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Save H1N1 Emergence",
+            "tag": "button",
+            "w": 28,
+            "h": 28,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Save SARS in Toronto",
+            "tag": "button",
+            "w": 28,
+            "h": 28,
+            "under44": true,
+            "touchAction": "auto"
+          }
+        ],
+        "samples": [
+          {
+            "label": "Bastion home",
+            "tag": "a",
+            "w": 120,
+            "h": 21,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "C3",
+            "tag": "a",
+            "w": 48.8,
+            "h": 36,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Music off",
+            "tag": "button",
+            "w": 80.3,
+            "h": 36,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Switch to light mode",
+            "tag": "button",
+            "w": 30.4,
+            "h": 36,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Account settings",
+            "tag": "a",
+            "w": 30.4,
+            "h": 36,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Featured 281",
+            "tag": "button",
+            "w": 115.2,
+            "h": 40,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Historical 8",
+            "tag": "button",
+            "w": 106,
+            "h": 40,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Hypothetical 273",
+            "tag": "button",
+            "w": 141.9,
+            "h": 40,
+            "under44": true,
+            "touchAction": "auto"
+          }
+        ]
+      },
+      "surface": {
+        "body": {
+          "selector": "body",
+          "touchAction": "manipulation",
+          "cursor": "auto",
+          "w": 390,
+          "h": 844
+        },
+        "canvas": {
+          "selector": "canvas",
+          "touchAction": "none",
+          "cursor": "grab",
+          "w": 324,
+          "h": 324
+        },
+        "map": {
+          "selector": ".maplibregl-canvas, .maplibregl-canvas-container, canvas",
+          "touchAction": "none",
+          "cursor": "grab",
+          "w": 324,
+          "h": 324
+        },
+        "list": {
+          "selector": "[aria-label='Scenario library'], main, .systems-board",
+          "touchAction": "auto",
+          "cursor": "auto",
+          "w": 390,
+          "h": 60424
+        },
+        "vibrate": true,
+        "vibrateResult": false,
+        "maxTouchPoints": 5,
+        "coarse": true,
+        "hover": false
+      }
+    },
+    "dashboardPhone": {
+      "openMs": 68,
+      "targets": {
+        "count": 588,
+        "under44": 305,
+        "smallest": [
+          {
+            "label": "INPUT",
+            "tag": "input",
+            "w": 16,
+            "h": 16,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "INPUT",
+            "tag": "input",
+            "w": 186,
+            "h": 19.5,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Bastion home",
+            "tag": "a",
+            "w": 120,
+            "h": 21,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Save Singapore Importation Drill",
+            "tag": "button",
+            "w": 28,
+            "h": 28,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Save Munich Winter Surge",
+            "tag": "button",
+            "w": 28,
+            "h": 28,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Save London Mass-Gathering Drill",
+            "tag": "button",
+            "w": 28,
+            "h": 28,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Save COVID-19 in Lombardy",
+            "tag": "button",
+            "w": 28,
+            "h": 28,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Save Pneumonic Plague, Madagascar",
+            "tag": "button",
+            "w": 28,
+            "h": 28,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Save West Africa Ebola",
+            "tag": "button",
+            "w": 28,
+            "h": 28,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Save Cholera in Haiti",
+            "tag": "button",
+            "w": 28,
+            "h": 28,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Save H1N1 Emergence",
+            "tag": "button",
+            "w": 28,
+            "h": 28,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Save SARS in Toronto",
+            "tag": "button",
+            "w": 28,
+            "h": 28,
+            "under44": true,
+            "touchAction": "auto"
+          }
+        ],
+        "samples": [
+          {
+            "label": "Bastion home",
+            "tag": "a",
+            "w": 120,
+            "h": 21,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "C3",
+            "tag": "a",
+            "w": 48.8,
+            "h": 36,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Music off",
+            "tag": "button",
+            "w": 80.3,
+            "h": 36,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Switch to light mode",
+            "tag": "button",
+            "w": 30.4,
+            "h": 36,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Account settings",
+            "tag": "a",
+            "w": 30.4,
+            "h": 36,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Featured 281",
+            "tag": "button",
+            "w": 115.2,
+            "h": 40,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Historical 8",
+            "tag": "button",
+            "w": 106,
+            "h": 40,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Hypothetical 273",
+            "tag": "button",
+            "w": 141.9,
+            "h": 40,
+            "under44": true,
+            "touchAction": "auto"
+          }
+        ]
+      },
+      "surface": {
+        "body": {
+          "selector": "body",
+          "touchAction": "manipulation",
+          "cursor": "auto",
+          "w": 390,
+          "h": 844
+        },
+        "canvas": {
+          "selector": "canvas",
+          "touchAction": "none",
+          "cursor": "grab",
+          "w": 324,
+          "h": 324
+        },
+        "map": {
+          "selector": ".maplibregl-canvas, .maplibregl-canvas-container, canvas",
+          "touchAction": "none",
+          "cursor": "grab",
+          "w": 324,
+          "h": 324
+        },
+        "list": {
+          "selector": "[aria-label='Scenario library'], main, .systems-board",
+          "touchAction": "auto",
+          "cursor": "auto",
+          "w": 390,
+          "h": 60424
+        },
+        "vibrate": true,
+        "vibrateResult": false,
+        "maxTouchPoints": 5,
+        "coarse": true,
+        "hover": false
+      }
+    },
+    "consolePhone": {
+      "openMs": 63,
+      "targets": {
+        "count": 41,
+        "under44": 32,
+        "smallest": [
+          {
+            "label": "Collapse People",
+            "tag": "button",
+            "w": 37,
+            "h": 18,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Collapse Map layers",
+            "tag": "button",
+            "w": 37,
+            "h": 18,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Expand Pathogens",
+            "tag": "button",
+            "w": 37,
+            "h": 18,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Collapse Legend",
+            "tag": "button",
+            "w": 37,
+            "h": 18,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Play the clock",
+            "tag": "button",
+            "w": 18,
+            "h": 44,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Bastion home",
+            "tag": "a",
+            "w": 120,
+            "h": 21,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "3D",
+            "tag": "button",
+            "w": 27,
+            "h": 24,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "2D",
+            "tag": "button",
+            "w": 27,
+            "h": 24,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Go to country or city",
+            "tag": "input",
+            "w": 60,
+            "h": 26,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Music off",
+            "tag": "button",
+            "w": 48.4,
+            "h": 26,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Briefing",
+            "tag": "button",
+            "w": 67.8,
+            "h": 26,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Scenarios",
+            "tag": "button",
+            "w": 74.3,
+            "h": 26,
+            "under44": true,
+            "touchAction": "auto"
+          }
+        ],
+        "samples": [
+          {
+            "label": "Ask the map",
+            "tag": "input",
+            "w": 273,
+            "h": 34,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Collapse People",
+            "tag": "button",
+            "w": 37,
+            "h": 18,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Outbreak",
+            "tag": "button",
+            "w": 76.4,
+            "h": 27,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Next day",
+            "tag": "button",
+            "w": 76.4,
+            "h": 27,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "03:00",
+            "tag": "button",
+            "w": 56,
+            "h": 27,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "10:00",
+            "tag": "button",
+            "w": 56,
+            "h": 27,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "19:00",
+            "tag": "button",
+            "w": 56,
+            "h": 27,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Child at homeStay home",
+            "tag": "button",
+            "w": 296,
+            "h": 29,
+            "under44": true,
+            "touchAction": "auto"
+          }
+        ]
+      },
+      "surface": {
+        "body": {
+          "selector": "body",
+          "touchAction": "manipulation",
+          "cursor": "auto",
+          "w": 390,
+          "h": 844
+        },
+        "canvas": {
+          "selector": "canvas",
+          "touchAction": "none",
+          "cursor": "grab",
+          "w": 358,
+          "h": 358
+        },
+        "map": {
+          "selector": ".maplibregl-canvas, .maplibregl-canvas-container, canvas",
+          "touchAction": "none",
+          "cursor": "grab",
+          "w": 358,
+          "h": 358
+        },
+        "list": {
+          "selector": "[aria-label='Scenario library'], main, .systems-board",
+          "touchAction": "auto",
+          "cursor": "auto",
+          "w": 390,
+          "h": 844
+        },
+        "vibrate": true,
+        "vibrateResult": false,
+        "maxTouchPoints": 5,
+        "coarse": true,
+        "hover": false
+      }
+    },
+    "consoleTablet": {
+      "openMs": 74,
+      "targets": {
+        "count": 54,
+        "under44": 44,
+        "smallest": [
+          {
+            "label": "Collapse People",
+            "tag": "button",
+            "w": 37,
+            "h": 18,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Collapse Map layers",
+            "tag": "button",
+            "w": 37,
+            "h": 18,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Expand Pathogens",
+            "tag": "button",
+            "w": 37,
+            "h": 18,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Collapse Legend",
+            "tag": "button",
+            "w": 37,
+            "h": 18,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Bastion home",
+            "tag": "a",
+            "w": 120,
+            "h": 21,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "3D",
+            "tag": "button",
+            "w": 27,
+            "h": 24,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "2D",
+            "tag": "button",
+            "w": 27,
+            "h": 24,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Go to country or city",
+            "tag": "input",
+            "w": 60,
+            "h": 26,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Music off",
+            "tag": "button",
+            "w": 48.4,
+            "h": 26,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Layers",
+            "tag": "button",
+            "w": 54.9,
+            "h": 26,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "View",
+            "tag": "button",
+            "w": 41.9,
+            "h": 26,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Regions",
+            "tag": "button",
+            "w": 61.4,
+            "h": 26,
+            "under44": true,
+            "touchAction": "auto"
+          }
+        ],
+        "samples": [
+          {
+            "label": "Ask the map",
+            "tag": "input",
+            "w": 360,
+            "h": 34,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Collapse People",
+            "tag": "button",
+            "w": 37,
+            "h": 18,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Outbreak",
+            "tag": "button",
+            "w": 76.4,
+            "h": 27,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Next day",
+            "tag": "button",
+            "w": 76.4,
+            "h": 27,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "03:00",
+            "tag": "button",
+            "w": 56,
+            "h": 27,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "10:00",
+            "tag": "button",
+            "w": 56,
+            "h": 27,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "19:00",
+            "tag": "button",
+            "w": 56,
+            "h": 27,
+            "under44": true,
+            "touchAction": "auto"
+          },
+          {
+            "label": "Child at homeStay home",
+            "tag": "button",
+            "w": 296,
+            "h": 29,
+            "under44": true,
+            "touchAction": "auto"
+          }
+        ]
+      },
+      "surface": {
+        "body": {
+          "selector": "body",
+          "touchAction": "manipulation",
+          "cursor": "auto",
+          "w": 820,
+          "h": 1180
+        },
+        "canvas": {
+          "selector": "canvas",
+          "touchAction": "none",
+          "cursor": "grab",
+          "w": 788,
+          "h": 788
+        },
+        "map": {
+          "selector": ".maplibregl-canvas, .maplibregl-canvas-container, canvas",
+          "touchAction": "none",
+          "cursor": "grab",
+          "w": 788,
+          "h": 788
+        },
+        "list": {
+          "selector": "[aria-label='Scenario library'], main, .systems-board",
+          "touchAction": "auto",
+          "cursor": "auto",
+          "w": 820,
+          "h": 1180
+        },
+        "vibrate": true,
+        "vibrateResult": false,
+        "maxTouchPoints": 5,
+        "coarse": true,
+        "hover": false
+      }
+    }
+  }
+}

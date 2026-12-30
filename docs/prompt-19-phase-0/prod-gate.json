@@ -1,0 +1,11 @@
+{
+  "interactiveMs": 100,
+  "paint": {
+    "ttfb": 12.199999999254942,
+    "firstPaint": null,
+    "fcp": null
+  },
+  "requests": 62,
+  "bytes": 443146,
+  "heapMB": 7.2
+}

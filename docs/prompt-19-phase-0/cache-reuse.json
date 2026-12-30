@@ -1,0 +1,13 @@
+{
+  "first": {
+    "encoded": 22926,
+    "responses": 29,
+    "cached": 3
+  },
+  "second": {
+    "encoded": 22928,
+    "responses": 29,
+    "cached": 3,
+    "cacheHitRate": 0.10344827586206896
+  }
+}

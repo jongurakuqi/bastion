@@ -1,0 +1,4923 @@
+{
+  "measuredAt": "2026-12-22T18:32:37.173Z",
+  "emulation": "headless Chrome on this Mac",
+  "gateHold": {
+    "samples": [
+      5,
+      3.2,
+      11.1,
+      11.8,
+      14.5,
+      8,
+      9.7
+    ],
+    "p50": 9.7,
+    "p95": 11.8,
+    "seen": 7
+  },
+  "gateUnder": {
+    "href": "http://localhost:3000/",
+    "count": 19,
+    "under": 14,
+    "underList": [
+      {
+        "label": "name@institution.org",
+        "w": 410,
+        "h": 20.8,
+        "top": 598,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Terms of Service",
+        "w": 91.2,
+        "h": 16,
+        "top": 705,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Privacy Policy",
+        "w": 76,
+        "h": 16,
+        "top": 705,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Cookie Use",
+        "w": 61.9,
+        "h": 16,
+        "top": 723,
+        "touchAction": "auto"
+      },
+      {
+        "label": "About",
+        "w": 32.8,
+        "h": 18,
+        "top": 860,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Get the app",
+        "w": 64.4,
+        "h": 18,
+        "top": 860,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Scenarios",
+        "w": 54.3,
+        "h": 18,
+        "top": 860,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Help",
+        "w": 25.4,
+        "h": 18,
+        "top": 860,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Terms",
+        "w": 33,
+        "h": 18,
+        "top": 860,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Privacy",
+        "w": 40.1,
+        "h": 18,
+        "top": 860,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Cookies",
+        "w": 44,
+        "h": 18,
+        "top": 860,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Careers",
+        "w": 42.6,
+        "h": 18,
+        "top": 860,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Press",
+        "w": 30.7,
+        "h": 18,
+        "top": 860,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Imprint",
+        "w": 39,
+        "h": 18,
+        "top": 860,
+        "touchAction": "auto"
+      }
+    ],
+    "bodyTouch": "manipulation"
+  },
+  "dashboardHold": {
+    "samples": [
+      1.4,
+      1.1,
+      0.9,
+      1,
+      1.2,
+      2.1,
+      1.2
+    ],
+    "p50": 1.2,
+    "p95": 1.4,
+    "seen": 7
+  },
+  "dashboardUnder": {
+    "href": "http://localhost:3000/dashboard",
+    "count": 587,
+    "under": 306,
+    "underList": [
+      {
+        "label": "Bastion home",
+        "w": 120,
+        "h": 21,
+        "top": 35,
+        "touchAction": "auto"
+      },
+      {
+        "label": "C3",
+        "w": 48.8,
+        "h": 36,
+        "top": 28,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Music off",
+        "w": 90.3,
+        "h": 36,
+        "top": 28,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Switch to light mode",
+        "w": 36,
+        "h": 36,
+        "top": 28,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Account settings",
+        "w": 36,
+        "h": 36,
+        "top": 28,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Continue run",
+        "w": 122.3,
+        "h": 40,
+        "top": 125,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Featured 281",
+        "w": 115.2,
+        "h": 40,
+        "top": 194,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Historical 8",
+        "w": 106,
+        "h": 40,
+        "top": 194,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Hypothetical 273",
+        "w": 141.9,
+        "h": 40,
+        "top": 194,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Saved 0",
+        "w": 85.3,
+        "h": 40,
+        "top": 194,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Recent 1",
+        "w": 87.4,
+        "h": 40,
+        "top": 194,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Search title, place, pathogen",
+        "w": 186,
+        "h": 19.5,
+        "top": 204,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Category",
+        "w": 103,
+        "h": 36,
+        "top": 246,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Era",
+        "w": 64.4,
+        "h": 36,
+        "top": 246,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Region",
+        "w": 88.4,
+        "h": 36,
+        "top": 246,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Pathogen",
+        "w": 105.4,
+        "h": 36,
+        "top": 246,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Transmission",
+        "w": 128.9,
+        "h": 36,
+        "top": 246,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Difficulty",
+        "w": 101.5,
+        "h": 36,
+        "top": 246,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Play time",
+        "w": 104.3,
+        "h": 36,
+        "top": 246,
+        "touchAction": "auto"
+      },
+      {
+        "label": "INPUT",
+        "w": 16,
+        "h": 16,
+        "top": 256,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Sort",
+        "w": 73.8,
+        "h": 36,
+        "top": 290,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Singapore Importation Drill",
+        "w": 28,
+        "h": 28,
+        "top": 349,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Munich Winter Surge",
+        "w": 28,
+        "h": 28,
+        "top": 349,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save London Mass-Gathering Drill",
+        "w": 28,
+        "h": 28,
+        "top": 349,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save COVID-19 in Lombardy",
+        "w": 28,
+        "h": 28,
+        "top": 560,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Pneumonic Plague, Madagascar",
+        "w": 28,
+        "h": 28,
+        "top": 560,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save West Africa Ebola",
+        "w": 28,
+        "h": 28,
+        "top": 560,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Cholera in Haiti",
+        "w": 28,
+        "h": 28,
+        "top": 771,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save H1N1 Emergence",
+        "w": 28,
+        "h": 28,
+        "top": 771,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save SARS in Toronto",
+        "w": 28,
+        "h": 28,
+        "top": 771,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Sverdlovsk Anthrax Outbreak",
+        "w": 28,
+        "h": 28,
+        "top": 982,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save 1918 Influenza, Autumn Wave",
+        "w": 28,
+        "h": 28,
+        "top": 982,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 001 - New York Metro, open",
+        "w": 28,
+        "h": 28,
+        "top": 982,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 002 - London, open",
+        "w": 28,
+        "h": 28,
+        "top": 1193,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 003 - Paris, open",
+        "w": 28,
+        "h": 28,
+        "top": 1193,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 004 - Berlin, open",
+        "w": 28,
+        "h": 28,
+        "top": 1193,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 005 - Singapore, open",
+        "w": 28,
+        "h": 28,
+        "top": 1404,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 006 - Nairobi, open",
+        "w": 28,
+        "h": 28,
+        "top": 1404,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 007 - São Paulo, open",
+        "w": 28,
+        "h": 28,
+        "top": 1404,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 008 - Tokyo, open",
+        "w": 28,
+        "h": 28,
+        "top": 1615,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 009 - New York Metro, open",
+        "w": 28,
+        "h": 28,
+        "top": 1615,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 010 - London, open",
+        "w": 28,
+        "h": 28,
+        "top": 1615,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 011 - Paris, open",
+        "w": 28,
+        "h": 28,
+        "top": 1826,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 012 - Berlin, open",
+        "w": 28,
+        "h": 28,
+        "top": 1826,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 013 - Singapore, open",
+        "w": 28,
+        "h": 28,
+        "top": 1826,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 014 - Nairobi, open",
+        "w": 28,
+        "h": 28,
+        "top": 2037,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 015 - São Paulo, open",
+        "w": 28,
+        "h": 28,
+        "top": 2037,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 016 - Tokyo, open",
+        "w": 28,
+        "h": 28,
+        "top": 2037,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 017 - New York Metro, open",
+        "w": 28,
+        "h": 28,
+        "top": 2248,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 018 - London, open",
+        "w": 28,
+        "h": 28,
+        "top": 2248,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 019 - Paris, open",
+        "w": 28,
+        "h": 28,
+        "top": 2248,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 020 - Berlin, open",
+        "w": 28,
+        "h": 28,
+        "top": 2459,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 021 - Singapore, open",
+        "w": 28,
+        "h": 28,
+        "top": 2459,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 022 - Nairobi, open",
+        "w": 28,
+        "h": 28,
+        "top": 2459,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 023 - São Paulo, open",
+        "w": 28,
+        "h": 28,
+        "top": 2670,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 024 - Tokyo, open",
+        "w": 28,
+        "h": 28,
+        "top": 2670,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 025 - New York Metro, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 2670,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 026 - London, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 2881,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 027 - Paris, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 2881,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 028 - Berlin, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 2881,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 029 - Singapore, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 3092,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 030 - Nairobi, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 3092,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 031 - São Paulo, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 3092,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 032 - Tokyo, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 3303,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 033 - New York Metro, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 3303,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 034 - London, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 3303,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 035 - Paris, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 3514,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 036 - Berlin, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 3514,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 037 - Singapore, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 3514,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 038 - Nairobi, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 3726,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 039 - São Paulo, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 3726,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 040 - Tokyo, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 3726,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 041 - New York Metro, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 3937,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 042 - London, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 3937,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 043 - Paris, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 3937,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 044 - Berlin, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 4148,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 045 - Singapore, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 4148,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 046 - Nairobi, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 4148,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 047 - São Paulo, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 4359,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 048 - Tokyo, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 4359,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 049 - New York Metro, strict",
+        "w": 28,
+        "h": 28,
+        "top": 4359,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 050 - London, strict",
+        "w": 28,
+        "h": 28,
+        "top": 4570,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 051 - Paris, strict",
+        "w": 28,
+        "h": 28,
+        "top": 4570,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 052 - Berlin, strict",
+        "w": 28,
+        "h": 28,
+        "top": 4570,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 053 - Singapore, strict",
+        "w": 28,
+        "h": 28,
+        "top": 4781,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 054 - Nairobi, strict",
+        "w": 28,
+        "h": 28,
+        "top": 4781,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 055 - São Paulo, strict",
+        "w": 28,
+        "h": 28,
+        "top": 4781,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 056 - Tokyo, strict",
+        "w": 28,
+        "h": 28,
+        "top": 4992,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 057 - New York Metro, strict",
+        "w": 28,
+        "h": 28,
+        "top": 4992,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 058 - London, strict",
+        "w": 28,
+        "h": 28,
+        "top": 4992,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 059 - Paris, strict",
+        "w": 28,
+        "h": 28,
+        "top": 5203,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 060 - Berlin, strict",
+        "w": 28,
+        "h": 28,
+        "top": 5203,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 061 - Singapore, strict",
+        "w": 28,
+        "h": 28,
+        "top": 5203,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 062 - Nairobi, strict",
+        "w": 28,
+        "h": 28,
+        "top": 5414,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 063 - São Paulo, strict",
+        "w": 28,
+        "h": 28,
+        "top": 5414,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 064 - Tokyo, strict",
+        "w": 28,
+        "h": 28,
+        "top": 5414,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 065 - New York Metro, strict",
+        "w": 28,
+        "h": 28,
+        "top": 5625,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 066 - London, strict",
+        "w": 28,
+        "h": 28,
+        "top": 5625,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 067 - Paris, strict",
+        "w": 28,
+        "h": 28,
+        "top": 5625,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 068 - Berlin, strict",
+        "w": 28,
+        "h": 28,
+        "top": 5836,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 069 - Singapore, strict",
+        "w": 28,
+        "h": 28,
+        "top": 5836,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 070 - Nairobi, strict",
+        "w": 28,
+        "h": 28,
+        "top": 5836,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 071 - São Paulo, strict",
+        "w": 28,
+        "h": 28,
+        "top": 6047,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 072 - Tokyo, strict",
+        "w": 28,
+        "h": 28,
+        "top": 6047,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 073 - New York Metro, open",
+        "w": 28,
+        "h": 28,
+        "top": 6047,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 074 - London, open",
+        "w": 28,
+        "h": 28,
+        "top": 6258,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 075 - Paris, open",
+        "w": 28,
+        "h": 28,
+        "top": 6258,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 076 - Berlin, open",
+        "w": 28,
+        "h": 28,
+        "top": 6258,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 077 - Singapore, open",
+        "w": 28,
+        "h": 28,
+        "top": 6469,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 078 - Nairobi, open",
+        "w": 28,
+        "h": 28,
+        "top": 6469,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 079 - São Paulo, open",
+        "w": 28,
+        "h": 28,
+        "top": 6469,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 080 - Tokyo, open",
+        "w": 28,
+        "h": 28,
+        "top": 6680,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 081 - New York Metro, open",
+        "w": 28,
+        "h": 28,
+        "top": 6680,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 082 - London, open",
+        "w": 28,
+        "h": 28,
+        "top": 6680,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 083 - Paris, open",
+        "w": 28,
+        "h": 28,
+        "top": 6891,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 084 - Berlin, open",
+        "w": 28,
+        "h": 28,
+        "top": 6891,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 085 - Singapore, open",
+        "w": 28,
+        "h": 28,
+        "top": 6891,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 086 - Nairobi, open",
+        "w": 28,
+        "h": 28,
+        "top": 7102,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 087 - São Paulo, open",
+        "w": 28,
+        "h": 28,
+        "top": 7102,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 088 - Tokyo, open",
+        "w": 28,
+        "h": 28,
+        "top": 7102,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 089 - New York Metro, open",
+        "w": 28,
+        "h": 28,
+        "top": 7313,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 090 - London, open",
+        "w": 28,
+        "h": 28,
+        "top": 7313,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 091 - Paris, open",
+        "w": 28,
+        "h": 28,
+        "top": 7313,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 092 - Berlin, open",
+        "w": 28,
+        "h": 28,
+        "top": 7524,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 093 - Singapore, open",
+        "w": 28,
+        "h": 28,
+        "top": 7524,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 094 - Nairobi, open",
+        "w": 28,
+        "h": 28,
+        "top": 7524,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 095 - São Paulo, open",
+        "w": 28,
+        "h": 28,
+        "top": 7735,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 096 - Tokyo, open",
+        "w": 28,
+        "h": 28,
+        "top": 7735,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 097 - New York Metro, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 7735,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 098 - London, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 7946,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 099 - Paris, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 7946,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 100 - Berlin, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 7946,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 101 - Singapore, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 8157,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 102 - Nairobi, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 8157,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 103 - São Paulo, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 8157,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 104 - Tokyo, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 8368,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 105 - New York Metro, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 8368,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 106 - London, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 8368,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 107 - Paris, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 8579,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 108 - Berlin, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 8579,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 109 - Singapore, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 8579,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 110 - Nairobi, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 8790,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 111 - São Paulo, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 8790,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 112 - Tokyo, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 8790,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 113 - New York Metro, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 9001,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 114 - London, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 9001,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 115 - Paris, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 9001,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 116 - Berlin, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 9212,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 117 - Singapore, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 9212,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 118 - Nairobi, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 9212,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 119 - São Paulo, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 9423,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 120 - Tokyo, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 9423,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 121 - New York Metro, strict",
+        "w": 28,
+        "h": 28,
+        "top": 9423,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 122 - London, strict",
+        "w": 28,
+        "h": 28,
+        "top": 9634,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 123 - Paris, strict",
+        "w": 28,
+        "h": 28,
+        "top": 9634,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 124 - Berlin, strict",
+        "w": 28,
+        "h": 28,
+        "top": 9634,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 125 - Singapore, strict",
+        "w": 28,
+        "h": 28,
+        "top": 9845,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 126 - Nairobi, strict",
+        "w": 28,
+        "h": 28,
+        "top": 9845,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 127 - São Paulo, strict",
+        "w": 28,
+        "h": 28,
+        "top": 9845,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 128 - Tokyo, strict",
+        "w": 28,
+        "h": 28,
+        "top": 10056,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 129 - New York Metro, strict",
+        "w": 28,
+        "h": 28,
+        "top": 10056,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 130 - London, strict",
+        "w": 28,
+        "h": 28,
+        "top": 10056,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 131 - Paris, strict",
+        "w": 28,
+        "h": 28,
+        "top": 10267,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 132 - Berlin, strict",
+        "w": 28,
+        "h": 28,
+        "top": 10267,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 133 - Singapore, strict",
+        "w": 28,
+        "h": 28,
+        "top": 10267,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 134 - Nairobi, strict",
+        "w": 28,
+        "h": 28,
+        "top": 10479,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 135 - São Paulo, strict",
+        "w": 28,
+        "h": 28,
+        "top": 10479,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 136 - Tokyo, strict",
+        "w": 28,
+        "h": 28,
+        "top": 10479,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 137 - New York Metro, strict",
+        "w": 28,
+        "h": 28,
+        "top": 10690,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 138 - London, strict",
+        "w": 28,
+        "h": 28,
+        "top": 10690,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 139 - Paris, strict",
+        "w": 28,
+        "h": 28,
+        "top": 10690,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 140 - Berlin, strict",
+        "w": 28,
+        "h": 28,
+        "top": 10901,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 141 - Singapore, strict",
+        "w": 28,
+        "h": 28,
+        "top": 10901,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 142 - Nairobi, strict",
+        "w": 28,
+        "h": 28,
+        "top": 10901,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 143 - São Paulo, strict",
+        "w": 28,
+        "h": 28,
+        "top": 11112,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 144 - Tokyo, strict",
+        "w": 28,
+        "h": 28,
+        "top": 11112,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 145 - New York Metro, open",
+        "w": 28,
+        "h": 28,
+        "top": 11112,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 146 - London, open",
+        "w": 28,
+        "h": 28,
+        "top": 11323,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 147 - Paris, open",
+        "w": 28,
+        "h": 28,
+        "top": 11323,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 148 - Berlin, open",
+        "w": 28,
+        "h": 28,
+        "top": 11323,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 149 - Singapore, open",
+        "w": 28,
+        "h": 28,
+        "top": 11534,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 150 - Nairobi, open",
+        "w": 28,
+        "h": 28,
+        "top": 11534,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 151 - São Paulo, open",
+        "w": 28,
+        "h": 28,
+        "top": 11534,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 152 - Tokyo, open",
+        "w": 28,
+        "h": 28,
+        "top": 11745,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 153 - New York Metro, open",
+        "w": 28,
+        "h": 28,
+        "top": 11745,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 154 - London, open",
+        "w": 28,
+        "h": 28,
+        "top": 11745,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 155 - Paris, open",
+        "w": 28,
+        "h": 28,
+        "top": 11956,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 156 - Berlin, open",
+        "w": 28,
+        "h": 28,
+        "top": 11956,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 157 - Singapore, open",
+        "w": 28,
+        "h": 28,
+        "top": 11956,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 158 - Nairobi, open",
+        "w": 28,
+        "h": 28,
+        "top": 12167,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 159 - São Paulo, open",
+        "w": 28,
+        "h": 28,
+        "top": 12167,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 160 - Tokyo, open",
+        "w": 28,
+        "h": 28,
+        "top": 12167,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 161 - New York Metro, open",
+        "w": 28,
+        "h": 28,
+        "top": 12378,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 162 - London, open",
+        "w": 28,
+        "h": 28,
+        "top": 12378,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 163 - Paris, open",
+        "w": 28,
+        "h": 28,
+        "top": 12378,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 164 - Berlin, open",
+        "w": 28,
+        "h": 28,
+        "top": 12589,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 165 - Singapore, open",
+        "w": 28,
+        "h": 28,
+        "top": 12589,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 166 - Nairobi, open",
+        "w": 28,
+        "h": 28,
+        "top": 12589,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 167 - São Paulo, open",
+        "w": 28,
+        "h": 28,
+        "top": 12800,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 168 - Tokyo, open",
+        "w": 28,
+        "h": 28,
+        "top": 12800,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 169 - New York Metro, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 12800,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 170 - London, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 13011,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 171 - Paris, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 13011,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 172 - Berlin, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 13011,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 173 - Singapore, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 13222,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 174 - Nairobi, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 13222,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 175 - São Paulo, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 13222,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 176 - Tokyo, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 13433,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 177 - New York Metro, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 13433,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 178 - London, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 13433,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 179 - Paris, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 13644,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 180 - Berlin, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 13644,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 181 - Singapore, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 13644,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 182 - Nairobi, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 13855,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 183 - São Paulo, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 13855,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 184 - Tokyo, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 13855,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 185 - New York Metro, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 14066,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 186 - London, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 14066,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 187 - Paris, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 14066,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 188 - Berlin, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 14277,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 189 - Singapore, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 14277,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 190 - Nairobi, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 14277,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 191 - São Paulo, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 14488,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 192 - Tokyo, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 14488,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 193 - New York Metro, strict",
+        "w": 28,
+        "h": 28,
+        "top": 14488,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 194 - London, strict",
+        "w": 28,
+        "h": 28,
+        "top": 14699,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 195 - Paris, strict",
+        "w": 28,
+        "h": 28,
+        "top": 14699,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 196 - Berlin, strict",
+        "w": 28,
+        "h": 28,
+        "top": 14699,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 197 - Singapore, strict",
+        "w": 28,
+        "h": 28,
+        "top": 14910,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 198 - Nairobi, strict",
+        "w": 28,
+        "h": 28,
+        "top": 14910,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 199 - São Paulo, strict",
+        "w": 28,
+        "h": 28,
+        "top": 14910,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 200 - Tokyo, strict",
+        "w": 28,
+        "h": 28,
+        "top": 15121,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 201 - New York Metro, strict",
+        "w": 28,
+        "h": 28,
+        "top": 15121,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 202 - London, strict",
+        "w": 28,
+        "h": 28,
+        "top": 15121,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 203 - Paris, strict",
+        "w": 28,
+        "h": 28,
+        "top": 15332,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 204 - Berlin, strict",
+        "w": 28,
+        "h": 28,
+        "top": 15332,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 205 - Singapore, strict",
+        "w": 28,
+        "h": 28,
+        "top": 15332,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 206 - Nairobi, strict",
+        "w": 28,
+        "h": 28,
+        "top": 15543,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 207 - São Paulo, strict",
+        "w": 28,
+        "h": 28,
+        "top": 15543,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 208 - Tokyo, strict",
+        "w": 28,
+        "h": 28,
+        "top": 15543,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 209 - New York Metro, strict",
+        "w": 28,
+        "h": 28,
+        "top": 15754,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 210 - London, strict",
+        "w": 28,
+        "h": 28,
+        "top": 15754,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 211 - Paris, strict",
+        "w": 28,
+        "h": 28,
+        "top": 15754,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 212 - Berlin, strict",
+        "w": 28,
+        "h": 28,
+        "top": 15965,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 213 - Singapore, strict",
+        "w": 28,
+        "h": 28,
+        "top": 15965,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 214 - Nairobi, strict",
+        "w": 28,
+        "h": 28,
+        "top": 15965,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 215 - São Paulo, strict",
+        "w": 28,
+        "h": 28,
+        "top": 16176,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 216 - Tokyo, strict",
+        "w": 28,
+        "h": 28,
+        "top": 16176,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 217 - wave New York Metro, London, Paris",
+        "w": 28,
+        "h": 28,
+        "top": 16176,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 218 - wave New York Metro, London, Paris",
+        "w": 28,
+        "h": 28,
+        "top": 16408,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 219 - wave New York Metro, London, Paris",
+        "w": 28,
+        "h": 28,
+        "top": 16408,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 220 - wave New York Metro, London, Paris",
+        "w": 28,
+        "h": 28,
+        "top": 16408,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 221 - wave New York Metro, London, Paris",
+        "w": 28,
+        "h": 28,
+        "top": 16640,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 222 - wave New York Metro, London, Paris",
+        "w": 28,
+        "h": 28,
+        "top": 16640,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 223 - wave New York Metro, London, Paris",
+        "w": 28,
+        "h": 28,
+        "top": 16640,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 224 - wave New York Metro, London, Paris",
+        "w": 28,
+        "h": 28,
+        "top": 16872,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 225 - wave New York Metro, London, Paris",
+        "w": 28,
+        "h": 28,
+        "top": 16872,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 226 - wave New York Metro, London, Paris",
+        "w": 28,
+        "h": 28,
+        "top": 16872,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 227 - wave New York Metro, London, Paris",
+        "w": 28,
+        "h": 28,
+        "top": 17104,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 228 - wave New York Metro, London, Paris",
+        "w": 28,
+        "h": 28,
+        "top": 17104,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 229 - wave New York Metro, London, Paris",
+        "w": 28,
+        "h": 28,
+        "top": 17104,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 230 - wave New York Metro, London, Paris",
+        "w": 28,
+        "h": 28,
+        "top": 17337,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 231 - wave New York Metro, London, Paris",
+        "w": 28,
+        "h": 28,
+        "top": 17337,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 232 - wave New York Metro, London, Paris",
+        "w": 28,
+        "h": 28,
+        "top": 17337,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 233 - wave New York Metro, London, Paris",
+        "w": 28,
+        "h": 28,
+        "top": 17569,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 234 - wave New York Metro, London, Paris",
+        "w": 28,
+        "h": 28,
+        "top": 17569,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 235 - wave New York Metro, London, Paris",
+        "w": 28,
+        "h": 28,
+        "top": 17569,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 236 - wave New York Metro, London, Paris",
+        "w": 28,
+        "h": 28,
+        "top": 17801,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 237 - wave New York Metro, London, Paris",
+        "w": 28,
+        "h": 28,
+        "top": 17801,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 238 - wave New York Metro, London, Paris",
+        "w": 28,
+        "h": 28,
+        "top": 17801,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 239 - wave New York Metro, London, Paris",
+        "w": 28,
+        "h": 28,
+        "top": 18033,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 240 - wave New York Metro, London, Paris",
+        "w": 28,
+        "h": 28,
+        "top": 18033,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 241 - wave New York Metro, London, Paris",
+        "w": 28,
+        "h": 28,
+        "top": 18033,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 242 - wave New York Metro, London, Paris",
+        "w": 28,
+        "h": 28,
+        "top": 18265,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 243 - wave New York Metro, London, Paris",
+        "w": 28,
+        "h": 28,
+        "top": 18265,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 244 - wave Tokyo, Singapore, São Paulo",
+        "w": 28,
+        "h": 28,
+        "top": 18265,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 245 - wave Tokyo, Singapore, São Paulo",
+        "w": 28,
+        "h": 28,
+        "top": 18497,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 246 - wave Tokyo, Singapore, São Paulo",
+        "w": 28,
+        "h": 28,
+        "top": 18497,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 247 - wave Tokyo, Singapore, São Paulo",
+        "w": 28,
+        "h": 28,
+        "top": 18497,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 248 - wave Tokyo, Singapore, São Paulo",
+        "w": 28,
+        "h": 28,
+        "top": 18729,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 249 - wave Tokyo, Singapore, São Paulo",
+        "w": 28,
+        "h": 28,
+        "top": 18729,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 250 - wave Tokyo, Singapore, São Paulo",
+        "w": 28,
+        "h": 28,
+        "top": 18729,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 251 - wave Tokyo, Singapore, São Paulo",
+        "w": 28,
+        "h": 28,
+        "top": 18961,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 252 - wave Tokyo, Singapore, São Paulo",
+        "w": 28,
+        "h": 28,
+        "top": 18961,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 253 - wave Tokyo, Singapore, São Paulo",
+        "w": 28,
+        "h": 28,
+        "top": 18961,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 254 - wave Tokyo, Singapore, São Paulo",
+        "w": 28,
+        "h": 28,
+        "top": 19193,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 255 - wave Tokyo, Singapore, São Paulo",
+        "w": 28,
+        "h": 28,
+        "top": 19193,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 256 - wave Tokyo, Singapore, São Paulo",
+        "w": 28,
+        "h": 28,
+        "top": 19193,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 257 - wave Tokyo, Singapore, São Paulo",
+        "w": 28,
+        "h": 28,
+        "top": 19425,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 258 - wave Tokyo, Singapore, São Paulo",
+        "w": 28,
+        "h": 28,
+        "top": 19425,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 259 - wave Tokyo, Singapore, São Paulo",
+        "w": 28,
+        "h": 28,
+        "top": 19425,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 260 - wave Tokyo, Singapore, São Paulo",
+        "w": 28,
+        "h": 28,
+        "top": 19657,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 261 - wave Tokyo, Singapore, São Paulo",
+        "w": 28,
+        "h": 28,
+        "top": 19657,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 262 - wave Tokyo, Singapore, São Paulo",
+        "w": 28,
+        "h": 28,
+        "top": 19657,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 263 - wave Tokyo, Singapore, São Paulo",
+        "w": 28,
+        "h": 28,
+        "top": 19889,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 264 - wave Tokyo, Singapore, São Paulo",
+        "w": 28,
+        "h": 28,
+        "top": 19889,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 265 - wave Tokyo, Singapore, São Paulo",
+        "w": 28,
+        "h": 28,
+        "top": 19889,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 266 - wave Tokyo, Singapore, São Paulo",
+        "w": 28,
+        "h": 28,
+        "top": 20121,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 267 - wave Tokyo, Singapore, São Paulo",
+        "w": 28,
+        "h": 28,
+        "top": 20121,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 268 - wave Tokyo, Singapore, São Paulo",
+        "w": 28,
+        "h": 28,
+        "top": 20121,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 269 - wave Tokyo, Singapore, São Paulo",
+        "w": 28,
+        "h": 28,
+        "top": 20353,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 270 - wave Tokyo, Singapore, São Paulo",
+        "w": 28,
+        "h": 28,
+        "top": 20353,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Run scenario",
+        "w": 325.5,
+        "h": 39.8,
+        "top": 254,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Zoom in",
+        "w": 32,
+        "h": 32,
+        "top": 520,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Zoom out",
+        "w": 32,
+        "h": 32,
+        "top": 558,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Recenter on selection",
+        "w": 32,
+        "h": 32,
+        "top": 596,
+        "touchAction": "auto"
+      }
+    ],
+    "bodyTouch": "manipulation"
+  },
+  "dashboardPhoneUnder": {
+    "href": "http://localhost:3000/dashboard",
+    "count": 589,
+    "under": 306,
+    "underList": [
+      {
+        "label": "Bastion home",
+        "w": 120,
+        "h": 21,
+        "top": 21,
+        "touchAction": "auto"
+      },
+      {
+        "label": "C3",
+        "w": 48.8,
+        "h": 36,
+        "top": 14,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Music off",
+        "w": 80.3,
+        "h": 36,
+        "top": 14,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Switch to light mode",
+        "w": 30.4,
+        "h": 36,
+        "top": 14,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Account settings",
+        "w": 30.4,
+        "h": 36,
+        "top": 14,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Continue run",
+        "w": 122.3,
+        "h": 40,
+        "top": 179,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Featured 281",
+        "w": 115.2,
+        "h": 40,
+        "top": 1080,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Historical 8",
+        "w": 106,
+        "h": 40,
+        "top": 1080,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Hypothetical 273",
+        "w": 141.9,
+        "h": 40,
+        "top": 1121,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Saved 0",
+        "w": 85.3,
+        "h": 40,
+        "top": 1121,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Recent 1",
+        "w": 87.4,
+        "h": 40,
+        "top": 1121,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Search title, place, pathogen",
+        "w": 186,
+        "h": 19.5,
+        "top": 1183,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Category",
+        "w": 103,
+        "h": 36,
+        "top": 1225,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Era",
+        "w": 64.4,
+        "h": 36,
+        "top": 1225,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Region",
+        "w": 88.4,
+        "h": 36,
+        "top": 1225,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Pathogen",
+        "w": 105.4,
+        "h": 36,
+        "top": 1269,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Transmission",
+        "w": 128.9,
+        "h": 36,
+        "top": 1269,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Difficulty",
+        "w": 101.5,
+        "h": 36,
+        "top": 1269,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Play time",
+        "w": 104.3,
+        "h": 36,
+        "top": 1313,
+        "touchAction": "auto"
+      },
+      {
+        "label": "INPUT",
+        "w": 16,
+        "h": 16,
+        "top": 1323,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Sort",
+        "w": 73.8,
+        "h": 36,
+        "top": 1313,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Singapore Importation Drill",
+        "w": 28,
+        "h": 28,
+        "top": 1372,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Munich Winter Surge",
+        "w": 28,
+        "h": 28,
+        "top": 1582,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save London Mass-Gathering Drill",
+        "w": 28,
+        "h": 28,
+        "top": 1792,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save COVID-19 in Lombardy",
+        "w": 28,
+        "h": 28,
+        "top": 2002,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Pneumonic Plague, Madagascar",
+        "w": 28,
+        "h": 28,
+        "top": 2212,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save West Africa Ebola",
+        "w": 28,
+        "h": 28,
+        "top": 2422,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Cholera in Haiti",
+        "w": 28,
+        "h": 28,
+        "top": 2632,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save H1N1 Emergence",
+        "w": 28,
+        "h": 28,
+        "top": 2843,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save SARS in Toronto",
+        "w": 28,
+        "h": 28,
+        "top": 3053,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Sverdlovsk Anthrax Outbreak",
+        "w": 28,
+        "h": 28,
+        "top": 3263,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save 1918 Influenza, Autumn Wave",
+        "w": 28,
+        "h": 28,
+        "top": 3473,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 001 - New York Metro, open",
+        "w": 28,
+        "h": 28,
+        "top": 3683,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 002 - London, open",
+        "w": 28,
+        "h": 28,
+        "top": 3894,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 003 - Paris, open",
+        "w": 28,
+        "h": 28,
+        "top": 4104,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 004 - Berlin, open",
+        "w": 28,
+        "h": 28,
+        "top": 4314,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 005 - Singapore, open",
+        "w": 28,
+        "h": 28,
+        "top": 4524,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 006 - Nairobi, open",
+        "w": 28,
+        "h": 28,
+        "top": 4735,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 007 - São Paulo, open",
+        "w": 28,
+        "h": 28,
+        "top": 4945,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 008 - Tokyo, open",
+        "w": 28,
+        "h": 28,
+        "top": 5156,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 009 - New York Metro, open",
+        "w": 28,
+        "h": 28,
+        "top": 5366,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 010 - London, open",
+        "w": 28,
+        "h": 28,
+        "top": 5577,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 011 - Paris, open",
+        "w": 28,
+        "h": 28,
+        "top": 5788,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 012 - Berlin, open",
+        "w": 28,
+        "h": 28,
+        "top": 5999,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 013 - Singapore, open",
+        "w": 28,
+        "h": 28,
+        "top": 6210,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 014 - Nairobi, open",
+        "w": 28,
+        "h": 28,
+        "top": 6421,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 015 - São Paulo, open",
+        "w": 28,
+        "h": 28,
+        "top": 6632,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 016 - Tokyo, open",
+        "w": 28,
+        "h": 28,
+        "top": 6843,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 017 - New York Metro, open",
+        "w": 28,
+        "h": 28,
+        "top": 7054,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 018 - London, open",
+        "w": 28,
+        "h": 28,
+        "top": 7265,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 019 - Paris, open",
+        "w": 28,
+        "h": 28,
+        "top": 7476,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 020 - Berlin, open",
+        "w": 28,
+        "h": 28,
+        "top": 7687,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 021 - Singapore, open",
+        "w": 28,
+        "h": 28,
+        "top": 7899,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 022 - Nairobi, open",
+        "w": 28,
+        "h": 28,
+        "top": 8110,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 023 - São Paulo, open",
+        "w": 28,
+        "h": 28,
+        "top": 8321,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 024 - Tokyo, open",
+        "w": 28,
+        "h": 28,
+        "top": 8532,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 025 - New York Metro, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 8743,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 026 - London, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 8954,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 027 - Paris, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 9165,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 028 - Berlin, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 9375,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 029 - Singapore, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 9586,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 030 - Nairobi, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 9797,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 031 - São Paulo, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 10008,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 032 - Tokyo, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 10219,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 033 - New York Metro, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 10430,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 034 - London, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 10641,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 035 - Paris, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 10852,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 036 - Berlin, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 11063,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 037 - Singapore, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 11274,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 038 - Nairobi, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 11485,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 039 - São Paulo, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 11696,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 040 - Tokyo, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 11907,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 041 - New York Metro, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 12118,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 042 - London, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 12329,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 043 - Paris, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 12540,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 044 - Berlin, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 12751,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 045 - Singapore, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 12962,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 046 - Nairobi, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 13173,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 047 - São Paulo, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 13384,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 048 - Tokyo, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 13595,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 049 - New York Metro, strict",
+        "w": 28,
+        "h": 28,
+        "top": 13806,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 050 - London, strict",
+        "w": 28,
+        "h": 28,
+        "top": 14017,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 051 - Paris, strict",
+        "w": 28,
+        "h": 28,
+        "top": 14227,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 052 - Berlin, strict",
+        "w": 28,
+        "h": 28,
+        "top": 14437,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 053 - Singapore, strict",
+        "w": 28,
+        "h": 28,
+        "top": 14647,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 054 - Nairobi, strict",
+        "w": 28,
+        "h": 28,
+        "top": 14858,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 055 - São Paulo, strict",
+        "w": 28,
+        "h": 28,
+        "top": 15068,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 056 - Tokyo, strict",
+        "w": 28,
+        "h": 28,
+        "top": 15279,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 057 - New York Metro, strict",
+        "w": 28,
+        "h": 28,
+        "top": 15489,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 058 - London, strict",
+        "w": 28,
+        "h": 28,
+        "top": 15700,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 059 - Paris, strict",
+        "w": 28,
+        "h": 28,
+        "top": 15912,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 060 - Berlin, strict",
+        "w": 28,
+        "h": 28,
+        "top": 16123,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 061 - Singapore, strict",
+        "w": 28,
+        "h": 28,
+        "top": 16334,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 062 - Nairobi, strict",
+        "w": 28,
+        "h": 28,
+        "top": 16545,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 063 - São Paulo, strict",
+        "w": 28,
+        "h": 28,
+        "top": 16756,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 064 - Tokyo, strict",
+        "w": 28,
+        "h": 28,
+        "top": 16967,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 065 - New York Metro, strict",
+        "w": 28,
+        "h": 28,
+        "top": 17178,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 066 - London, strict",
+        "w": 28,
+        "h": 28,
+        "top": 17389,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 067 - Paris, strict",
+        "w": 28,
+        "h": 28,
+        "top": 17600,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 068 - Berlin, strict",
+        "w": 28,
+        "h": 28,
+        "top": 17811,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 069 - Singapore, strict",
+        "w": 28,
+        "h": 28,
+        "top": 18022,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 070 - Nairobi, strict",
+        "w": 28,
+        "h": 28,
+        "top": 18233,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 071 - São Paulo, strict",
+        "w": 28,
+        "h": 28,
+        "top": 18444,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 072 - Tokyo, strict",
+        "w": 28,
+        "h": 28,
+        "top": 18655,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 073 - New York Metro, open",
+        "w": 28,
+        "h": 28,
+        "top": 18866,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 074 - London, open",
+        "w": 28,
+        "h": 28,
+        "top": 19077,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 075 - Paris, open",
+        "w": 28,
+        "h": 28,
+        "top": 19288,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 076 - Berlin, open",
+        "w": 28,
+        "h": 28,
+        "top": 19499,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 077 - Singapore, open",
+        "w": 28,
+        "h": 28,
+        "top": 19710,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 078 - Nairobi, open",
+        "w": 28,
+        "h": 28,
+        "top": 19921,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 079 - São Paulo, open",
+        "w": 28,
+        "h": 28,
+        "top": 20132,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 080 - Tokyo, open",
+        "w": 28,
+        "h": 28,
+        "top": 20343,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 081 - New York Metro, open",
+        "w": 28,
+        "h": 28,
+        "top": 20554,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 082 - London, open",
+        "w": 28,
+        "h": 28,
+        "top": 20765,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 083 - Paris, open",
+        "w": 28,
+        "h": 28,
+        "top": 20976,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 084 - Berlin, open",
+        "w": 28,
+        "h": 28,
+        "top": 21187,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 085 - Singapore, open",
+        "w": 28,
+        "h": 28,
+        "top": 21398,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 086 - Nairobi, open",
+        "w": 28,
+        "h": 28,
+        "top": 21609,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 087 - São Paulo, open",
+        "w": 28,
+        "h": 28,
+        "top": 21820,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 088 - Tokyo, open",
+        "w": 28,
+        "h": 28,
+        "top": 22031,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 089 - New York Metro, open",
+        "w": 28,
+        "h": 28,
+        "top": 22242,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 090 - London, open",
+        "w": 28,
+        "h": 28,
+        "top": 22453,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 091 - Paris, open",
+        "w": 28,
+        "h": 28,
+        "top": 22665,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 092 - Berlin, open",
+        "w": 28,
+        "h": 28,
+        "top": 22876,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 093 - Singapore, open",
+        "w": 28,
+        "h": 28,
+        "top": 23087,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 094 - Nairobi, open",
+        "w": 28,
+        "h": 28,
+        "top": 23298,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 095 - São Paulo, open",
+        "w": 28,
+        "h": 28,
+        "top": 23509,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 096 - Tokyo, open",
+        "w": 28,
+        "h": 28,
+        "top": 23720,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 097 - New York Metro, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 23931,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 098 - London, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 24142,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 099 - Paris, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 24353,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 100 - Berlin, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 24564,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 101 - Singapore, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 24775,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 102 - Nairobi, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 24986,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 103 - São Paulo, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 25197,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 104 - Tokyo, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 25408,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 105 - New York Metro, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 25619,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 106 - London, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 25830,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 107 - Paris, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 26041,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 108 - Berlin, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 26252,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 109 - Singapore, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 26463,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 110 - Nairobi, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 26674,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 111 - São Paulo, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 26885,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 112 - Tokyo, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 27096,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 113 - New York Metro, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 27307,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 114 - London, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 27518,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 115 - Paris, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 27729,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 116 - Berlin, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 27940,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 117 - Singapore, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 28151,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 118 - Nairobi, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 28362,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 119 - São Paulo, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 28573,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 120 - Tokyo, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 28784,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 121 - New York Metro, strict",
+        "w": 28,
+        "h": 28,
+        "top": 28995,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 122 - London, strict",
+        "w": 28,
+        "h": 28,
+        "top": 29206,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 123 - Paris, strict",
+        "w": 28,
+        "h": 28,
+        "top": 29418,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 124 - Berlin, strict",
+        "w": 28,
+        "h": 28,
+        "top": 29629,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 125 - Singapore, strict",
+        "w": 28,
+        "h": 28,
+        "top": 29840,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 126 - Nairobi, strict",
+        "w": 28,
+        "h": 28,
+        "top": 30051,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 127 - São Paulo, strict",
+        "w": 28,
+        "h": 28,
+        "top": 30262,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 128 - Tokyo, strict",
+        "w": 28,
+        "h": 28,
+        "top": 30473,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 129 - New York Metro, strict",
+        "w": 28,
+        "h": 28,
+        "top": 30684,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 130 - London, strict",
+        "w": 28,
+        "h": 28,
+        "top": 30895,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 131 - Paris, strict",
+        "w": 28,
+        "h": 28,
+        "top": 31106,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 132 - Berlin, strict",
+        "w": 28,
+        "h": 28,
+        "top": 31317,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 133 - Singapore, strict",
+        "w": 28,
+        "h": 28,
+        "top": 31528,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 134 - Nairobi, strict",
+        "w": 28,
+        "h": 28,
+        "top": 31739,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 135 - São Paulo, strict",
+        "w": 28,
+        "h": 28,
+        "top": 31950,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 136 - Tokyo, strict",
+        "w": 28,
+        "h": 28,
+        "top": 32161,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 137 - New York Metro, strict",
+        "w": 28,
+        "h": 28,
+        "top": 32372,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 138 - London, strict",
+        "w": 28,
+        "h": 28,
+        "top": 32583,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 139 - Paris, strict",
+        "w": 28,
+        "h": 28,
+        "top": 32794,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 140 - Berlin, strict",
+        "w": 28,
+        "h": 28,
+        "top": 33005,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 141 - Singapore, strict",
+        "w": 28,
+        "h": 28,
+        "top": 33216,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 142 - Nairobi, strict",
+        "w": 28,
+        "h": 28,
+        "top": 33427,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 143 - São Paulo, strict",
+        "w": 28,
+        "h": 28,
+        "top": 33638,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 144 - Tokyo, strict",
+        "w": 28,
+        "h": 28,
+        "top": 33849,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 145 - New York Metro, open",
+        "w": 28,
+        "h": 28,
+        "top": 34060,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 146 - London, open",
+        "w": 28,
+        "h": 28,
+        "top": 34271,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 147 - Paris, open",
+        "w": 28,
+        "h": 28,
+        "top": 34481,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 148 - Berlin, open",
+        "w": 28,
+        "h": 28,
+        "top": 34691,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 149 - Singapore, open",
+        "w": 28,
+        "h": 28,
+        "top": 34901,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 150 - Nairobi, open",
+        "w": 28,
+        "h": 28,
+        "top": 35112,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 151 - São Paulo, open",
+        "w": 28,
+        "h": 28,
+        "top": 35322,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 152 - Tokyo, open",
+        "w": 28,
+        "h": 28,
+        "top": 35533,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 153 - New York Metro, open",
+        "w": 28,
+        "h": 28,
+        "top": 35743,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 154 - London, open",
+        "w": 28,
+        "h": 28,
+        "top": 35954,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 155 - Paris, open",
+        "w": 28,
+        "h": 28,
+        "top": 36165,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 156 - Berlin, open",
+        "w": 28,
+        "h": 28,
+        "top": 36376,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 157 - Singapore, open",
+        "w": 28,
+        "h": 28,
+        "top": 36587,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 158 - Nairobi, open",
+        "w": 28,
+        "h": 28,
+        "top": 36798,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 159 - São Paulo, open",
+        "w": 28,
+        "h": 28,
+        "top": 37009,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 160 - Tokyo, open",
+        "w": 28,
+        "h": 28,
+        "top": 37221,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 161 - New York Metro, open",
+        "w": 28,
+        "h": 28,
+        "top": 37432,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 162 - London, open",
+        "w": 28,
+        "h": 28,
+        "top": 37643,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 163 - Paris, open",
+        "w": 28,
+        "h": 28,
+        "top": 37854,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 164 - Berlin, open",
+        "w": 28,
+        "h": 28,
+        "top": 38065,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 165 - Singapore, open",
+        "w": 28,
+        "h": 28,
+        "top": 38276,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 166 - Nairobi, open",
+        "w": 28,
+        "h": 28,
+        "top": 38487,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 167 - São Paulo, open",
+        "w": 28,
+        "h": 28,
+        "top": 38698,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 168 - Tokyo, open",
+        "w": 28,
+        "h": 28,
+        "top": 38909,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 169 - New York Metro, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 39120,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 170 - London, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 39331,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 171 - Paris, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 39542,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 172 - Berlin, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 39752,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 173 - Singapore, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 39963,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 174 - Nairobi, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 40174,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 175 - São Paulo, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 40385,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 176 - Tokyo, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 40596,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 177 - New York Metro, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 40807,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 178 - London, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 41018,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 179 - Paris, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 41229,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 180 - Berlin, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 41440,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 181 - Singapore, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 41651,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 182 - Nairobi, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 41862,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 183 - São Paulo, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 42073,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 184 - Tokyo, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 42284,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 185 - New York Metro, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 42495,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 186 - London, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 42706,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 187 - Paris, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 42917,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 188 - Berlin, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 43128,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 189 - Singapore, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 43339,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 190 - Nairobi, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 43550,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 191 - São Paulo, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 43761,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 192 - Tokyo, cautious",
+        "w": 28,
+        "h": 28,
+        "top": 43972,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 193 - New York Metro, strict",
+        "w": 28,
+        "h": 28,
+        "top": 44184,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 194 - London, strict",
+        "w": 28,
+        "h": 28,
+        "top": 44395,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 195 - Paris, strict",
+        "w": 28,
+        "h": 28,
+        "top": 44605,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 196 - Berlin, strict",
+        "w": 28,
+        "h": 28,
+        "top": 44815,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 197 - Singapore, strict",
+        "w": 28,
+        "h": 28,
+        "top": 45025,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 198 - Nairobi, strict",
+        "w": 28,
+        "h": 28,
+        "top": 45236,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 199 - São Paulo, strict",
+        "w": 28,
+        "h": 28,
+        "top": 45446,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 200 - Tokyo, strict",
+        "w": 28,
+        "h": 28,
+        "top": 45657,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 201 - New York Metro, strict",
+        "w": 28,
+        "h": 28,
+        "top": 45867,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 202 - London, strict",
+        "w": 28,
+        "h": 28,
+        "top": 46078,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 203 - Paris, strict",
+        "w": 28,
+        "h": 28,
+        "top": 46289,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 204 - Berlin, strict",
+        "w": 28,
+        "h": 28,
+        "top": 46500,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 205 - Singapore, strict",
+        "w": 28,
+        "h": 28,
+        "top": 46711,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 206 - Nairobi, strict",
+        "w": 28,
+        "h": 28,
+        "top": 46922,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 207 - São Paulo, strict",
+        "w": 28,
+        "h": 28,
+        "top": 47133,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 208 - Tokyo, strict",
+        "w": 28,
+        "h": 28,
+        "top": 47344,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 209 - New York Metro, strict",
+        "w": 28,
+        "h": 28,
+        "top": 47555,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 210 - London, strict",
+        "w": 28,
+        "h": 28,
+        "top": 47766,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 211 - Paris, strict",
+        "w": 28,
+        "h": 28,
+        "top": 47977,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 212 - Berlin, strict",
+        "w": 28,
+        "h": 28,
+        "top": 48188,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 213 - Singapore, strict",
+        "w": 28,
+        "h": 28,
+        "top": 48399,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 214 - Nairobi, strict",
+        "w": 28,
+        "h": 28,
+        "top": 48610,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 215 - São Paulo, strict",
+        "w": 28,
+        "h": 28,
+        "top": 48821,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 216 - Tokyo, strict",
+        "w": 28,
+        "h": 28,
+        "top": 49032,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 217 - wave New York Metro, London, Paris",
+        "w": 28,
+        "h": 28,
+        "top": 49243,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 218 - wave New York Metro, London, Paris",
+        "w": 28,
+        "h": 28,
+        "top": 49454,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 219 - wave New York Metro, London, Paris",
+        "w": 28,
+        "h": 28,
+        "top": 49665,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 220 - wave New York Metro, London, Paris",
+        "w": 28,
+        "h": 28,
+        "top": 49876,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 221 - wave New York Metro, London, Paris",
+        "w": 28,
+        "h": 28,
+        "top": 50087,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 222 - wave New York Metro, London, Paris",
+        "w": 28,
+        "h": 28,
+        "top": 50298,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 223 - wave New York Metro, London, Paris",
+        "w": 28,
+        "h": 28,
+        "top": 50509,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 224 - wave New York Metro, London, Paris",
+        "w": 28,
+        "h": 28,
+        "top": 50720,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 225 - wave New York Metro, London, Paris",
+        "w": 28,
+        "h": 28,
+        "top": 50931,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 226 - wave New York Metro, London, Paris",
+        "w": 28,
+        "h": 28,
+        "top": 51142,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 227 - wave New York Metro, London, Paris",
+        "w": 28,
+        "h": 28,
+        "top": 51353,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 228 - wave New York Metro, London, Paris",
+        "w": 28,
+        "h": 28,
+        "top": 51564,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 229 - wave New York Metro, London, Paris",
+        "w": 28,
+        "h": 28,
+        "top": 51775,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 230 - wave New York Metro, London, Paris",
+        "w": 28,
+        "h": 28,
+        "top": 51987,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 231 - wave New York Metro, London, Paris",
+        "w": 28,
+        "h": 28,
+        "top": 52198,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 232 - wave New York Metro, London, Paris",
+        "w": 28,
+        "h": 28,
+        "top": 52409,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 233 - wave New York Metro, London, Paris",
+        "w": 28,
+        "h": 28,
+        "top": 52620,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 234 - wave New York Metro, London, Paris",
+        "w": 28,
+        "h": 28,
+        "top": 52831,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 235 - wave New York Metro, London, Paris",
+        "w": 28,
+        "h": 28,
+        "top": 53042,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 236 - wave New York Metro, London, Paris",
+        "w": 28,
+        "h": 28,
+        "top": 53253,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 237 - wave New York Metro, London, Paris",
+        "w": 28,
+        "h": 28,
+        "top": 53464,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 238 - wave New York Metro, London, Paris",
+        "w": 28,
+        "h": 28,
+        "top": 53675,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 239 - wave New York Metro, London, Paris",
+        "w": 28,
+        "h": 28,
+        "top": 53886,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 240 - wave New York Metro, London, Paris",
+        "w": 28,
+        "h": 28,
+        "top": 54097,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 241 - wave New York Metro, London, Paris",
+        "w": 28,
+        "h": 28,
+        "top": 54308,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 242 - wave New York Metro, London, Paris",
+        "w": 28,
+        "h": 28,
+        "top": 54519,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 243 - wave New York Metro, London, Paris",
+        "w": 28,
+        "h": 28,
+        "top": 54730,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 244 - wave Tokyo, Singapore, São Paulo",
+        "w": 28,
+        "h": 28,
+        "top": 54941,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 245 - wave Tokyo, Singapore, São Paulo",
+        "w": 28,
+        "h": 28,
+        "top": 55152,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 246 - wave Tokyo, Singapore, São Paulo",
+        "w": 28,
+        "h": 28,
+        "top": 55363,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 247 - wave Tokyo, Singapore, São Paulo",
+        "w": 28,
+        "h": 28,
+        "top": 55574,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 248 - wave Tokyo, Singapore, São Paulo",
+        "w": 28,
+        "h": 28,
+        "top": 55785,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 249 - wave Tokyo, Singapore, São Paulo",
+        "w": 28,
+        "h": 28,
+        "top": 55996,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 250 - wave Tokyo, Singapore, São Paulo",
+        "w": 28,
+        "h": 28,
+        "top": 56207,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 251 - wave Tokyo, Singapore, São Paulo",
+        "w": 28,
+        "h": 28,
+        "top": 56418,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 252 - wave Tokyo, Singapore, São Paulo",
+        "w": 28,
+        "h": 28,
+        "top": 56629,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 253 - wave Tokyo, Singapore, São Paulo",
+        "w": 28,
+        "h": 28,
+        "top": 56840,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 254 - wave Tokyo, Singapore, São Paulo",
+        "w": 28,
+        "h": 28,
+        "top": 57051,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 255 - wave Tokyo, Singapore, São Paulo",
+        "w": 28,
+        "h": 28,
+        "top": 57262,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 256 - wave Tokyo, Singapore, São Paulo",
+        "w": 28,
+        "h": 28,
+        "top": 57473,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 257 - wave Tokyo, Singapore, São Paulo",
+        "w": 28,
+        "h": 28,
+        "top": 57684,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 258 - wave Tokyo, Singapore, São Paulo",
+        "w": 28,
+        "h": 28,
+        "top": 57895,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 259 - wave Tokyo, Singapore, São Paulo",
+        "w": 28,
+        "h": 28,
+        "top": 58106,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 260 - wave Tokyo, Singapore, São Paulo",
+        "w": 28,
+        "h": 28,
+        "top": 58317,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 261 - wave Tokyo, Singapore, São Paulo",
+        "w": 28,
+        "h": 28,
+        "top": 58528,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 262 - wave Tokyo, Singapore, São Paulo",
+        "w": 28,
+        "h": 28,
+        "top": 58740,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 263 - wave Tokyo, Singapore, São Paulo",
+        "w": 28,
+        "h": 28,
+        "top": 58951,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 264 - wave Tokyo, Singapore, São Paulo",
+        "w": 28,
+        "h": 28,
+        "top": 59162,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 265 - wave Tokyo, Singapore, São Paulo",
+        "w": 28,
+        "h": 28,
+        "top": 59373,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 266 - wave Tokyo, Singapore, São Paulo",
+        "w": 28,
+        "h": 28,
+        "top": 59584,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 267 - wave Tokyo, Singapore, São Paulo",
+        "w": 28,
+        "h": 28,
+        "top": 59795,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 268 - wave Tokyo, Singapore, São Paulo",
+        "w": 28,
+        "h": 28,
+        "top": 60006,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 269 - wave Tokyo, Singapore, São Paulo",
+        "w": 28,
+        "h": 28,
+        "top": 60217,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Save Drill 270 - wave Tokyo, Singapore, São Paulo",
+        "w": 28,
+        "h": 28,
+        "top": 60428,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Run scenario",
+        "w": 324,
+        "h": 40,
+        "top": 308,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Zoom in",
+        "w": 32,
+        "h": 32,
+        "top": 571,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Zoom out",
+        "w": 32,
+        "h": 32,
+        "top": 609,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Recenter on selection",
+        "w": 32,
+        "h": 32,
+        "top": 647,
+        "touchAction": "auto"
+      }
+    ],
+    "bodyTouch": "manipulation"
+  },
+  "briefingPreview": {
+    "canvas": {
+      "x": 720,
+      "y": 450,
+      "touchAction": "none",
+      "cursor": "grab"
+    },
+    "drag": {
+      "before": 2012369493,
+      "after": 2012369493,
+      "changed": false
+    },
+    "wheel": {
+      "before": 2012369493,
+      "after": 2012369493,
+      "changed": false
+    }
+  },
+  "enterBegin": {
+    "active": "try{var t=localStorage.getItem(\"bx.theme\");if(t===\"light\"||t===\"dark\")document.documentElement.setAttribute(\"data-theme\",t)}catch(e){}Buildings and roads © OpenStreetMap contributors via OpenFreeMap. Dots are people on the sidewalk. Green is well. Red has it.People0 known sickFoldOne dot stands for 10,000 people. Each person picks one open activity from their needs and from what they know.A calm day. People know little infection, so fear stays low.Day0True infection0%What people know0%Fear5%Compliance45%Mobility75%OutbreakNext day03:0010:0019:00Child at homeStay homeChild at homeStay homeChild at homeStay homeAdult driverWork on siteAdult caregiverStay homeOlder adult night workerSleep22 links are running. Fear moves once the day counter reaches 3. What people know catches up once it reaches 4. The map epidemic is still a separate step.BASTIONScenarioSingapore Importation DrillT+00:00:00/MusicLayersViewRegionsHospitalsPolicyBriefingScenariosSettingsKeys ?Map layersFoldMap layers●Incidence heatRegional case incidence●HospitalsGlobal facilities + surge stress●MCM logisticsCountermeasure stock nodes●Major citiesCapitals & megacity hotspots●City mobilityDistrict corridors at city zoomPathogensSEIR drillOpenPathogensSEIR drillEducational natural-disease profiles. Toggle awareness; star sets primary sim parameters. Not for weaponization or attack planning.Respiratory★ COVID-19 (SARS-CoV-2)R₀ 1.5–5 · CFR ~0.5%Seasonal influenzaR₀ 1.1–1.8 · CFR ~0.1%Pandemic influenza (illustrative)R₀ 1.5–2.5 · CFR ~1.0%MpoxR₀ 1.1–2.5 · CFR ~0.1%RSV (respiratory syncytial virus)R₀ 1.5–3 · CFR ~0.2%Vaccine-preventableMeaslesR₀ 12–18 · CFR ~0.2%Pertussis (whooping cough)R₀ 5–17 · CFR ~0.4%PoliomyelitisR₀ 5–7 · CFR ~5.0%Meningococcal diseaseR₀ 1.2–1.5 · CFR ~10%Hemorrhagic (natural outbreaks)Ebola virus diseaseR₀ 1.5–2.5 · CFR ~50%Marburg virus diseaseR₀ 1.2–1.8 · CFR ~50%Enteric / WASHCholeraR₀ 1.5–4 · CFR ~1.0%Typhoid feverR₀ 1.5–3 · CFR ~1.0%MycobacterialTuberculosisR₀ 0.5–2 · CFR ~15%Vector-borneYellow feverR₀ 1.5–5 · CFR ~20%DengueR₀ 1.5–4 · CFR ~1.0%MalariaR₀ 1–3 · CFR ~0.3%Historical / natural profilesSmallpox (historical)R₀ 3.5–6 · CFR ~30%Anthrax (natural / zoonotic)R₀ 0–0.1 · CFR ~20%Plague (Yersinia pestis)R₀ 0.5–3 · CFR ~10%Legend1 dot = 1,000,000 peopleFoldNot infectedLightly infectedSeriously infectedRecoveredDeadA dot standing for many people takes the colour of the majority; its thin ring shows the red share.N3D2DZ 2.4 · 0°AlgeriaALTITUDE19,134KMT+D0000:00:00Singapore Importation DrillDAY 1 / 60PAUSEDN0°Back 1 hourForward 1 hourSwipe down to close. Arrow keys still move the map.ScenarioSingapore Importation Drill00:00:001 min/s15 min/s1 h/s6 h/s1 day/sLIVEZULU 18:33:10ZT+ 00:00:00 · COVID-19 (SARS-CoV-2)14 infectious2 hospitalized0 deathsBASTIONScenario briefingDashboard00 Spatial preview+-◎ Selected Importation routeDrag to rotate - double-click to recenter2027 - SingaporeSingapore Importation DrillExerciseHypotheticalContagiousHard20 minNovel respiratory (exercise)Day 0 of 60A novel respiratory pathogen lands at a global air hub. Screen, trace and slow the onward flights.Exercise, not a real outbreak. Values are chosen for play and do not describe any real pathogen.Singapore, London, New York. 2 importation routes. 20 min - 60 sim days.R03.2Incubation4.0 dInfectious7.1 dFatality0.4%Baseline projection - no interventionsDay 0Day 180PeakDay 84Peak infectious20%Attack rate95%SEIR model, fully mixed population, parameters from published ranges. Illustrative baseline before any player action, computed in your browser.Levers at startDistancing15%SchoolsopenTravel cut5%Campaign / day0.05%Four levers only. The console opens with these settings.Export PDFBegin scenarioself.__next_r=\"3b8rewwPdnXb3_Am-Arfr\"(self.__next_f=self.__next_f||[]).push([0])self.__next_f.push([1,\"a:I[\\\"[project]/node_modules/next/dist/next-devtools/userspace/app/segment-explorer-node.js [app-client] (ecmascript)\\\",[\\\"/_next/static/chunks/node_modules_next_dist_0tt2wve._.js\\\",\\\"/_next/static/chunks/src_app_layout_tsx_004glpo._.js\\\"],\\\"SegmentViewNode\\\"]\\nc:\\\"$Sreact.fragment\\\"\\n21:I[\\\"[project]/node_modules/next/dist/client/components/layout-router.js [app-client] (ecmascript)\\\",[\\\"/_next/static/chunks/node_modules_next_dist_0tt2wve._.js\\\",\\\"/_next/static/chunks/src_app_layout_tsx_004glpo._.js\\\"],\\\"default\\\"]\\n23:I[\\\"[project]/node_modules/next/dist/client/components/render-from-template-context.js [app-client] (ecmascript)\\\",[\\\"/_next/static/chunks/node_modules_next_dist_0tt2wve._.js\\\",\\\"/_next/static/chunks/src_app_layout_tsx_004glpo._.js\\\"],\\\"default\\\"]\\n49:I[\\\"[project]/node_modules/next/dist/lib/framework/boundary-components.js [app-client] (ecmascript)\\\",[\\\"/_next/static/chunks/node_modules_next_dist_0tt2wve._.js\\\",\\\"/_next/static/chunks/src_app_layout_tsx_004glpo._.js\\\"],\\\"OutletBoundary\\\"]\\n4b:\\\"$Sreact.suspense\\\"\\n59:I[\\\"[project]/node_modules/next/dist/lib/framework/boundary-components.js [app-client] (ecmascript)\\\",[\\\"/_next/static/chunks/node_modules_next_dist_0tt2wve._.js\\\",\\\"/_next/static/chunks/src_app_layout_tsx_004glpo._.js\\\"],\\\"ViewportBoundary\\\"]\\n63:I[\\\"[project]/node_modules/next/dist/lib/framework/boundary-components.js [app-client] (ecmascript)\\\",[\\\"/_next/static/chunks/node_modules_next_dist_0tt2wve._.js\\\",\\\"/_next/static/chunks/src_app_layout_tsx_004glpo._.js\\\"],\\\"MetadataBoundary\\\"]\\n6a:I[\\\"[project]/node_modules/next/dist/client/components/builtin/global-error.js [app-client] (ecmascript)\\\",[\\\"/_next/static/chunks/node_modules_next_dist_0tt2wve._.js\\\",\\\"/_next/static/chunks/src_app_layout_tsx_004glpo._.js\\\",\\\"/_next/static/chunks/node_modules_next_dist_client_components_builtin_global-error_04r3p47.js\\\"],\\\"default\\\",1]\\n88:I[\\\"[project]/node_modules/next/dist/lib/metadata/generate/icon-mark.js [app-client] (ecmascript)\\\",[\\\"/_next/static/chunks/node_modules_next_dist_0tt2wve._.js\\\",\\\"/_next/static/chunks/src_app_layout_tsx_004glpo._.js\\\"],\\\"IconMark\\\"]\\n:HL[\\\"/_next/static/chunks/%5Broot-of-the-server%5D__0odnt9t._.css\\\",\\\"style\\\"]\\n:HL[\\\"/_next/static/media/797e433ab948586e-s.p.08e28id.o-okb.woff2\\\",\\\"font\\\",{\\\"crossOrigin\\\":\\\"\\\",\\\"type\\\":\\\"font/woff2\\\"}]\\n:HL[\\\"/_next/static/media/caa3a2e1cccd8315-s.p.09~u27dqhyhd6.woff2\\\",\\\"font\\\",{\\\"crossOrigin\\\":\\\"\\\",\\\"type\\\":\\\"font/woff2\\\"}]\\n:HL[\\\"/_next/static/chunks/src_components_093iwb~._.css\\\",\\\"style\\\"]\\n1:D\\\"$7\\\"\\n1:D\\\"$2\\\"\\n1:D\\\"$8\\\"\\n1:null\\n10:D\\\"$1a\\\"\\n10:D\\\"$11\\\"\\n10:D\\\"$1c\\\"\\n25:D\\\"$27\\\"\\n25:D\\\"$26\\\"\\n25:D\\\"$29\\\"\\n25:D\\\"$28\\\"\\n25:D\\\"$2a\\\"\\n25:[[\\\"$\\\",\\\"title\\\",null,{\\\"children\\\":\\\"404: This page could not be found.\\\"},\\\"$28\\\",\\\"$2b\\\",1],[\\\"$\\\",\\\"div\\\",null,{\\\"style\\\":{\\\"fontFamily\\\":\\\"system-ui,\\\\\\\"Segoe UI\\\\\\\",Roboto,Helvetica,Arial,sans-serif,\\\\\\\"Apple Color Emoji\\\\\\\",\\\\\\\"Segoe UI Emoji\\\\\\\"\\\",\\\"height\\\":\\\"100vh\\\",\\\"textAlign\\\":\\\"center\\\",\\\"display\\\":\\\"flex\\\",\\\"flexDirection\\\":\\\"column\\\",\\\"alignItems\\\":\\\"center\\\",\\\"justifyContent\\\":\\\"center\\\"},\\\"children\\\":[\\\"$\\\",\\\"div\\\",null,{\\\"children\\\":[[\\\"$\\\",\\\"style\\\",null,{\\\"dangerouslySetInnerHTML\\\":{\\\"__html\\\":\\\"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}\\\"}},\\\"$28\\\",\\\"$2e\\\",1],[\\\"$\\\",\\\"h1\\\",null,{\\\"className\\\":\\\"next-error-h1\\\",\\\"style\\\":{\\\"display\\\":\\\"inline-block\\\",\\\"margin\\\":\\\"0 20px 0 0\\\",\\\"padding\\\":\\\"0 23px 0 0\\\",\\\"fontSize\\\":24,\\\"fontWeight\\\":500,\\\"verticalAlign\\\":\\\"top\\\",\\\"lineHeight\\\":\\\"49px\\\"},\\\"children\\\":404},\\\"$28\\\",\\\"$2f\\\",1],[\\\"$\\\",\\\"div\\\",null,{\\\"style\\\":{\\\"display\\\":\\\"inline-block\\\"},\\\"children\\\":[\\\"$\\\",\\\"h2\\\",null,{\\\"style\\\":{\\\"fontSize\\\":14,\\\"fontWeight\\\":400,\\\"lineHeight\\\":\\\"49px\\\",\\\"margin\\\":0},\\\"children\\\":\\\"This page could not be found.\\\"},\\\"$28\\\",\\\"$31\\\",1]},\\\"$28\\\",\\\"$30\\\",1]]},\\\"$28\\\",\\\"$2d\\\",1]},\\\"$28\\\",\\\"$2c\\\",1]]\\n10:[\\\"$\\\",\\\"html\\\",null,{\\\"lang\\\":\\\"en\\\",\\\"className\\\":\\\"geist_a71539c9-module__T19VSG__variable geist_mono_8d43a2aa-module__8Li5zG__variable h-full antialiased\\\",\\\"children\\\":[[\\\"$\\\",\\\"head\\\",null,{\\\"children\\\":[\\\"$\\\",\\\"link\\\",null,{\\\"rel\\\":\\\"dns-prefetch\\\",\\\"href\\\":\\\"https://demotiles.maplibre.org\\\"},\\\"$11\\\",\\\"$1e\\\",1]},\\\"$11\\\",\\\"$1d\\\",1],[\\\"$\\\",\\\"body\\\",null,{\\\"className\\\":\\\"min-h-full\\\",\\\"children\\\":[\\\"$\\\",\\\"$L21\\\",null,{\\\"parallelRouterKey\"])self.__next_f.push([1,\"\\\":\\\"children\\\",\\\"error\\\":\\\"$undefined\\\",\\\"errorStyles\\\":\\\"$undefined\\\",\\\"errorScripts\\\":\\\"$undefined\\\",\\\"template\\\":[\\\"$\\\",\\\"$L23\\\",null,{},null,\\\"$22\\\",1],\\\"templateStyles\\\":\\\"$undefined\\\",\\\"templateScripts\\\":\\\"$undefined\\\",\\\"notFound\\\":[\\\"$\\\",\\\"$La\\\",\\\"c-not-found\\\",{\\\"type\\\":\\\"not-found\\\",\\\"pagePath\\\":\\\"__next_builtin__not-found.js\\\",\\\"children\\\":[\\\"$25\\\",[]]},null,\\\"$24\\\",0],\\\"forbidden\\\":\\\"$undefined\\\",\\\"unauthorized\\\":\\\"$undefined\\\",\\\"segmentViewBoundaries\\\":[[\\\"$\\\",\\\"$La\\\",null,{\\\"type\\\":\\\"boundary:not-found\\\",\\\"pagePath\\\":\\\"__next_builtin__not-found.js@boundary\\\"},null,\\\"$32\\\",1],\\\"$undefined\\\",\\\"$undefined\\\",[\\\"$\\\",\\\"$La\\\",null,{\\\"type\\\":\\\"boundary:global-error\\\",\\\"pagePath\\\":\\\"__next_builtin__global-error.js\\\"},null,\\\"$33\\\",1]]},null,\\\"$20\\\",1]},\\\"$11\\\",\\\"$1f\\\",1]]},\\\"$11\\\",\\\"$1b\\\",1]\\n39:D\\\"$3d\\\"\\n39:D\\\"$3a\\\"\\n44:D\\\"$46\\\"\\n44:D\\\"$45\\\"\\n44:D\\\"$48\\\"\\n44:[\\\"$\\\",\\\"$L49\\\",null,{\\\"children\\\":[\\\"$\\\",\\\"$4b\\\",null,{\\\"name\\\":\\\"Next.MetadataOutlet\\\",\\\"children\\\":\\\"$@4c\\\"},\\\"$45\\\",\\\"$4a\\\",1]},\\\"$45\\\",\\\"$47\\\",1]\\n4f:D\\\"$52\\\"\\n4f:D\\\"$50\\\"\\n4f:D\\\"$53\\\"\\n4f:null\\n54:D\\\"$56\\\"\\n54:D\\\"$55\\\"\\n54:D\\\"$58\\\"\\n5a:D\\\"$5c\\\"\\n5a:D\\\"$5b\\\"\\n54:[\\\"$\\\",\\\"$L59\\\",null,{\\\"children\\\":\\\"$L5a\\\"},\\\"$55\\\",\\\"$57\\\",1]\\n5d:D\\\"$5f\\\"\\n5d:D\\\"$5e\\\"\\n5d:D\\\"$61\\\"\\n65:D\\\"$67\\\"\\n65:D\\\"$66\\\"\\n5d:[\\\"$\\\",\\\"div\\\",null,{\\\"hidden\\\":true,\\\"children\\\":[\\\"$\\\",\\\"$L63\\\",null,{\\\"children\\\":[\\\"$\\\",\\\"$4b\\\",null,{\\\"name\\\":\\\"Next.Metadata\\\",\\\"children\\\":\\\"$L65\\\"},\\\"$5e\\\",\\\"$64\\\",1]},\\\"$5e\\\",\\\"$62\\\",1]},\\\"$5e\\\",\\\"$60\\\",1]\\n69:[]\\n\"])self.__next_f.push([1,\"0:{\\\"P\\\":\\\"$1\\\",\\\"c\\\":[\\\"\\\",\\\"console?s=singapore-importation-2027\\\"],\\\"q\\\":\\\"?s=singapore-importation-2027\\\",\\\"i\\\":true,\\\"f\\\":[[[\\\"\\\",{\\\"children\\\":[\\\"console\\\",{\\\"children\\\":[\\\"__PAGE__?{\\\\\\\"s\\\\\\\":\\\\\\\"singapore-importation-2027\\\\\\\"}\\\",{}]}]},\\\"$undefined\\\",\\\"$undefined\\\",16],[[\\\"$\\\",\\\"$La\\\",\\\"layout\\\",{\\\"type\\\":\\\"layout\\\",\\\"pagePath\\\":\\\"layout.tsx\\\",\\\"children\\\":[\\\"$\\\",\\\"$c\\\",\\\"c\\\",{\\\"children\\\":[[[\\\"$\\\",\\\"link\\\",\\\"0\\\",{\\\"rel\\\":\\\"stylesheet\\\",\\\"href\\\":\\\"/_next/static/chunks/%5Broot-of-the-server%5D__0odnt9t._.css\\\",\\\"precedence\\\":\\\"next_static/chunks/[root-of-the-server]__0odnt9t._.css\\\",\\\"crossOrigin\\\":\\\"$undefined\\\",\\\"nonce\\\":\\\"$undefined\\\"},null,\\\"$d\\\",0],[\\\"$\\\",\\\"script\\\",\\\"script-0\\\",{\\\"src\\\":\\\"/_next/static/chunks/node_modules_next_dist_0tt2wve._.js\\\",\\\"async\\\":true,\\\"nonce\\\":\\\"$undefined\\\"},null,\\\"$e\\\",0],[\\\"$\\\",\\\"script\\\",\\\"script-1\\\",{\\\"src\\\":\\\"/_next/static/chunks/src_app_layout_tsx_004glpo._.js\\\",\\\"async\\\":true,\\\"nonce\\\":\\\"$undefined\\\"},null,\\\"$f\\\",0]],\\\"$10\\\"]},null,\\\"$b\\\",1]},null,\\\"$9\\\",0],{\\\"children\\\":[[\\\"$\\\",\\\"$c\\\",\\\"c\\\",{\\\"children\\\":[null,[\\\"$\\\",\\\"$L21\\\",null,{\\\"parallelRouterKey\\\":\\\"children\\\",\\\"error\\\":\\\"$undefined\\\",\\\"errorStyles\\\":\\\"$undefined\\\",\\\"errorScripts\\\":\\\"$undefined\\\",\\\"template\\\":[\\\"$\\\",\\\"$L23\\\",null,{},null,\\\"$36\\\",1],\\\"templateStyles\\\":\\\"$undefined\\\",\\\"templateScripts\\\":\\\"$undefined\\\",\\\"notFound\\\":\\\"$undefined\\\",\\\"forbidden\\\":\\\"$undefined\\\",\\\"unauthorized\\\":\\\"$undefined\\\",\\\"segmentViewBoundaries\\\":[\\\"$undefined\\\",\\\"$undefined\\\",\\\"$undefined\\\",\\\"$undefined\\\"]},null,\\\"$35\\\",1]]},null,\\\"$34\\\",0],{\\\"children\\\":[[\\\"$\\\",\\\"$c\\\",\\\"c\\\",{\\\"children\\\":[[\\\"$\\\",\\\"$La\\\",\\\"c-page\\\",{\\\"type\\\":\\\"page\\\",\\\"pagePath\\\":\\\"console/page.tsx\\\",\\\"children\\\":\\\"$L39\\\"},null,\\\"$38\\\",1],[[\\\"$\\\",\\\"link\\\",\\\"0\\\",{\\\"rel\\\":\\\"stylesheet\\\",\\\"href\\\":\\\"/_next/static/chunks/src_components_093iwb~._.css\\\",\\\"precedence\\\":\\\"next_static/chunks/src_components_093iwb~._.css\\\",\\\"crossOrigin\\\":\\\"$undefined\\\",\\\"nonce\\\":\\\"$undefined\\\"},null,\\\"$3e\\\",0],[\\\"$\\\",\\\"script\\\",\\\"script-0\\\",{\\\"src\\\":\\\"/_next/static/chunks/src_components_preparedness_PreparednessMap_tsx_0j7d9l7._.js\\\",\\\"async\\\":true,\\\"nonce\\\":\\\"$undefined\\\"},null,\\\"$3f\\\",0],[\\\"$\\\",\\\"script\\\",\\\"script-1\\\",{\\\"src\\\":\\\"/_next/static/chunks/src_components_041as.3._.js\\\",\\\"async\\\":true,\\\"nonce\\\":\\\"$undefined\\\"},null,\\\"$40\\\",0],[\\\"$\\\",\\\"script\\\",\\\"script-2\\\",{\\\"src\\\":\\\"/_next/static/chunks/src_lib_0~ix3di._.js\\\",\\\"async\\\":true,\\\"nonce\\\":\\\"$undefined\\\"},null,\\\"$41\\\",0],[\\\"$\\\",\\\"script\\\",\\\"script-3\\\",{\\\"src\\\":\\\"/_next/static/chunks/node_modules_next_dist_0kd8cah._.js\\\",\\\"async\\\":true,\\\"nonce\\\":\\\"$undefined\\\"},null,\\\"$42\\\",0],[\\\"$\\\",\\\"script\\\",\\\"script-4\\\",{\\\"src\\\":\\\"/_next/static/chunks/src_app_console_page_tsx_04r3p47._.js\\\",\\\"async\\\":true,\\\"nonce\\\":\\\"$undefined\\\"},null,\\\"$43\\\",0]],\\\"$44\\\"]},null,\\\"$37\\\",0],{},null,false,null]},null,false,\\\"$@4d\\\"]},null,false,null],[\\\"$\\\",\\\"$c\\\",\\\"h\\\",{\\\"children\\\":[\\\"$4f\\\",\\\"$54\\\",\\\"$5d\\\",[\\\"$\\\",\\\"meta\\\",null,{\\\"name\\\":\\\"next-size-adjust\\\",\\\"content\\\":\\\"\\\"},null,\\\"$68\\\",1]]},null,\\\"$4e\\\",0],false]],\\\"m\\\":\\\"$W69\\\",\\\"G\\\":[\\\"$6a\\\",[\\\"$\\\",\\\"$La\\\",\\\"ge-svn\\\",{\\\"type\\\":\\\"global-error\\\",\\\"pagePath\\\":\\\"__next_builtin__global-error.js\\\",\\\"children\\\":[[\\\"$\\\",\\\"link\\\",\\\"0\\\",{\\\"rel\\\":\\\"stylesheet\\\",\\\"href\\\":\\\"/_next/static/chunks/%5Broot-of-the-server%5D__0odnt9t._.css\\\",\\\"precedence\\\":\\\"next_static/chunks/[root-of-the-server]__0odnt9t._.css\\\",\\\"crossOrigin\\\":\\\"$undefined\\\",\\\"nonce\\\":\\\"$undefined\\\"},null,\\\"$6c\\\",0]]},null,\\\"$6b\\\",0]],\\\"S\\\":false,\\\"h\\\":null,\\\"s\\\":\\\"$undefined\\\",\\\"l\\\":\\\"$undefined\\\",\\\"p\\\":\\\"$undefined\\\",\\\"d\\\":\\\"$undefined\\\",\\\"b\\\":\\\"development\\\"}\\n\"])self.__next_f.push([1,\"6d:[]\\n4d:D\\\"$6e\\\"\\n4d:\\\"$W6d\\\"\\n5a:D\\\"$6f\\\"\\n5a:[[\\\"$\\\",\\\"meta\\\",\\\"0\\\",{\\\"charSet\\\":\\\"utf-8\\\"},\\\"$45\\\",\\\"$70\\\",0],[\\\"$\\\",\\\"meta\\\",\\\"1\\\",{\\\"name\\\":\\\"viewport\\\",\\\"content\\\":\\\"width=device-width, initial-scale=1\\\"},\\\"$45\\\",\\\"$71\\\",0],[\\\"$\\\",\\\"meta\\\",\\\"2\\\",{\\\"name\\\":\\\"theme-color\\\",\\\"content\\\":\\\"#04060a\\\"},\\\"$45\\\",\\\"$72\\\",0],[\\\"$\\\",\\\"meta\\\",\\\"3\\\",{\\\"name\\\":\\\"color-scheme\\\",\\\"content\\\":\\\"dark\\\"},\\\"$45\\\",\\\"$73\\\",0]]\\n4c:D\\\"$74\\\"\\n4c:null\\n65:D\\\"$75\\\"\\n\"])self.__next_f.push([1,\"65:[[\\\"$\\\",\\\"title\\\",\\\"0\\\",{\\\"children\\\":\\\"Console · Bastion\\\"},\\\"$45\\\",\\\"$76\\\",0],[\\\"$\\\",\\\"meta\\\",\\\"1\\\",{\\\"name\\\":\\\"description\\\",\\\"content\\\":\\\"Scenario briefing and the preparedness console for the scenario chosen on the command dashboard.\\\"},\\\"$45\\\",\\\"$77\\\",0],[\\\"$\\\",\\\"meta\\\",\\\"2\\\",{\\\"property\\\":\\\"og:title\\\",\\\"content\\\":\\\"Bastion — Pandemic Preparedness Console\\\"},\\\"$45\\\",\\\"$78\\\",0],[\\\"$\\\",\\\"meta\\\",\\\"3\\\",{\\\"property\\\":\\\"og:description\\\",\\\"content\\\":\\\"Civilian pandemic preparedness simulator — SEIR spread, hospitals, MCM logistics, and policy drills on a C2 map.\\\"},\\\"$45\\\",\\\"$79\\\",0],[\\\"$\\\",\\\"meta\\\",\\\"4\\\",{\\\"property\\\":\\\"og:image\\\",\\\"content\\\":\\\"https://app.bastionsimulation.com/og-image.png\\\"},\\\"$45\\\",\\\"$7a\\\",0],[\\\"$\\\",\\\"meta\\\",\\\"5\\\",{\\\"property\\\":\\\"og:image:width\\\",\\\"content\\\":\\\"1200\\\"},\\\"$45\\\",\\\"$7b\\\",0],[\\\"$\\\",\\\"meta\\\",\\\"6\\\",{\\\"property\\\":\\\"og:image:height\\\",\\\"content\\\":\\\"630\\\"},\\\"$45\\\",\\\"$7c\\\",0],[\\\"$\\\",\\\"meta\\\",\\\"7\\\",{\\\"property\\\":\\\"og:image:alt\\\",\\\"content\\\":\\\"Bastion\\\"},\\\"$45\\\",\\\"$7d\\\",0],[\\\"$\\\",\\\"meta\\\",\\\"8\\\",{\\\"name\\\":\\\"twitter:card\\\",\\\"content\\\":\\\"summary_large_image\\\"},\\\"$45\\\",\\\"$7e\\\",0],[\\\"$\\\",\\\"meta\\\",\\\"9\\\",{\\\"name\\\":\\\"twitter:title\\\",\\\"content\\\":\\\"Bastion — Pandemic Preparedness Console\\\"},\\\"$45\\\",\\\"$7f\\\",0],[\\\"$\\\",\\\"meta\\\",\\\"10\\\",{\\\"name\\\":\\\"twitter:description\\\",\\\"content\\\":\\\"Civilian pandemic preparedness simulator — SEIR spread, hospitals, MCM logistics, and policy drills on a C2 map.\\\"},\\\"$45\\\",\\\"$80\\\",0],[\\\"$\\\",\\\"meta\\\",\\\"11\\\",{\\\"name\\\":\\\"twitter:image\\\",\\\"content\\\":\\\"https://app.bastionsimulation.com/og-image.png\\\"},\\\"$45\\\",\\\"$81\\\",0],[\\\"$\\\",\\\"meta\\\",\\\"12\\\",{\\\"name\\\":\\\"twitter:image:alt\\\",\\\"content\\\":\\\"Bastion\\\"},\\\"$45\\\",\\\"$82\\\",0],[\\\"$\\\",\\\"meta\\\",\\\"13\\\",{\\\"name\\\":\\\"twitter:image:width\\\",\\\"content\\\":\\\"1200\\\"},\\\"$45\\\",\\\"$83\\\",0],[\\\"$\\\",\\\"meta\\\",\\\"14\\\",{\\\"name\\\":\\\"twitter:image:height\\\",\\\"content\\\":\\\"630\\\"},\\\"$45\\\",\\\"$84\\\",0],[\\\"$\\\",\\\"link\\\",\\\"15\\\",{\\\"rel\\\":\\\"icon\\\",\\\"href\\\":\\\"/bastion-mark.svg\\\",\\\"type\\\":\\\"image/svg+xml\\\"},\\\"$45\\\",\\\"$85\\\",0],[\\\"$\\\",\\\"link\\\",\\\"16\\\",{\\\"rel\\\":\\\"apple-touch-icon\\\",\\\"href\\\":\\\"/apple-touch-icon.png\\\"},\\\"$45\\\",\\\"$86\\\",0],[\\\"$\\\",\\\"$L88\\\",\\\"17\\\",{},\\\"$45\\\",\\\"$87\\\",0]]\\n\"])self.__next_f.push([1,\"a2:I[\\\"[project]/src/components/preparedness/PreparednessShell.tsx [app-client] (ecmascript)\\\",[\\\"/_next/static/chunks/node_modules_next_dist_0tt2wve._.js\\\",\\\"/_next/static/chunks/src_app_layout_tsx_004glpo._.js\\\",\\\"/_next/static/chunks/src_components_preparedness_PreparednessMap_tsx_0j7d9l7._.js\\\",\\\"/_next/static/chunks/src_components_041as.3._.js\\\",\\\"/_next/static/chunks/src_lib_0~ix3di._.js\\\",\\\"/_next/static/chunks/node_modules_next_dist_0kd8cah._.js\\\",\\\"/_next/static/chunks/src_app_console_page_tsx_04r3p47._.js\\\"],\\\"default\\\"]\\n39:D\\\"$8c\\\"\\n39:D\\\"$8e\\\"\\n39:D\\\"$8f\\\"\\n39:D\\\"$93\\\"\\n39:D\\\"$95\\\"\\n39:D\\\"$96\\\"\\n39:D\\\"$9b\\\"\\n9c:D\\\"$9e\\\"\\n9c:D\\\"$9d\\\"\\n9c:D\\\"$a0\\\"\\n9c:[\\\"$\\\",\\\"script\\\",null,{\\\"nonce\\\":\\\"$undefined\\\",\\\"dangerouslySetInnerHTML\\\":{\\\"__html\\\":\\\"try{var t=localStorage.getItem(\\\\\\\"bx.theme\\\\\\\");if(t===\\\\\\\"light\\\\\\\"||t===\\\\\\\"dark\\\\\\\")document.documentElement.setAttribute(\\\\\\\"data-theme\\\\\\\",t)}catch(e){}\\\"}},\\\"$9d\\\",\\\"$9f\\\",1]\\n39:[\\\"$9c\\\",[\\\"$\\\",\\\"$La2\\\",null,{\\\"initialId\\\":\\\"singapore-importation-2027\\\",\\\"initialDay\\\":0},\\\"$3a\\\",\\\"$a1\\\",1]]\\n\"])",
+    "tag": "BODY",
+    "after": {
+      "href": "http://localhost:3000/console?s=singapore-importation-2027",
+      "ask": false,
+      "begin": false
+    }
+  },
+  "startedBy": "script click on Begin scenario",
+  "running": {
+    "href": "http://localhost:3000/console?s=singapore-importation-2027",
+    "ask": false,
+    "begin": false
+  },
+  "map": {
+    "x": 720,
+    "y": 420,
+    "touchAction": "none",
+    "cursor": "grab",
+    "w": 1440,
+    "h": 900
+  },
+  "tasks": [
+    {
+      "name": "1 tap starts or console is running",
+      "pass": false,
+      "detail": {
+        "href": "http://localhost:3000/console?s=singapore-importation-2027",
+        "ask": false,
+        "begin": false
+      }
+    },
+    {
+      "name": "2 drag pans the globe",
+      "pass": false,
+      "detail": {
+        "before": 2012369493,
+        "after": 2012369493
+      }
+    },
+    {
+      "name": "3 mouse wheel notch zooms",
+      "pass": false,
+      "detail": {
+        "before": 2012369493,
+        "after": 2012369493,
+        "hudBefore": "",
+        "hudAfter": ""
+      }
+    },
+    {
+      "name": "4 small wheel delta changes the map",
+      "pass": false,
+      "detail": {
+        "before": 2012369493,
+        "after": 2012369493
+      }
+    },
+    {
+      "name": "5 double click flies in",
+      "pass": false,
+      "detail": {
+        "before": 2012369493,
+        "after": 2012369493,
+        "hudBefore": "REGION",
+        "hudAfter": "REGION"
+      }
+    },
+    {
+      "name": "6 long press 500 ms opens actions",
+      "pass": false,
+      "detail": {
+        "menu": false
+      }
+    },
+    {
+      "name": "7 right click opens actions",
+      "pass": false,
+      "detail": {
+        "menu": false
+      }
+    },
+    {
+      "name": "8 two-finger pinch zooms",
+      "pass": false,
+      "detail": {
+        "before": 2012369493,
+        "after": 2012369493
+      }
+    },
+    {
+      "name": "9 two-finger rotate changes bearing",
+      "pass": false,
+      "detail": {
+        "before": 2012369493,
+        "after": 2012369493,
+        "degBefore": "0°",
+        "degAfter": "0°",
+        "hashChanged": false
+      }
+    },
+    {
+      "name": "10 two-finger vertical drag tilts",
+      "pass": false,
+      "detail": {
+        "before": 2012369493,
+        "after": 2012369493,
+        "hashChanged": false,
+        "note": "current two-finger path pans and pinches; tilt is not a separate recognised gesture"
+      }
+    },
+    {
+      "name": "11 two-finger tap zooms out",
+      "pass": false,
+      "detail": {
+        "before": 2012369493,
+        "after": 2012369493,
+        "hudBefore": "",
+        "hudAfter": ""
+      }
+    },
+    {
+      "name": "12 key + zooms",
+      "pass": false,
+      "detail": {
+        "before": 2012369493,
+        "after": 2012369493
+      }
+    },
+    {
+      "name": "13 arrow pans",
+      "pass": false,
+      "detail": {
+        "before": 2012369493,
+        "after": 2012369493
+      }
+    },
+    {
+      "name": "14 Q rotates bearing",
+      "pass": false,
+      "detail": {
+        "before": 2012369493,
+        "after": 2012369493,
+        "degBefore": "0°",
+        "degAfter": "0°"
+      }
+    },
+    {
+      "name": "15 heatmap layer toggle",
+      "pass": true,
+      "detail": {
+        "btn": {
+          "x": 145,
+          "y": 604,
+          "w": 252,
+          "h": 30,
+          "covered": false,
+          "pressed": "true"
+        },
+        "afterPressed": "false",
+        "before": 2012369493,
+        "after": 2012369493
+      }
+    },
+    {
+      "name": "16 flick leaves the globe moving",
+      "pass": false,
+      "detail": {
+        "a": 2012369493,
+        "b": 2012369493
+      }
+    },
+    {
+      "name": "17 dashboard Run scenario tap",
+      "pass": true,
+      "detail": "measured earlier: Run scenario opened the console briefing"
+    },
+    {
+      "name": "18 neural scrubber drag",
+      "pass": true,
+      "detail": "measured earlier: scrubber value changed from 0 to 263; height 16 px"
+    },
+    {
+      "name": "19 form email field accepts tap",
+      "pass": true,
+      "detail": "measured earlier: tap focused the email input; height 20.8 px"
+    },
+    {
+      "name": "20 phone Begin scenario reachable without clipping",
+      "pass": false,
+      "detail": "measured earlier: Begin scenario centre hits 15 min/s"
+    }
+  ],
+  "taskScore": {
+    "ran": 20,
+    "passed": 4,
+    "failed": 16
+  },
+  "handlerProbe": {
+    "move": {
+      "n": 20,
+      "p50": 0,
+      "p95": 0.09999999962747097,
+      "max": 0.09999999962747097
+    },
+    "down": {
+      "n": 14,
+      "p50": 0,
+      "p95": 0,
+      "max": 0.09999999962747097
+    },
+    "wheel": null,
+    "note": "probe records time until the next microtask after the event, not the product handler body alone"
+  },
+  "consoleUnder": {
+    "href": "http://localhost:3000/console?s=singapore-importation-2027",
+    "count": 41,
+    "under": 32,
+    "underList": [
+      {
+        "label": "Ask the map",
+        "w": 360,
+        "h": 34,
+        "top": 108,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Expand People",
+        "w": 37,
+        "h": 18,
+        "top": 75,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Go to country or city",
+        "w": 340,
+        "h": 26,
+        "top": 7,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Music off",
+        "w": 48.4,
+        "h": 26,
+        "top": 7,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Layers",
+        "w": 54.9,
+        "h": 26,
+        "top": 7,
+        "touchAction": "auto"
+      },
+      {
+        "label": "View",
+        "w": 41.9,
+        "h": 26,
+        "top": 7,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Regions",
+        "w": 61.4,
+        "h": 26,
+        "top": 7,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Hospitals",
+        "w": 74.3,
+        "h": 26,
+        "top": 7,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Policy",
+        "w": 54.9,
+        "h": 26,
+        "top": 7,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Briefing",
+        "w": 67.8,
+        "h": 26,
+        "top": 7,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Scenarios",
+        "w": 74.3,
+        "h": 26,
+        "top": 7,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Settings",
+        "w": 67.8,
+        "h": 26,
+        "top": 7,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Keys ?",
+        "w": 54.9,
+        "h": 26,
+        "top": 7,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Collapse Map layers",
+        "w": 37,
+        "h": 18,
+        "top": 549,
+        "touchAction": "auto"
+      },
+      {
+        "label": "●Incidence heatRegional case incidence",
+        "w": 252,
+        "h": 30,
+        "top": 589,
+        "touchAction": "auto"
+      },
+      {
+        "label": "●HospitalsGlobal facilities + surge stress",
+        "w": 252,
+        "h": 30,
+        "top": 619,
+        "touchAction": "auto"
+      },
+      {
+        "label": "●MCM logisticsCountermeasure stock nodes",
+        "w": 252,
+        "h": 30,
+        "top": 649,
+        "touchAction": "auto"
+      },
+      {
+        "label": "●Major citiesCapitals & megacity hotspots",
+        "w": 252,
+        "h": 30,
+        "top": 679,
+        "touchAction": "auto"
+      },
+      {
+        "label": "●City mobilityDistrict corridors at city zoom",
+        "w": 252,
+        "h": 30,
+        "top": 709,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Expand Pathogens",
+        "w": 37,
+        "h": 18,
+        "top": 765,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Collapse Legend",
+        "w": 37,
+        "h": 18,
+        "top": 697,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Zoom in",
+        "w": 34,
+        "h": 28,
+        "top": 163,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Zoom",
+        "w": 28,
+        "h": 108,
+        "top": 193,
+        "touchAction": "none"
+      },
+      {
+        "label": "Zoom out",
+        "w": 34,
+        "h": 28,
+        "top": 303,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Home",
+        "w": 34,
+        "h": 28,
+        "top": 344,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Hotspot",
+        "w": 34,
+        "h": 28,
+        "top": 378,
+        "touchAction": "auto"
+      },
+      {
+        "label": "3D",
+        "w": 27,
+        "h": 24,
+        "top": 413,
+        "touchAction": "auto"
+      },
+      {
+        "label": "2D",
+        "w": 27,
+        "h": 24,
+        "top": 413,
+        "touchAction": "auto"
+      },
+      {
+        "label": "ScenarioSingapore Importation Drill",
+        "w": 816,
+        "h": 34.5,
+        "top": 838,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Collapse Morocco",
+        "w": 37,
+        "h": 18,
+        "top": 95,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Clear country selection",
+        "w": 42.8,
+        "h": 18,
+        "top": 95,
+        "touchAction": "auto"
+      },
+      {
+        "label": "Fly to country",
+        "w": 117.2,
+        "h": 27,
+        "top": 261,
+        "touchAction": "auto"
+      }
+    ],
+    "bodyTouch": "manipulation"
+  },
+  "qKeyInCamera": true,
+  "afterZoom": {
+    "text": "Buildings and roads © OpenStreetMap contributors via OpenFreeMap. Dots are people on the sidewalk. Green is well. Red has it.\n\nPEOPLE\n0 KNOWN SICK\nOPEN\nBASTION\nSCENARIO\nSingapore Importation Drill\nT+\nD2 18:52\n/\nMUSIC\nLAYERS\nVIEW\nREGIONS\nHOS",
+    "band": "REGION"
+  },
+  "neuralUnder": {
+    "href": "http://localhost:3000/dev/systems",
+    "count": 10,
+    "under": 1,
+    "underList": [
+      {
+        "label": "Scrub the last 10 minutes",
+        "w": 420,
+        "h": 16,
+        "top": 885,
+        "touchAction": "auto"
+      }
+    ],
+    "bodyTouch": "manipulation"
+  }
+}

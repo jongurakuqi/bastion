@@ -1,0 +1,168 @@
+.touch-board {
+  min-height: 100vh;
+  background: #07090f;
+  color: #e7e6f4;
+  font-family: var(--bx-font-sans), sans-serif;
+  padding: 22px 24px 64px;
+}
+
+.touch-embedded {
+  min-height: 0;
+  background: transparent;
+  color: inherit;
+  padding: 8px 0 24px;
+}
+
+.touch-kicker {
+  margin: 0;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 11px;
+  color: #9b97c9;
+}
+
+.touch-board h1 {
+  margin: 4px 0 8px;
+  font-size: 28px;
+  font-weight: 560;
+}
+
+.touch-note {
+  margin: 0 0 16px;
+  max-width: 78ch;
+  color: #b7b3d6;
+  line-height: 1.45;
+}
+
+.touch-demo {
+  display: inline-block;
+  margin-bottom: 12px;
+  padding: 3px 8px;
+  border: 1px solid #c9a227;
+  color: #f0d78c;
+  letter-spacing: 0.12em;
+  font-size: 11px;
+}
+
+.touch-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.touch-card {
+  border: 1px solid #2a2d44;
+  background: #101322;
+  padding: 12px 14px;
+}
+
+.touch-card strong {
+  display: block;
+  font-size: 22px;
+  font-weight: 560;
+  margin-top: 4px;
+}
+
+.touch-card span,
+.touch-board h2 {
+  color: #9b97c9;
+}
+
+.touch-board h2 {
+  margin: 26px 0 8px;
+  font-size: 16px;
+  font-weight: 560;
+  color: #e7e6f4;
+}
+
+.touch-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.touch-table th,
+.touch-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 7px 8px;
+  border-bottom: 1px solid #24283c;
+}
+
+.touch-table th {
+  color: #9b97c9;
+  font-weight: 500;
+}
+
+.touch-pass { color: #8ee0c8; }
+.touch-miss { color: #f0b4b4; }
+.touch-wait { color: #e6d39a; }
+
+.touch-play {
+  min-height: 220px;
+  border: 1px solid #3a4168;
+  background: #0c1020;
+  touch-action: none;
+  padding: 12px;
+  margin: 8px 0 12px;
+}
+
+.touch-flash {
+  width: 100%;
+  min-height: 120px;
+  border: 1px solid #3a4168;
+  background: #111;
+  color: #e7e6f4;
+  touch-action: none;
+}
+
+.touch-flash[data-on="true"] {
+  background: #f4f1c8;
+  color: #111;
+}
+
+.touch-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 12px;
+}
+
+.touch-row button,
+.touch-board button {
+  min-height: 44px;
+  padding: 0 12px;
+  background: #1a2140;
+  color: #e7e6f4;
+  border: 1px solid #3a4168;
+  cursor: pointer;
+}
+
+.touch-physics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+}
+
+.touch-physics canvas,
+.touch-list,
+.touch-sheet {
+  width: 100%;
+  height: 140px;
+  border: 1px solid #2a2d44;
+  background: #0c1020;
+  touch-action: none;
+}
+
+.touch-list,
+.touch-sheet {
+  overflow: hidden;
+  position: relative;
+}
+
+.touch-list div,
+.touch-sheet div {
+  padding: 8px 10px;
+  border-bottom: 1px solid #24283c;
+}

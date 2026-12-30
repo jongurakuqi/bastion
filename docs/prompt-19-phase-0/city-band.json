@@ -1,0 +1,15 @@
+{
+  "typed": "typed",
+  "picked": "enter",
+  "hud": "60 fps   16.7 ms   worst 16.7 ms\ndraws 67   gpu 5.3 MB   holo 0.1 ms\ntiles 10   loading 16\nREGION  blend 0.23   19 km\n1 dot = 1,000 people",
+  "frames": {
+    "frames": 241,
+    "fps": 60.25,
+    "p50": 16.69999999999891,
+    "p95": 16.799999999999272,
+    "max": 16.80000000000109,
+    "longTasks": 4,
+    "longMax": 183
+  },
+  "heapMB": 331.6850395202637
+}

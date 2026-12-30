@@ -1,0 +1,360 @@
+{
+  "measuredAt": "2026-12-22T18:34:48.868Z",
+  "preview": {
+    "x": 720,
+    "y": 450,
+    "w": 1440,
+    "h": 900,
+    "left": 0,
+    "top": 0
+  },
+  "previewDragChanged": true,
+  "begin": {
+    "x": 1292,
+    "y": 862,
+    "covered": true,
+    "hit": "1 day/s"
+  },
+  "started": {
+    "href": "http://localhost:3000/console?s=singapore-importation-2027&fresh=p21",
+    "modal": null,
+    "begin": false,
+    "briefingTitle": false,
+    "ask": true,
+    "band": "REGION",
+    "alt": "ALTITUDE 19,134 KM T+ D00 ",
+    "heading": "0°"
+  },
+  "map": {
+    "x": 835.1999999999999,
+    "y": 414
+  },
+  "tasks": [
+    {
+      "name": "drag",
+      "changed": true,
+      "before": "a023cbe0a0c49012",
+      "after": "29e6b5b3396d698e",
+      "beforeState": {
+        "href": "http://localhost:3000/console?s=singapore-importation-2027&fresh=p21",
+        "modal": null,
+        "begin": false,
+        "briefingTitle": false,
+        "ask": true,
+        "band": "REGION",
+        "alt": "ALTITUDE 19,134 KM T+ D00 ",
+        "heading": "0°"
+      },
+      "afterState": {
+        "href": "http://localhost:3000/console?s=singapore-importation-2027&fresh=p21",
+        "modal": null,
+        "begin": false,
+        "briefingTitle": false,
+        "ask": true,
+        "band": "REGION",
+        "alt": "ALTITUDE 19,134 KM T+ D00 ",
+        "heading": "0°"
+      },
+      "briefingStayedClosed": true
+    },
+    {
+      "name": "wheel120",
+      "changed": true,
+      "before": "dec538bf2d48c2e8",
+      "after": "67f89f2c86e7fa1e",
+      "beforeState": {
+        "href": "http://localhost:3000/console?s=singapore-importation-2027&fresh=p21",
+        "modal": null,
+        "begin": false,
+        "briefingTitle": false,
+        "ask": true,
+        "band": "REGION",
+        "alt": "ALTITUDE 19,134 KM T+ D00 ",
+        "heading": "0°"
+      },
+      "afterState": {
+        "href": "http://localhost:3000/console?s=singapore-importation-2027&fresh=p21",
+        "modal": null,
+        "begin": false,
+        "briefingTitle": false,
+        "ask": true,
+        "band": "REGION",
+        "alt": "ALTITUDE 15,690 KM T+ D00 ",
+        "heading": "0°"
+      },
+      "briefingStayedClosed": true
+    },
+    {
+      "name": "wheel12",
+      "changed": true,
+      "before": "593d2924d8e45a33",
+      "after": "a0a84002da2b1d5e",
+      "beforeState": {
+        "href": "http://localhost:3000/console?s=singapore-importation-2027&fresh=p21",
+        "modal": null,
+        "begin": false,
+        "briefingTitle": false,
+        "ask": true,
+        "band": "REGION",
+        "alt": "ALTITUDE 15,690 KM T+ D00 ",
+        "heading": "0°"
+      },
+      "afterState": {
+        "href": "http://localhost:3000/console?s=singapore-importation-2027&fresh=p21",
+        "modal": null,
+        "begin": false,
+        "briefingTitle": false,
+        "ask": true,
+        "band": "REGION",
+        "alt": "ALTITUDE 12,866 KM T+ D00 ",
+        "heading": "0°"
+      },
+      "briefingStayedClosed": true
+    },
+    {
+      "name": "dblclick",
+      "changed": true,
+      "before": "8a8b25fa10f5edae",
+      "after": "a6cefdd5b0338247",
+      "beforeState": {
+        "href": "http://localhost:3000/console?s=singapore-importation-2027&fresh=p21",
+        "modal": null,
+        "begin": false,
+        "briefingTitle": false,
+        "ask": true,
+        "band": "REGION",
+        "alt": "ALTITUDE 12,866 KM T+ D00 ",
+        "heading": "0°"
+      },
+      "afterState": {
+        "href": "http://localhost:3000/console?s=singapore-importation-2027&fresh=p21",
+        "modal": null,
+        "begin": false,
+        "briefingTitle": false,
+        "ask": true,
+        "band": "REGION",
+        "alt": "ALTITUDE 5,817 KM T+ D01 0",
+        "heading": "0°"
+      },
+      "briefingStayedClosed": true
+    },
+    {
+      "name": "plus",
+      "changed": true,
+      "before": "c18e2b03192834e6",
+      "after": "9ea4c8f732bcadac",
+      "beforeState": {
+        "href": "http://localhost:3000/console?s=singapore-importation-2027&fresh=p21",
+        "modal": null,
+        "begin": false,
+        "briefingTitle": false,
+        "ask": true,
+        "band": "REGION",
+        "alt": "ALTITUDE 5,817 KM T+ D01 0",
+        "heading": "0°"
+      },
+      "afterState": {
+        "href": "http://localhost:3000/console?s=singapore-importation-2027&fresh=p21",
+        "modal": null,
+        "begin": false,
+        "briefingTitle": false,
+        "ask": true,
+        "band": "REGION",
+        "alt": "ALTITUDE 3,082 KM T+ D01 1",
+        "heading": "0°"
+      },
+      "briefingStayedClosed": true
+    },
+    {
+      "name": "arrow",
+      "changed": true,
+      "before": "ba57233117675e62",
+      "after": "226ea3bb9c26595a",
+      "beforeState": {
+        "href": "http://localhost:3000/console?s=singapore-importation-2027&fresh=p21",
+        "modal": null,
+        "begin": false,
+        "briefingTitle": false,
+        "ask": true,
+        "band": "REGION",
+        "alt": "ALTITUDE 3,082 KM T+ D01 1",
+        "heading": "0°"
+      },
+      "afterState": {
+        "href": "http://localhost:3000/console?s=singapore-importation-2027&fresh=p21",
+        "modal": null,
+        "begin": false,
+        "briefingTitle": false,
+        "ask": true,
+        "band": "REGION",
+        "alt": "ALTITUDE 3,082 KM T+ D01 1",
+        "heading": "0°"
+      },
+      "briefingStayedClosed": true
+    },
+    {
+      "name": "Q",
+      "changed": true,
+      "before": "553c818909b9928f",
+      "after": "78d65a1952f73b03",
+      "beforeState": {
+        "href": "http://localhost:3000/console?s=singapore-importation-2027&fresh=p21",
+        "modal": null,
+        "begin": false,
+        "briefingTitle": false,
+        "ask": true,
+        "band": "REGION",
+        "alt": "ALTITUDE 3,082 KM T+ D01 1",
+        "heading": "0°"
+      },
+      "afterState": {
+        "href": "http://localhost:3000/console?s=singapore-importation-2027&fresh=p21",
+        "modal": null,
+        "begin": false,
+        "briefingTitle": false,
+        "ask": true,
+        "band": "REGION",
+        "alt": "ALTITUDE 3,082 KM T+ D01 1",
+        "heading": "0°"
+      },
+      "briefingStayedClosed": true
+    },
+    {
+      "name": "pinch",
+      "changed": true,
+      "before": "7d2272028e96a778",
+      "after": "f810a190bfb18962",
+      "beforeState": {
+        "href": "http://localhost:3000/console?s=singapore-importation-2027&fresh=p21",
+        "modal": null,
+        "begin": false,
+        "briefingTitle": false,
+        "ask": true,
+        "band": "REGION",
+        "alt": "ALTITUDE 3,082 KM T+ D01 1",
+        "heading": "0°"
+      },
+      "afterState": {
+        "href": "http://localhost:3000/console?s=singapore-importation-2027&fresh=p21",
+        "modal": null,
+        "begin": false,
+        "briefingTitle": false,
+        "ask": true,
+        "band": "REGION",
+        "alt": "ALTITUDE 3,082 KM T+ D01 2",
+        "heading": "0°"
+      },
+      "briefingStayedClosed": true
+    },
+    {
+      "name": "twoFingerRotate",
+      "changed": true,
+      "before": "f810a190bfb18962",
+      "after": "6ad1e93bb426bcb2",
+      "beforeState": {
+        "href": "http://localhost:3000/console?s=singapore-importation-2027&fresh=p21",
+        "modal": null,
+        "begin": false,
+        "briefingTitle": false,
+        "ask": true,
+        "band": "REGION",
+        "alt": "ALTITUDE 3,082 KM T+ D01 2",
+        "heading": "0°"
+      },
+      "afterState": {
+        "href": "http://localhost:3000/console?s=singapore-importation-2027&fresh=p21",
+        "modal": null,
+        "begin": false,
+        "briefingTitle": false,
+        "ask": true,
+        "band": "REGION",
+        "alt": "ALTITUDE 3,082 KM T+ D02 0",
+        "heading": "0°"
+      },
+      "briefingStayedClosed": true
+    },
+    {
+      "name": "longPress",
+      "changed": true,
+      "before": "6ad1e93bb426bcb2",
+      "after": "946a8a36b59f166c",
+      "beforeState": {
+        "href": "http://localhost:3000/console?s=singapore-importation-2027&fresh=p21",
+        "modal": null,
+        "begin": false,
+        "briefingTitle": false,
+        "ask": true,
+        "band": "REGION",
+        "alt": "ALTITUDE 3,082 KM T+ D02 0",
+        "heading": "0°"
+      },
+      "afterState": {
+        "href": "http://localhost:3000/console?s=singapore-importation-2027&fresh=p21",
+        "modal": null,
+        "begin": false,
+        "briefingTitle": false,
+        "ask": true,
+        "band": "REGION",
+        "alt": "ALTITUDE 3,082 KM T+ D02 1",
+        "heading": "0°"
+      },
+      "briefingStayedClosed": true,
+      "menu": false
+    },
+    {
+      "name": "rightClick",
+      "changed": false,
+      "before": "946a8a36b59f166c",
+      "after": "946a8a36b59f166c",
+      "beforeState": {
+        "href": "http://localhost:3000/console?s=singapore-importation-2027&fresh=p21",
+        "modal": null,
+        "begin": false,
+        "briefingTitle": false,
+        "ask": true,
+        "band": "REGION",
+        "alt": "ALTITUDE 3,082 KM T+ D02 1",
+        "heading": "0°"
+      },
+      "afterState": {
+        "href": "http://localhost:3000/console?s=singapore-importation-2027&fresh=p21",
+        "modal": null,
+        "begin": false,
+        "briefingTitle": false,
+        "ask": true,
+        "band": "REGION",
+        "alt": "ALTITUDE 3,082 KM T+ D02 1",
+        "heading": "0°"
+      },
+      "briefingStayedClosed": true,
+      "menu": false
+    },
+    {
+      "name": "flick",
+      "movedDuringDrag": true,
+      "stillMovingAfterRelease": true,
+      "flickA": "8f9a8edf4ec03ffc",
+      "flickB": "c4f9e09eefa6fdc0",
+      "endState": {
+        "href": "http://localhost:3000/console?s=singapore-importation-2027&fresh=p21",
+        "modal": null,
+        "begin": false,
+        "briefingTitle": false,
+        "ask": true,
+        "band": "REGION",
+        "alt": "ALTITUDE 3,082 KM T+ D02 1",
+        "heading": "0°"
+      }
+    }
+  ],
+  "end": {
+    "href": "http://localhost:3000/console?s=singapore-importation-2027&fresh=p21",
+    "modal": null,
+    "begin": false,
+    "briefingTitle": false,
+    "ask": true,
+    "band": "REGION",
+    "alt": "ALTITUDE 3,082 KM T+ D02 1",
+    "heading": "0°"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "consoleToBriefMs": 207,
+  "consoleToLiveMs": 273,
+  "beginBox": {
+    "text": "Begin scenario",
+    "top": 753,
+    "bottom": 797,
+    "visible": true,
+    "innerHeight": 813
+  },
+  "domNodes": 684,
+  "gcEvents": 5989,
+  "gcMaxMs": 16.539,
+  "gcP95Ms": 2.333,
+  "gcOver4ms": 84,
+  "gcNames": [
+    "V8.GCPhantomHandleProcessingCallback",
+    "V8.GC_HEAP_EXTERNAL_SECOND_PASS_CALLBACKS",
+    "V8.GC_HEAP_EXTERNAL_PROLOGUE",
+    "MinorGC",
+    "V8.GC_HEAP_PROLOGUE",
+    "V8.GCScavenger",
+    "V8.GC_SCAVENGER",
+    "V8.GC_HEAP_PROLOGUE_SAFEPOINT",
+    "V8.GC_SCAVENGER_SCAVENGE",
+    "V8.GC_SCAVENGER_SCAVENGE_WEAK_GLOBAL_HANDLES_IDENTIFY",
+    "V8.GC_SCAVENGER_TRACED_HANDLES_COMPUTE_WEAKNESS_PARALLEL",
+    "V8.GC_SCAVENGER_BACKGROUND_TRACED_HANDLES_COMPUTE_WEAKNESS_PARALLEL"
+  ]
+}

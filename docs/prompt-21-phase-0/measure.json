@@ -1,0 +1,2524 @@
+{
+  "measuredAt": "2026-12-22T18:27:29.969Z",
+  "emulation": "headless Chrome, not a real phone or trackpad",
+  "dashboard": {
+    "open": {
+      "ms": 62,
+      "href": "http://localhost:3000/dashboard"
+    },
+    "scan": {
+      "href": "http://localhost:3000/dashboard",
+      "count": 586,
+      "under": 305,
+      "groups": {
+        "120x21": 1,
+        "48.8x36": 1,
+        "90.3x36": 1,
+        "36x36": 2,
+        "115.2x40": 1,
+        "106x40": 1,
+        "141.9x40": 1,
+        "85.3x40": 1,
+        "91x40": 1,
+        "186x19.5": 1,
+        "103x36": 1,
+        "64.4x36": 1,
+        "88.4x36": 1,
+        "105.4x36": 1,
+        "128.9x36": 1,
+        "101.5x36": 1,
+        "104.3x36": 1,
+        "16x16": 1,
+        "73.8x36": 1,
+        "28x28": 281,
+        "327x40": 1,
+        "32x32": 3
+      },
+      "underList": [
+        {
+          "label": "Bastion home",
+          "w": 120,
+          "h": 21,
+          "under": true,
+          "top": 35,
+          "touchAction": "auto"
+        },
+        {
+          "label": "C3",
+          "w": 48.8,
+          "h": 36,
+          "under": true,
+          "top": 28,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Music off",
+          "w": 90.3,
+          "h": 36,
+          "under": true,
+          "top": 28,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Switch to light mode",
+          "w": 36,
+          "h": 36,
+          "under": true,
+          "top": 28,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Account settings",
+          "w": 36,
+          "h": 36,
+          "under": true,
+          "top": 28,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Featured 281",
+          "w": 115.2,
+          "h": 40,
+          "under": true,
+          "top": 112,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Historical 8",
+          "w": 106,
+          "h": 40,
+          "under": true,
+          "top": 112,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Hypothetical 273",
+          "w": 141.9,
+          "h": 40,
+          "under": true,
+          "top": 112,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Saved 0",
+          "w": 85.3,
+          "h": 40,
+          "under": true,
+          "top": 112,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Recent 0",
+          "w": 91,
+          "h": 40,
+          "under": true,
+          "top": 112,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Search title, place, pathogen",
+          "w": 186,
+          "h": 19.5,
+          "under": true,
+          "top": 122,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Category",
+          "w": 103,
+          "h": 36,
+          "under": true,
+          "top": 164,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Era",
+          "w": 64.4,
+          "h": 36,
+          "under": true,
+          "top": 164,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Region",
+          "w": 88.4,
+          "h": 36,
+          "under": true,
+          "top": 164,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Pathogen",
+          "w": 105.4,
+          "h": 36,
+          "under": true,
+          "top": 164,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Transmission",
+          "w": 128.9,
+          "h": 36,
+          "under": true,
+          "top": 164,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Difficulty",
+          "w": 101.5,
+          "h": 36,
+          "under": true,
+          "top": 164,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Play time",
+          "w": 104.3,
+          "h": 36,
+          "under": true,
+          "top": 164,
+          "touchAction": "auto"
+        },
+        {
+          "label": "INPUT",
+          "w": 16,
+          "h": 16,
+          "under": true,
+          "top": 174,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Sort",
+          "w": 73.8,
+          "h": 36,
+          "under": true,
+          "top": 208,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Save Singapore Importation Drill",
+          "w": 28,
+          "h": 28,
+          "under": true,
+          "top": 267,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Save Munich Winter Surge",
+          "w": 28,
+          "h": 28,
+          "under": true,
+          "top": 267,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Save London Mass-Gathering Drill",
+          "w": 28,
+          "h": 28,
+          "under": true,
+          "top": 267,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Save COVID-19 in Lombardy",
+          "w": 28,
+          "h": 28,
+          "under": true,
+          "top": 478,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Save Pneumonic Plague, Madagascar",
+          "w": 28,
+          "h": 28,
+          "under": true,
+          "top": 478,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Save West Africa Ebola",
+          "w": 28,
+          "h": 28,
+          "under": true,
+          "top": 478,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Save Cholera in Haiti",
+          "w": 28,
+          "h": 28,
+          "under": true,
+          "top": 689,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Save H1N1 Emergence",
+          "w": 28,
+          "h": 28,
+          "under": true,
+          "top": 689,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Save SARS in Toronto",
+          "w": 28,
+          "h": 28,
+          "under": true,
+          "top": 689,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Save Sverdlovsk Anthrax Outbreak",
+          "w": 28,
+          "h": 28,
+          "under": true,
+          "top": 900,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Save 1918 Influenza, Autumn Wave",
+          "w": 28,
+          "h": 28,
+          "under": true,
+          "top": 900,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Save Drill 001 - New York Metro, open",
+          "w": 28,
+          "h": 28,
+          "under": true,
+          "top": 900,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Save Drill 002 - London, open",
+          "w": 28,
+          "h": 28,
+          "under": true,
+          "top": 1111,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Save Drill 003 - Paris, open",
+          "w": 28,
+          "h": 28,
+          "under": true,
+          "top": 1111,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Save Drill 004 - Berlin, open",
+          "w": 28,
+          "h": 28,
+          "under": true,
+          "top": 1111,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Save Drill 005 - Singapore, open",
+          "w": 28,
+          "h": 28,
+          "under": true,
+          "top": 1322,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Save Drill 006 - Nairobi, open",
+          "w": 28,
+          "h": 28,
+          "under": true,
+          "top": 1322,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Save Drill 007 - São Paulo, open",
+          "w": 28,
+          "h": 28,
+          "under": true,
+          "top": 1322,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Save Drill 008 - Tokyo, open",
+          "w": 28,
+          "h": 28,
+          "under": true,
+          "top": 1533,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Save Drill 009 - New York Metro, open",
+          "w": 28,
+          "h": 28,
+          "under": true,
+          "top": 1533,
+          "touchAction": "auto"
+        }
+      ],
+      "bodyTouch": "manipulation"
+    },
+    "press": {
+      "label": "Run scenario",
+      "ok": true,
+      "box": {
+        "x": 1211.5,
+        "y": 191.5,
+        "w": 327,
+        "h": 40
+      },
+      "wallMs": 144,
+      "downToActiveMs": 115.5,
+      "downToFrameMs": 115.5,
+      "activeSeen": true
+    }
+  },
+  "consoleBrief": {
+    "open": {
+      "ms": null,
+      "href": "http://localhost:3000/console?s=singapore-importation-2027",
+      "text": "Buildings and roads © OpenStreetMap contributors via OpenFreeMap. Dots are people on the sidewalk. Green is well. Red has it.\n\nPEOPLE\n0 KNOWN SICK\nFOLD\n\nOne dot"
+    },
+    "beginVisible": {
+      "top": 840,
+      "bottom": 884,
+      "h": 900,
+      "visible": true
+    },
+    "scan": {
+      "href": "http://localhost:3000/console?s=singapore-importation-2027",
+      "count": 56,
+      "under": 44,
+      "groups": {
+        "360x34": 1,
+        "37x18": 4,
+        "76.4x27": 2,
+        "56x27": 3,
+        "296x29": 6,
+        "340x26": 1,
+        "48.4x26": 1,
+        "54.9x26": 3,
+        "41.9x26": 1,
+        "61.4x26": 1,
+        "74.3x26": 2,
+        "67.8x26": 2,
+        "252x30": 5,
+        "34x28": 4,
+        "28x108": 1,
+        "27x24": 2,
+        "816x34.5": 1,
+        "120x21": 1,
+        "32x32": 3
+      },
+      "underList": [
+        {
+          "label": "Ask the map",
+          "w": 360,
+          "h": 34,
+          "under": true,
+          "top": 108,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Collapse People",
+          "w": 37,
+          "h": 18,
+          "under": true,
+          "top": 75,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Outbreak",
+          "w": 76.4,
+          "h": 27,
+          "under": true,
+          "top": 371,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Next day",
+          "w": 76.4,
+          "h": 27,
+          "under": true,
+          "top": 371,
+          "touchAction": "auto"
+        },
+        {
+          "label": "03:00",
+          "w": 56,
+          "h": 27,
+          "under": true,
+          "top": 371,
+          "touchAction": "auto"
+        },
+        {
+          "label": "10:00",
+          "w": 56,
+          "h": 27,
+          "under": true,
+          "top": 371,
+          "touchAction": "auto"
+        },
+        {
+          "label": "19:00",
+          "w": 56,
+          "h": 27,
+          "under": true,
+          "top": 404,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Child at homeStay home",
+          "w": 296,
+          "h": 29,
+          "under": true,
+          "top": 440,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Child at homeStay home",
+          "w": 296,
+          "h": 29,
+          "under": true,
+          "top": 473,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Child at homeStay home",
+          "w": 296,
+          "h": 29,
+          "under": true,
+          "top": 506,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Adult driverWork on site",
+          "w": 296,
+          "h": 29,
+          "under": true,
+          "top": 539,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Adult caregiverStay home",
+          "w": 296,
+          "h": 29,
+          "under": true,
+          "top": 572,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Older adult night workerSleep",
+          "w": 296,
+          "h": 29,
+          "under": true,
+          "top": 605,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Go to country or city",
+          "w": 340,
+          "h": 26,
+          "under": true,
+          "top": 7,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Music off",
+          "w": 48.4,
+          "h": 26,
+          "under": true,
+          "top": 7,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Layers",
+          "w": 54.9,
+          "h": 26,
+          "under": true,
+          "top": 7,
+          "touchAction": "auto"
+        },
+        {
+          "label": "View",
+          "w": 41.9,
+          "h": 26,
+          "under": true,
+          "top": 7,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Regions",
+          "w": 61.4,
+          "h": 26,
+          "under": true,
+          "top": 7,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Hospitals",
+          "w": 74.3,
+          "h": 26,
+          "under": true,
+          "top": 7,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Policy",
+          "w": 54.9,
+          "h": 26,
+          "under": true,
+          "top": 7,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Briefing",
+          "w": 67.8,
+          "h": 26,
+          "under": true,
+          "top": 7,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Scenarios",
+          "w": 74.3,
+          "h": 26,
+          "under": true,
+          "top": 7,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Settings",
+          "w": 67.8,
+          "h": 26,
+          "under": true,
+          "top": 7,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Keys ?",
+          "w": 54.9,
+          "h": 26,
+          "under": true,
+          "top": 7,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Collapse Map layers",
+          "w": 37,
+          "h": 18,
+          "under": true,
+          "top": 549,
+          "touchAction": "auto"
+        },
+        {
+          "label": "●Incidence heatRegional case incidence",
+          "w": 252,
+          "h": 30,
+          "under": true,
+          "top": 589,
+          "touchAction": "auto"
+        },
+        {
+          "label": "●HospitalsGlobal facilities + surge stress",
+          "w": 252,
+          "h": 30,
+          "under": true,
+          "top": 619,
+          "touchAction": "auto"
+        },
+        {
+          "label": "●MCM logisticsCountermeasure stock nodes",
+          "w": 252,
+          "h": 30,
+          "under": true,
+          "top": 649,
+          "touchAction": "auto"
+        },
+        {
+          "label": "●Major citiesCapitals & megacity hotspots",
+          "w": 252,
+          "h": 30,
+          "under": true,
+          "top": 679,
+          "touchAction": "auto"
+        },
+        {
+          "label": "●City mobilityDistrict corridors at city zoom",
+          "w": 252,
+          "h": 30,
+          "under": true,
+          "top": 709,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Expand Pathogens",
+          "w": 37,
+          "h": 18,
+          "under": true,
+          "top": 765,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Collapse Legend",
+          "w": 37,
+          "h": 18,
+          "under": true,
+          "top": 697,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Zoom in",
+          "w": 34,
+          "h": 28,
+          "under": true,
+          "top": 163,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Zoom",
+          "w": 28,
+          "h": 108,
+          "under": true,
+          "top": 193,
+          "touchAction": "none"
+        },
+        {
+          "label": "Zoom out",
+          "w": 34,
+          "h": 28,
+          "under": true,
+          "top": 303,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Home",
+          "w": 34,
+          "h": 28,
+          "under": true,
+          "top": 344,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Hotspot",
+          "w": 34,
+          "h": 28,
+          "under": true,
+          "top": 378,
+          "touchAction": "auto"
+        },
+        {
+          "label": "3D",
+          "w": 27,
+          "h": 24,
+          "under": true,
+          "top": 413,
+          "touchAction": "auto"
+        },
+        {
+          "label": "2D",
+          "w": 27,
+          "h": 24,
+          "under": true,
+          "top": 413,
+          "touchAction": "auto"
+        },
+        {
+          "label": "ScenarioSingapore Importation Drill",
+          "w": 816,
+          "h": 34.5,
+          "under": true,
+          "top": 838,
+          "touchAction": "auto"
+        }
+      ],
+      "bodyTouch": "manipulation"
+    }
+  },
+  "consoleRun": {
+    "scan": {
+      "href": "http://localhost:3000/console?s=singapore-importation-2027",
+      "count": 49,
+      "under": 40,
+      "groups": {
+        "360x34": 1,
+        "37x18": 4,
+        "76.4x27": 2,
+        "56x27": 3,
+        "296x29": 6,
+        "340x26": 1,
+        "48.4x26": 1,
+        "54.9x26": 3,
+        "41.9x26": 1,
+        "61.4x26": 1,
+        "74.3x26": 2,
+        "67.8x26": 2,
+        "252x30": 5,
+        "34x28": 4,
+        "28x108": 1,
+        "27x24": 2,
+        "816x34.5": 1
+      },
+      "underList": [
+        {
+          "label": "Ask the map",
+          "w": 360,
+          "h": 34,
+          "under": true,
+          "top": 108,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Collapse People",
+          "w": 37,
+          "h": 18,
+          "under": true,
+          "top": 75,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Outbreak",
+          "w": 76.4,
+          "h": 27,
+          "under": true,
+          "top": 371,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Next day",
+          "w": 76.4,
+          "h": 27,
+          "under": true,
+          "top": 371,
+          "touchAction": "auto"
+        },
+        {
+          "label": "03:00",
+          "w": 56,
+          "h": 27,
+          "under": true,
+          "top": 371,
+          "touchAction": "auto"
+        },
+        {
+          "label": "10:00",
+          "w": 56,
+          "h": 27,
+          "under": true,
+          "top": 371,
+          "touchAction": "auto"
+        },
+        {
+          "label": "19:00",
+          "w": 56,
+          "h": 27,
+          "under": true,
+          "top": 404,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Child at homeStay home",
+          "w": 296,
+          "h": 29,
+          "under": true,
+          "top": 440,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Child at homeStay home",
+          "w": 296,
+          "h": 29,
+          "under": true,
+          "top": 473,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Child at homeStay home",
+          "w": 296,
+          "h": 29,
+          "under": true,
+          "top": 506,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Adult driverWork on site",
+          "w": 296,
+          "h": 29,
+          "under": true,
+          "top": 539,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Adult caregiverStay home",
+          "w": 296,
+          "h": 29,
+          "under": true,
+          "top": 572,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Older adult night workerSleep",
+          "w": 296,
+          "h": 29,
+          "under": true,
+          "top": 605,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Go to country or city",
+          "w": 340,
+          "h": 26,
+          "under": true,
+          "top": 7,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Music off",
+          "w": 48.4,
+          "h": 26,
+          "under": true,
+          "top": 7,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Layers",
+          "w": 54.9,
+          "h": 26,
+          "under": true,
+          "top": 7,
+          "touchAction": "auto"
+        },
+        {
+          "label": "View",
+          "w": 41.9,
+          "h": 26,
+          "under": true,
+          "top": 7,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Regions",
+          "w": 61.4,
+          "h": 26,
+          "under": true,
+          "top": 7,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Hospitals",
+          "w": 74.3,
+          "h": 26,
+          "under": true,
+          "top": 7,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Policy",
+          "w": 54.9,
+          "h": 26,
+          "under": true,
+          "top": 7,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Briefing",
+          "w": 67.8,
+          "h": 26,
+          "under": true,
+          "top": 7,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Scenarios",
+          "w": 74.3,
+          "h": 26,
+          "under": true,
+          "top": 7,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Settings",
+          "w": 67.8,
+          "h": 26,
+          "under": true,
+          "top": 7,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Keys ?",
+          "w": 54.9,
+          "h": 26,
+          "under": true,
+          "top": 7,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Collapse Map layers",
+          "w": 37,
+          "h": 18,
+          "under": true,
+          "top": 549,
+          "touchAction": "auto"
+        },
+        {
+          "label": "●Incidence heatRegional case incidence",
+          "w": 252,
+          "h": 30,
+          "under": true,
+          "top": 589,
+          "touchAction": "auto"
+        },
+        {
+          "label": "●HospitalsGlobal facilities + surge stress",
+          "w": 252,
+          "h": 30,
+          "under": true,
+          "top": 619,
+          "touchAction": "auto"
+        },
+        {
+          "label": "●MCM logisticsCountermeasure stock nodes",
+          "w": 252,
+          "h": 30,
+          "under": true,
+          "top": 649,
+          "touchAction": "auto"
+        },
+        {
+          "label": "●Major citiesCapitals & megacity hotspots",
+          "w": 252,
+          "h": 30,
+          "under": true,
+          "top": 679,
+          "touchAction": "auto"
+        },
+        {
+          "label": "●City mobilityDistrict corridors at city zoom",
+          "w": 252,
+          "h": 30,
+          "under": true,
+          "top": 709,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Expand Pathogens",
+          "w": 37,
+          "h": 18,
+          "under": true,
+          "top": 765,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Collapse Legend",
+          "w": 37,
+          "h": 18,
+          "under": true,
+          "top": 697,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Zoom in",
+          "w": 34,
+          "h": 28,
+          "under": true,
+          "top": 163,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Zoom",
+          "w": 28,
+          "h": 108,
+          "under": true,
+          "top": 193,
+          "touchAction": "none"
+        },
+        {
+          "label": "Zoom out",
+          "w": 34,
+          "h": 28,
+          "under": true,
+          "top": 303,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Home",
+          "w": 34,
+          "h": 28,
+          "under": true,
+          "top": 344,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Hotspot",
+          "w": 34,
+          "h": 28,
+          "under": true,
+          "top": 378,
+          "touchAction": "auto"
+        },
+        {
+          "label": "3D",
+          "w": 27,
+          "h": 24,
+          "under": true,
+          "top": 413,
+          "touchAction": "auto"
+        },
+        {
+          "label": "2D",
+          "w": 27,
+          "h": 24,
+          "under": true,
+          "top": 413,
+          "touchAction": "auto"
+        },
+        {
+          "label": "ScenarioSingapore Importation Drill",
+          "w": 816,
+          "h": 34.5,
+          "under": true,
+          "top": 838,
+          "touchAction": "auto"
+        }
+      ],
+      "bodyTouch": "manipulation"
+    },
+    "canvas": {
+      "touchAction": "none",
+      "cursor": "grab",
+      "w": 1440,
+      "h": 900
+    },
+    "pressPause": {
+      "label": "Pause",
+      "ok": false,
+      "reason": "missing"
+    }
+  },
+  "wheel": {
+    "before": "REGIONS",
+    "afterMouse": "Buildings and roads © OpenStreetMap contributors via OpenFreeMap. Dots are peopl"
+  },
+  "drag": {
+    "hudBefore": "GLOBE  blend 1.00   19113 km",
+    "hudAfter": "GLOBE  blend 1.00   19113 km",
+    "sampleMs": 64,
+    "moved": false
+  },
+  "gesturesDesktop": [
+    {
+      "name": "tap pause",
+      "pass": false,
+      "detail": "clock control present"
+    },
+    {
+      "name": "double click fly in",
+      "pass": true,
+      "detail": {
+        "altBefore": "19113 km",
+        "altAfter": "GLOBE"
+      }
+    },
+    {
+      "name": "long press opens actions",
+      "pass": false,
+      "detail": "held 500 ms on the globe"
+    },
+    {
+      "name": "right click context menu",
+      "pass": false,
+      "detail": "map contextmenu handler calls preventDefault"
+    }
+  ],
+  "dashboardPhone": {
+    "open": {
+      "ms": 69,
+      "href": "http://localhost:3000/dashboard"
+    },
+    "scan": {
+      "href": "http://localhost:3000/dashboard",
+      "count": 588,
+      "under": 305,
+      "groups": {
+        "120x21": 1,
+        "48.8x36": 1,
+        "80.3x36": 1,
+        "30.4x36": 2,
+        "115.2x40": 1,
+        "106x40": 1,
+        "141.9x40": 1,
+        "85.3x40": 1,
+        "91x40": 1,
+        "186x19.5": 1,
+        "103x36": 1,
+        "64.4x36": 1,
+        "88.4x36": 1,
+        "105.4x36": 1,
+        "128.9x36": 1,
+        "101.5x36": 1,
+        "104.3x36": 1,
+        "16x16": 1,
+        "73.8x36": 1,
+        "28x28": 281,
+        "324x40": 1,
+        "32x32": 3
+      },
+      "underList": [
+        {
+          "label": "Bastion home",
+          "w": 120,
+          "h": 21,
+          "under": true,
+          "top": 21,
+          "touchAction": "auto"
+        },
+        {
+          "label": "C3",
+          "w": 48.8,
+          "h": 36,
+          "under": true,
+          "top": 14,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Music off",
+          "w": 80.3,
+          "h": 36,
+          "under": true,
+          "top": 14,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Switch to light mode",
+          "w": 30.4,
+          "h": 36,
+          "under": true,
+          "top": 14,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Account settings",
+          "w": 30.4,
+          "h": 36,
+          "under": true,
+          "top": 14,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Featured 281",
+          "w": 115.2,
+          "h": 40,
+          "under": true,
+          "top": 912,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Historical 8",
+          "w": 106,
+          "h": 40,
+          "under": true,
+          "top": 912,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Hypothetical 273",
+          "w": 141.9,
+          "h": 40,
+          "under": true,
+          "top": 953,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Saved 0",
+          "w": 85.3,
+          "h": 40,
+          "under": true,
+          "top": 953,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Recent 0",
+          "w": 91,
+          "h": 40,
+          "under": true,
+          "top": 953,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Search title, place, pathogen",
+          "w": 186,
+          "h": 19.5,
+          "under": true,
+          "top": 1015,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Category",
+          "w": 103,
+          "h": 36,
+          "under": true,
+          "top": 1057,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Era",
+          "w": 64.4,
+          "h": 36,
+          "under": true,
+          "top": 1057,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Region",
+          "w": 88.4,
+          "h": 36,
+          "under": true,
+          "top": 1057,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Pathogen",
+          "w": 105.4,
+          "h": 36,
+          "under": true,
+          "top": 1101,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Transmission",
+          "w": 128.9,
+          "h": 36,
+          "under": true,
+          "top": 1101,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Difficulty",
+          "w": 101.5,
+          "h": 36,
+          "under": true,
+          "top": 1101,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Play time",
+          "w": 104.3,
+          "h": 36,
+          "under": true,
+          "top": 1145,
+          "touchAction": "auto"
+        },
+        {
+          "label": "INPUT",
+          "w": 16,
+          "h": 16,
+          "under": true,
+          "top": 1155,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Sort",
+          "w": 73.8,
+          "h": 36,
+          "under": true,
+          "top": 1145,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Save Singapore Importation Drill",
+          "w": 28,
+          "h": 28,
+          "under": true,
+          "top": 1204,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Save Munich Winter Surge",
+          "w": 28,
+          "h": 28,
+          "under": true,
+          "top": 1414,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Save London Mass-Gathering Drill",
+          "w": 28,
+          "h": 28,
+          "under": true,
+          "top": 1624,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Save COVID-19 in Lombardy",
+          "w": 28,
+          "h": 28,
+          "under": true,
+          "top": 1834,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Save Pneumonic Plague, Madagascar",
+          "w": 28,
+          "h": 28,
+          "under": true,
+          "top": 2044,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Save West Africa Ebola",
+          "w": 28,
+          "h": 28,
+          "under": true,
+          "top": 2254,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Save Cholera in Haiti",
+          "w": 28,
+          "h": 28,
+          "under": true,
+          "top": 2464,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Save H1N1 Emergence",
+          "w": 28,
+          "h": 28,
+          "under": true,
+          "top": 2675,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Save SARS in Toronto",
+          "w": 28,
+          "h": 28,
+          "under": true,
+          "top": 2885,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Save Sverdlovsk Anthrax Outbreak",
+          "w": 28,
+          "h": 28,
+          "under": true,
+          "top": 3095,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Save 1918 Influenza, Autumn Wave",
+          "w": 28,
+          "h": 28,
+          "under": true,
+          "top": 3305,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Save Drill 001 - New York Metro, open",
+          "w": 28,
+          "h": 28,
+          "under": true,
+          "top": 3515,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Save Drill 002 - London, open",
+          "w": 28,
+          "h": 28,
+          "under": true,
+          "top": 3726,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Save Drill 003 - Paris, open",
+          "w": 28,
+          "h": 28,
+          "under": true,
+          "top": 3936,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Save Drill 004 - Berlin, open",
+          "w": 28,
+          "h": 28,
+          "under": true,
+          "top": 4146,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Save Drill 005 - Singapore, open",
+          "w": 28,
+          "h": 28,
+          "under": true,
+          "top": 4356,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Save Drill 006 - Nairobi, open",
+          "w": 28,
+          "h": 28,
+          "under": true,
+          "top": 4567,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Save Drill 007 - São Paulo, open",
+          "w": 28,
+          "h": 28,
+          "under": true,
+          "top": 4777,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Save Drill 008 - Tokyo, open",
+          "w": 28,
+          "h": 28,
+          "under": true,
+          "top": 4988,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Save Drill 009 - New York Metro, open",
+          "w": 28,
+          "h": 28,
+          "under": true,
+          "top": 5198,
+          "touchAction": "auto"
+        }
+      ],
+      "bodyTouch": "manipulation"
+    },
+    "runBox": {
+      "top": 140,
+      "bottom": 180,
+      "h": 40,
+      "inLowerThird": false,
+      "visible": true
+    }
+  },
+  "consolePhone": {
+    "open": {
+      "ms": 23,
+      "href": "http://localhost:3000/console?s=singapore-importation-2027"
+    },
+    "begin": {
+      "present": true,
+      "top": 802,
+      "bottom": 846,
+      "visible": true,
+      "h": 862
+    },
+    "scan": {
+      "href": "http://localhost:3000/console?s=singapore-importation-2027",
+      "count": 43,
+      "under": 32,
+      "groups": {
+        "273x34": 1,
+        "37x18": 4,
+        "76.4x27": 2,
+        "56x27": 3,
+        "296x29": 6,
+        "60x26": 1,
+        "48.4x26": 1,
+        "67.8x26": 1,
+        "74.3x26": 1,
+        "34x28": 4,
+        "28x108": 1,
+        "27x24": 2,
+        "18x44": 1,
+        "120x21": 1,
+        "32x32": 3
+      },
+      "underList": [
+        {
+          "label": "Ask the map",
+          "w": 273,
+          "h": 34,
+          "under": true,
+          "top": 108,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Collapse People",
+          "w": 37,
+          "h": 18,
+          "under": true,
+          "top": 75,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Outbreak",
+          "w": 76.4,
+          "h": 27,
+          "under": true,
+          "top": 371,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Next day",
+          "w": 76.4,
+          "h": 27,
+          "under": true,
+          "top": 371,
+          "touchAction": "auto"
+        },
+        {
+          "label": "03:00",
+          "w": 56,
+          "h": 27,
+          "under": true,
+          "top": 371,
+          "touchAction": "auto"
+        },
+        {
+          "label": "10:00",
+          "w": 56,
+          "h": 27,
+          "under": true,
+          "top": 371,
+          "touchAction": "auto"
+        },
+        {
+          "label": "19:00",
+          "w": 56,
+          "h": 27,
+          "under": true,
+          "top": 404,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Child at homeStay home",
+          "w": 296,
+          "h": 29,
+          "under": true,
+          "top": 440,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Child at homeStay home",
+          "w": 296,
+          "h": 29,
+          "under": true,
+          "top": 473,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Child at homeStay home",
+          "w": 296,
+          "h": 29,
+          "under": true,
+          "top": 506,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Adult driverWork on site",
+          "w": 296,
+          "h": 29,
+          "under": true,
+          "top": 539,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Adult caregiverStay home",
+          "w": 296,
+          "h": 29,
+          "under": true,
+          "top": 572,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Older adult night workerSleep",
+          "w": 296,
+          "h": 29,
+          "under": true,
+          "top": 605,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Go to country or city",
+          "w": 60,
+          "h": 26,
+          "under": true,
+          "top": 0,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Music off",
+          "w": 48.4,
+          "h": 26,
+          "under": true,
+          "top": 0,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Briefing",
+          "w": 67.8,
+          "h": 26,
+          "under": true,
+          "top": 0,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Scenarios",
+          "w": 74.3,
+          "h": 26,
+          "under": true,
+          "top": 0,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Collapse Map layers",
+          "w": 37,
+          "h": 18,
+          "under": true,
+          "top": 65,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Expand Pathogens",
+          "w": 37,
+          "h": 18,
+          "under": true,
+          "top": 281,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Collapse Legend",
+          "w": 37,
+          "h": 18,
+          "under": true,
+          "top": 517,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Zoom in",
+          "w": 34,
+          "h": 28,
+          "under": true,
+          "top": 167,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Zoom",
+          "w": 28,
+          "h": 108,
+          "under": true,
+          "top": 197,
+          "touchAction": "none"
+        },
+        {
+          "label": "Zoom out",
+          "w": 34,
+          "h": 28,
+          "under": true,
+          "top": 307,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Home",
+          "w": 34,
+          "h": 28,
+          "under": true,
+          "top": 348,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Hotspot",
+          "w": 34,
+          "h": 28,
+          "under": true,
+          "top": 382,
+          "touchAction": "auto"
+        },
+        {
+          "label": "3D",
+          "w": 27,
+          "h": 24,
+          "under": true,
+          "top": 417,
+          "touchAction": "auto"
+        },
+        {
+          "label": "2D",
+          "w": 27,
+          "h": 24,
+          "under": true,
+          "top": 417,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Play the clock",
+          "w": 18,
+          "h": 44,
+          "under": true,
+          "top": 795,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Bastion home",
+          "w": 120,
+          "h": 21,
+          "under": true,
+          "top": 21,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Zoom in",
+          "w": 32,
+          "h": 32,
+          "under": true,
+          "top": 364,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Zoom out",
+          "w": 32,
+          "h": 32,
+          "under": true,
+          "top": 402,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Recenter on selection",
+          "w": 32,
+          "h": 32,
+          "under": true,
+          "top": 440,
+          "touchAction": "auto"
+        }
+      ],
+      "bodyTouch": "manipulation"
+    }
+  },
+  "consoleTablet": {
+    "open": {
+      "ms": 68,
+      "href": "http://localhost:3000/console?s=singapore-importation-2027"
+    },
+    "begin": {
+      "present": true,
+      "top": 1120,
+      "bottom": 1164,
+      "visible": true,
+      "h": 1180
+    },
+    "scan": {
+      "href": "http://localhost:3000/console?s=singapore-importation-2027",
+      "count": 56,
+      "under": 44,
+      "groups": {
+        "360x34": 1,
+        "37x18": 4,
+        "76.4x27": 2,
+        "56x27": 3,
+        "296x29": 6,
+        "60x26": 1,
+        "48.4x26": 1,
+        "54.9x26": 3,
+        "41.9x26": 1,
+        "61.4x26": 1,
+        "74.3x26": 2,
+        "67.8x26": 2,
+        "252x30": 5,
+        "34x28": 4,
+        "28x108": 1,
+        "27x24": 2,
+        "196x34.5": 1,
+        "120x21": 1,
+        "32x32": 3
+      },
+      "underList": [
+        {
+          "label": "Ask the map",
+          "w": 360,
+          "h": 34,
+          "under": true,
+          "top": 108,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Collapse People",
+          "w": 37,
+          "h": 18,
+          "under": true,
+          "top": 75,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Outbreak",
+          "w": 76.4,
+          "h": 27,
+          "under": true,
+          "top": 371,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Next day",
+          "w": 76.4,
+          "h": 27,
+          "under": true,
+          "top": 371,
+          "touchAction": "auto"
+        },
+        {
+          "label": "03:00",
+          "w": 56,
+          "h": 27,
+          "under": true,
+          "top": 371,
+          "touchAction": "auto"
+        },
+        {
+          "label": "10:00",
+          "w": 56,
+          "h": 27,
+          "under": true,
+          "top": 371,
+          "touchAction": "auto"
+        },
+        {
+          "label": "19:00",
+          "w": 56,
+          "h": 27,
+          "under": true,
+          "top": 404,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Child at homeStay home",
+          "w": 296,
+          "h": 29,
+          "under": true,
+          "top": 440,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Child at homeStay home",
+          "w": 296,
+          "h": 29,
+          "under": true,
+          "top": 473,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Child at homeStay home",
+          "w": 296,
+          "h": 29,
+          "under": true,
+          "top": 506,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Adult driverWork on site",
+          "w": 296,
+          "h": 29,
+          "under": true,
+          "top": 539,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Adult caregiverStay home",
+          "w": 296,
+          "h": 29,
+          "under": true,
+          "top": 572,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Older adult night workerSleep",
+          "w": 296,
+          "h": 29,
+          "under": true,
+          "top": 605,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Go to country or city",
+          "w": 60,
+          "h": 26,
+          "under": true,
+          "top": 7,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Music off",
+          "w": 48.4,
+          "h": 26,
+          "under": true,
+          "top": 7,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Layers",
+          "w": 54.9,
+          "h": 26,
+          "under": true,
+          "top": 7,
+          "touchAction": "auto"
+        },
+        {
+          "label": "View",
+          "w": 41.9,
+          "h": 26,
+          "under": true,
+          "top": 7,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Regions",
+          "w": 61.4,
+          "h": 26,
+          "under": true,
+          "top": 7,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Hospitals",
+          "w": 74.3,
+          "h": 26,
+          "under": true,
+          "top": 7,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Policy",
+          "w": 54.9,
+          "h": 26,
+          "under": true,
+          "top": 7,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Briefing",
+          "w": 67.8,
+          "h": 26,
+          "under": true,
+          "top": 7,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Scenarios",
+          "w": 74.3,
+          "h": 26,
+          "under": true,
+          "top": 7,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Settings",
+          "w": 67.8,
+          "h": 26,
+          "under": true,
+          "top": 7,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Keys ?",
+          "w": 54.9,
+          "h": 26,
+          "under": true,
+          "top": 7,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Collapse Map layers",
+          "w": 37,
+          "h": 18,
+          "under": true,
+          "top": 65,
+          "touchAction": "auto"
+        },
+        {
+          "label": "●Incidence heatRegional case incidence",
+          "w": 252,
+          "h": 30,
+          "under": true,
+          "top": 105,
+          "touchAction": "auto"
+        },
+        {
+          "label": "●HospitalsGlobal facilities + surge stress",
+          "w": 252,
+          "h": 30,
+          "under": true,
+          "top": 135,
+          "touchAction": "auto"
+        },
+        {
+          "label": "●MCM logisticsCountermeasure stock nodes",
+          "w": 252,
+          "h": 30,
+          "under": true,
+          "top": 165,
+          "touchAction": "auto"
+        },
+        {
+          "label": "●Major citiesCapitals & megacity hotspots",
+          "w": 252,
+          "h": 30,
+          "under": true,
+          "top": 195,
+          "touchAction": "auto"
+        },
+        {
+          "label": "●City mobilityDistrict corridors at city zoom",
+          "w": 252,
+          "h": 30,
+          "under": true,
+          "top": 225,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Expand Pathogens",
+          "w": 37,
+          "h": 18,
+          "under": true,
+          "top": 281,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Collapse Legend",
+          "w": 37,
+          "h": 18,
+          "under": true,
+          "top": 517,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Zoom in",
+          "w": 34,
+          "h": 28,
+          "under": true,
+          "top": 167,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Zoom",
+          "w": 28,
+          "h": 108,
+          "under": true,
+          "top": 197,
+          "touchAction": "none"
+        },
+        {
+          "label": "Zoom out",
+          "w": 34,
+          "h": 28,
+          "under": true,
+          "top": 307,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Home",
+          "w": 34,
+          "h": 28,
+          "under": true,
+          "top": 348,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Hotspot",
+          "w": 34,
+          "h": 28,
+          "under": true,
+          "top": 382,
+          "touchAction": "auto"
+        },
+        {
+          "label": "3D",
+          "w": 27,
+          "h": 24,
+          "under": true,
+          "top": 417,
+          "touchAction": "auto"
+        },
+        {
+          "label": "2D",
+          "w": 27,
+          "h": 24,
+          "under": true,
+          "top": 417,
+          "touchAction": "auto"
+        },
+        {
+          "label": "ScenarioSingapore Importation Drill",
+          "w": 196,
+          "h": 34.5,
+          "under": true,
+          "top": 1118,
+          "touchAction": "auto"
+        }
+      ],
+      "bodyTouch": "manipulation"
+    }
+  },
+  "neural": {
+    "open": {
+      "ms": 13,
+      "href": "http://localhost:3000/dev/systems"
+    },
+    "scan": {
+      "href": "http://localhost:3000/dev/systems",
+      "count": 10,
+      "under": 1,
+      "groups": {
+        "328x16": 1
+      },
+      "underList": [
+        {
+          "label": "Scrub the last 10 minutes",
+          "w": 328,
+          "h": 16,
+          "under": true,
+          "top": 1227,
+          "touchAction": "auto"
+        }
+      ],
+      "bodyTouch": "manipulation"
+    },
+    "canvas": "none"
+  },
+  "gateDesktop": {
+    "open": {
+      "ms": 46,
+      "href": "http://localhost:3000/"
+    },
+    "scan": {
+      "href": "http://localhost:3000/",
+      "count": 18,
+      "under": 18,
+      "groups": {
+        "201.6x40": 1,
+        "1440x38": 2,
+        "206x24": 1,
+        "76.8x24": 1,
+        "153.6x21": 1,
+        "134.4x21": 1,
+        "96x21": 1,
+        "48x21": 3,
+        "105.6x21": 1,
+        "86.4x21": 1,
+        "38.4x21": 1,
+        "67.2x21": 4
+      },
+      "underList": [
+        {
+          "label": "Continue with passkey",
+          "w": 201.6,
+          "h": 40,
+          "under": true,
+          "top": 72,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Continue with Google",
+          "w": 1440,
+          "h": 38,
+          "under": true,
+          "top": 112,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Continue with Apple",
+          "w": 1440,
+          "h": 38,
+          "under": true,
+          "top": 152,
+          "touchAction": "auto"
+        },
+        {
+          "label": "name@institution.org",
+          "w": 206,
+          "h": 24,
+          "under": true,
+          "top": 216,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Continue",
+          "w": 76.8,
+          "h": 24,
+          "under": true,
+          "top": 216,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Terms of Service",
+          "w": 153.6,
+          "h": 21,
+          "under": true,
+          "top": 241,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Privacy Policy",
+          "w": 134.4,
+          "h": 21,
+          "under": true,
+          "top": 241,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Cookie Use",
+          "w": 96,
+          "h": 21,
+          "under": true,
+          "top": 241,
+          "touchAction": "auto"
+        },
+        {
+          "label": "About",
+          "w": 48,
+          "h": 21,
+          "under": true,
+          "top": 265,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Get the app",
+          "w": 105.6,
+          "h": 21,
+          "under": true,
+          "top": 265,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Scenarios",
+          "w": 86.4,
+          "h": 21,
+          "under": true,
+          "top": 265,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Help",
+          "w": 38.4,
+          "h": 21,
+          "under": true,
+          "top": 265,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Terms",
+          "w": 48,
+          "h": 21,
+          "under": true,
+          "top": 265,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Privacy",
+          "w": 67.2,
+          "h": 21,
+          "under": true,
+          "top": 265,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Cookies",
+          "w": 67.2,
+          "h": 21,
+          "under": true,
+          "top": 265,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Careers",
+          "w": 67.2,
+          "h": 21,
+          "under": true,
+          "top": 265,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Press",
+          "w": 48,
+          "h": 21,
+          "under": true,
+          "top": 265,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Imprint",
+          "w": 67.2,
+          "h": 21,
+          "under": true,
+          "top": 265,
+          "touchAction": "auto"
+        }
+      ],
+      "bodyTouch": "manipulation"
+    },
+    "press": {
+      "label": "Continue with passkey",
+      "ok": true,
+      "box": {
+        "x": 320.796875,
+        "y": 373.796875,
+        "w": 440,
+        "h": 48
+      },
+      "wallMs": 40,
+      "downToActiveMs": 14.800000000745058,
+      "downToFrameMs": 14.800000000745058,
+      "activeSeen": true
+    },
+    "email": {
+      "w": 410,
+      "h": 20.796875,
+      "touchAction": "auto"
+    }
+  },
+  "gatePhone": {
+    "open": {
+      "ms": 11,
+      "href": "http://localhost:3000/"
+    },
+    "scan": {
+      "href": "http://localhost:3000/",
+      "count": 18,
+      "under": 14,
+      "groups": {
+        "320x20.8": 1,
+        "91.2x16": 1,
+        "341.1x33.4": 1,
+        "61.9x16": 1,
+        "32.8x18": 1,
+        "64.4x18": 1,
+        "54.3x18": 1,
+        "25.4x18": 1,
+        "33x18": 1,
+        "40.1x18": 1,
+        "44x18": 1,
+        "42.6x18": 1,
+        "30.7x18": 1,
+        "39x18": 1
+      },
+      "underList": [
+        {
+          "label": "name@institution.org",
+          "w": 320,
+          "h": 20.8,
+          "under": true,
+          "top": 443,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Terms of Service",
+          "w": 91.2,
+          "h": 16,
+          "under": true,
+          "top": 550,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Privacy Policy",
+          "w": 341.1,
+          "h": 33.4,
+          "under": true,
+          "top": 550,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Cookie Use",
+          "w": 61.9,
+          "h": 16,
+          "under": true,
+          "top": 567,
+          "touchAction": "auto"
+        },
+        {
+          "label": "About",
+          "w": 32.8,
+          "h": 18,
+          "under": true,
+          "top": 1043,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Get the app",
+          "w": 64.4,
+          "h": 18,
+          "under": true,
+          "top": 1043,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Scenarios",
+          "w": 54.3,
+          "h": 18,
+          "under": true,
+          "top": 1043,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Help",
+          "w": 25.4,
+          "h": 18,
+          "under": true,
+          "top": 1043,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Terms",
+          "w": 33,
+          "h": 18,
+          "under": true,
+          "top": 1043,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Privacy",
+          "w": 40.1,
+          "h": 18,
+          "under": true,
+          "top": 1043,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Cookies",
+          "w": 44,
+          "h": 18,
+          "under": true,
+          "top": 1069,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Careers",
+          "w": 42.6,
+          "h": 18,
+          "under": true,
+          "top": 1069,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Press",
+          "w": 30.7,
+          "h": 18,
+          "under": true,
+          "top": 1069,
+          "touchAction": "auto"
+        },
+        {
+          "label": "Imprint",
+          "w": 39,
+          "h": 18,
+          "under": true,
+          "top": 1069,
+          "touchAction": "auto"
+        }
+      ],
+      "bodyTouch": "manipulation"
+    },
+    "passkey": {
+      "w": 350,
+      "h": 48,
+      "top": 194,
+      "inLowerThird": false
+    }
+  },
+  "haptics": {
+    "vibrate": true,
+    "probe": false,
+    "maxTouchPoints": 5
+  }
+}

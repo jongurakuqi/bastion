@@ -1,0 +1,183 @@
+{
+  "measuredAt": "2026-12-22T18:33:57.090Z",
+  "briefing": {
+    "begin": false,
+    "people": true
+  },
+  "running": {
+    "people": true,
+    "begin": false,
+    "ask": true,
+    "band": "REGION",
+    "alt": "ALTITUDE 19,134 KM T+ D00 00:00:",
+    "heading": "0°"
+  },
+  "map": {
+    "x": 792.0000000000001,
+    "y": 432
+  },
+  "tasks": [
+    {
+      "name": "drag",
+      "pass": true,
+      "before": "7fa98de2763c3320",
+      "after": "fbdf3bbc491f88ae",
+      "hudBefore": {
+        "band": "REGION",
+        "alt": "ALTITUDE 19,134 KM T+ D00 00",
+        "heading": "0°"
+      },
+      "hudAfter": {
+        "band": "REGION",
+        "alt": "ALTITUDE 19,134 KM T+ D00 00",
+        "heading": "0°"
+      }
+    },
+    {
+      "name": "wheel120",
+      "pass": false,
+      "before": "fbdf3bbc491f88ae",
+      "after": "fbdf3bbc491f88ae",
+      "hudBefore": {
+        "band": "REGION",
+        "alt": "ALTITUDE 19,134 KM T+ D00 00",
+        "heading": "0°"
+      },
+      "hudAfter": {
+        "band": "REGION",
+        "alt": "ALTITUDE 19,134 KM T+ D00 00",
+        "heading": "0°"
+      }
+    },
+    {
+      "name": "wheel12",
+      "pass": false,
+      "before": "fbdf3bbc491f88ae",
+      "after": "fbdf3bbc491f88ae",
+      "hudBefore": {
+        "band": "REGION",
+        "alt": "ALTITUDE 19,134 KM T+ D00 00",
+        "heading": "0°"
+      },
+      "hudAfter": {
+        "band": "REGION",
+        "alt": "ALTITUDE 19,134 KM T+ D00 00",
+        "heading": "0°"
+      }
+    },
+    {
+      "name": "dblclick",
+      "pass": true,
+      "before": "fbdf3bbc491f88ae",
+      "after": "6acad2460f58bba9",
+      "hudBefore": {
+        "band": "REGION",
+        "alt": "ALTITUDE 19,134 KM T+ D00 00",
+        "heading": "0°"
+      },
+      "hudAfter": {
+        "band": "REGION",
+        "alt": "ALTITUDE 19,134 KM T+ D00 00",
+        "heading": "0°"
+      }
+    },
+    {
+      "name": "plus",
+      "pass": false,
+      "before": "6acad2460f58bba9",
+      "after": "6acad2460f58bba9",
+      "hudBefore": {
+        "band": "REGION",
+        "alt": "ALTITUDE 19,134 KM T+ D00 00",
+        "heading": "0°"
+      },
+      "hudAfter": {
+        "band": "REGION",
+        "alt": "ALTITUDE 19,134 KM T+ D00 00",
+        "heading": "0°"
+      }
+    },
+    {
+      "name": "arrow",
+      "pass": false,
+      "before": "6acad2460f58bba9",
+      "after": "6acad2460f58bba9",
+      "hudBefore": {
+        "band": "REGION",
+        "alt": "ALTITUDE 19,134 KM T+ D00 00",
+        "heading": "0°"
+      },
+      "hudAfter": {
+        "band": "REGION",
+        "alt": "ALTITUDE 19,134 KM T+ D00 00",
+        "heading": "0°"
+      }
+    },
+    {
+      "name": "Q",
+      "pass": false,
+      "before": "6acad2460f58bba9",
+      "after": "6acad2460f58bba9",
+      "hudBefore": {
+        "band": "REGION",
+        "alt": "ALTITUDE 19,134 KM T+ D00 00",
+        "heading": "0°"
+      },
+      "hudAfter": {
+        "band": "REGION",
+        "alt": "ALTITUDE 19,134 KM T+ D00 00",
+        "heading": "0°"
+      }
+    },
+    {
+      "name": "pinch",
+      "pass": true,
+      "before": "6acad2460f58bba9",
+      "after": "c3a019339a82428e",
+      "hudBefore": {
+        "band": "REGION",
+        "alt": "ALTITUDE 19,134 KM T+ D00 00",
+        "heading": "0°"
+      },
+      "hudAfter": {
+        "band": "REGION",
+        "alt": "ALTITUDE 19,134 KM T+ D00 00",
+        "heading": "0°"
+      }
+    },
+    {
+      "name": "twoFingerRotate",
+      "pass": true,
+      "before": "c3a019339a82428e",
+      "after": "ab4261a66b71e4d4",
+      "hudBefore": {
+        "band": "REGION",
+        "alt": "ALTITUDE 19,134 KM T+ D00 00",
+        "heading": "0°"
+      },
+      "hudAfter": {
+        "band": "REGION",
+        "alt": "ALTITUDE 19,134 KM T+ D00 00",
+        "heading": "0°"
+      }
+    },
+    {
+      "name": "flick",
+      "pass": false,
+      "flickBefore": "ab4261a66b71e4d4",
+      "flickA": "83814436c2b90bb3",
+      "flickB": "83814436c2b90bb3"
+    },
+    {
+      "name": "longPress",
+      "pass": false,
+      "longBefore": false,
+      "longMenu": false
+    },
+    {
+      "name": "rightClick",
+      "pass": false,
+      "rightMenu": false
+    }
+  ]
+}

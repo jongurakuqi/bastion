@@ -1,0 +1,93 @@
+{
+  "demoIdle": {
+    "demo": true,
+    "nodes": 68,
+    "edges": 421,
+    "drawn": 418,
+    "skip": 0,
+    "amber": 3,
+    "frame": 1,
+    "tip": "",
+    "lens": "Performance",
+    "note": "A picture of the simulation pipeline. It is not a neural network.",
+    "legend": [
+      "1 more near budget"
+    ],
+    "bar": "Performance\nLIVE\nTime\nLive\nFull network\nBottleneck: Contact events, partition 7 adds 8.1 ms\n1 more near budget\nPerformance"
+  },
+  "demoHover": {
+    "demo": true,
+    "nodes": 68,
+    "edges": 421,
+    "drawn": 419,
+    "skip": 1,
+    "amber": 3,
+    "frame": 1.199999999254942,
+    "tip": "Contact events, partition 6: 1.4 ms p95. To Transmission, partition 8: 253 msg/s, 1.2 ms.",
+    "lens": "Performance",
+    "note": "A picture of the simulation pipeline. It is not a neural network.",
+    "legend": [
+      "2 more near budget"
+    ],
+    "bar": "Performance\nLIVE\nTime\nLive\nFull network\nBottleneck: Contact events, partition 3 adds 5.1 ms\n2 more near budget\nContact events, partition 6: 1.4 ms p95. To Transmission, partition 8: 253 msg/s, 1.2 ms."
+  },
+  "demoFrames": {
+    "median": 0.900000000372529,
+    "p95": 1.2000000001862645,
+    "max": 1.2000000001862645
+  },
+  "liveIdle": {
+    "demo": false,
+    "nodes": 14,
+    "edges": 6,
+    "drawn": 6,
+    "skip": 0,
+    "amber": 1,
+    "frame": 0.20000000018626451,
+    "tip": "",
+    "lens": "Performance",
+    "note": "A picture of the simulation pipeline. It is not a neural network.",
+    "legend": [
+      "1 more over budget"
+    ],
+    "bar": "Performance\nLIVE\nTime\nLive\nFull network\nBottleneck: Dot aggregation adds 2.8 ms\n1 more over budget\nPerformance"
+  },
+  "liveHover": {
+    "demo": false,
+    "nodes": 14,
+    "edges": 6,
+    "drawn": 6,
+    "skip": 0,
+    "amber": 1,
+    "frame": 0.6999999992549419,
+    "tip": "Contact events: 1.9 ms p95. To State pack: 4 msg/s, 0.00 ms.",
+    "lens": "Performance",
+    "note": "A picture of the simulation pipeline. It is not a neural network.",
+    "legend": [
+      "1 more over budget"
+    ],
+    "bar": "Performance\nLIVE\nTime\nLive\nFull network\nBottleneck: Dot aggregation adds 2.8 ms\n1 more over budget\nContact events: 1.9 ms p95. To State pack: 4 msg/s, 0.00 ms."
+  },
+  "liveNoSignal": {
+    "demo": false,
+    "nodes": 14,
+    "edges": 6,
+    "drawn": 6,
+    "skip": 0,
+    "amber": 1,
+    "frame": 0.2999999998137355,
+    "tip": "Audio: no signal.",
+    "lens": "Performance",
+    "note": "A picture of the simulation pipeline. It is not a neural network.",
+    "legend": [
+      "1 more over budget"
+    ],
+    "bar": "Performance\nLIVE\nTime\nLive\nFull network\nBottleneck: Dot aggregation adds 2.8 ms\n1 more over budget\nAudio: no signal."
+  },
+  "liveFrames": {
+    "median": 0.20000000018626451,
+    "p95": 0.39999999944120646,
+    "max": 0.599999999627471
+  },
+  "errors": []
+}

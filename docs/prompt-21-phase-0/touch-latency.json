@@ -1,0 +1,17 @@
+{
+  "surface": "dashboard phone emulation",
+  "box": {
+    "x": 195,
+    "y": 327.5,
+    "h": 40
+  },
+  "samples": [
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  "p50": null,
+  "p95": null
+}

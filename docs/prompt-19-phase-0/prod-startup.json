@@ -1,0 +1,67 @@
+[
+  {
+    "url": "http://localhost:3001/",
+    "interactiveMs": 32,
+    "paint": {
+      "ttfb": 13,
+      "firstPaint": 48,
+      "fcp": 48,
+      "ready": "complete",
+      "title": "Bastion"
+    },
+    "requests": 61,
+    "bytes": 55432
+  },
+  {
+    "url": "http://localhost:3001/dev/systems",
+    "interactiveMs": 233,
+    "paint": {
+      "ttfb": 5,
+      "firstPaint": 224,
+      "fcp": 224,
+      "ready": "complete",
+      "title": "System network demo · Bastion"
+    },
+    "requests": 13,
+    "bytes": 11673
+  },
+  {
+    "url": "http://localhost:3001/systems",
+    "interactiveMs": 63,
+    "paint": {
+      "ttfb": 5,
+      "firstPaint": 28,
+      "fcp": 28,
+      "ready": "complete",
+      "title": "System network · Bastion"
+    },
+    "requests": 15,
+    "bytes": 149254
+  },
+  {
+    "url": "http://localhost:3001/dev/efficiency",
+    "interactiveMs": 54,
+    "paint": {
+      "ttfb": 18,
+      "firstPaint": 60,
+      "fcp": 60,
+      "ready": "complete",
+      "title": "Efficiency · Bastion"
+    },
+    "requests": 12,
+    "bytes": 15006
+  },
+  {
+    "url": "http://localhost:3001/",
+    "interactiveMs": 48,
+    "paint": {
+      "ttfb": 16,
+      "firstPaint": 44,
+      "fcp": 44,
+      "ready": "complete",
+      "title": "Bastion"
+    },
+    "requests": 61,
+    "bytes": 55432
+  }
+]

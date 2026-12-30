@@ -1,0 +1,97 @@
+.eff-board {
+  min-height: 100vh;
+  background: #07090f;
+  color: #e7e6f4;
+  font-family: var(--bx-font-sans), sans-serif;
+  padding: 22px 24px 48px;
+}
+
+.eff-kicker {
+  margin: 0;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 11px;
+  color: #9b97c9;
+}
+
+.eff-board h1 {
+  margin: 4px 0 8px;
+  font-size: 28px;
+  font-weight: 560;
+}
+
+.eff-note {
+  margin: 0 0 18px;
+  max-width: 72ch;
+  color: #b7b3d6;
+  line-height: 1.45;
+}
+
+.eff-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.eff-card {
+  border: 1px solid #2a2d44;
+  background: #101322;
+  padding: 12px 14px;
+}
+
+.eff-card strong {
+  display: block;
+  font-size: 22px;
+  font-weight: 560;
+  margin-top: 4px;
+}
+
+.eff-card span {
+  color: #9b97c9;
+  font-size: 12px;
+}
+
+.eff-pass { color: #8ee0c8; }
+.eff-miss { color: #f0b4b4; }
+.eff-wait { color: #e6d39a; }
+
+.eff-board h2 {
+  margin: 26px 0 8px;
+  font-size: 16px;
+  font-weight: 560;
+}
+
+.eff-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.eff-table th,
+.eff-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 7px 8px;
+  border-bottom: 1px solid #24283c;
+}
+
+.eff-table th {
+  color: #9b97c9;
+  font-weight: 500;
+}
+
+.eff-live {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin: 8px 0 16px;
+}
+
+.eff-live button {
+  background: #1a2140;
+  color: #e7e6f4;
+  border: 1px solid #3a4168;
+  padding: 6px 10px;
+  cursor: pointer;
+}
