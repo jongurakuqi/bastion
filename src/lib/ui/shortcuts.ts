@@ -8,7 +8,8 @@ export const SHORTCUTS: ShortcutGroup[] = [
     title: "Simulation",
     items: [
       { keys: ["Space"], label: "Pause or resume the clock" },
-      { keys: ["M"], label: "Music on or off" },
+      { keys: ["M"], label: "Switch Satellite and Simulation" },
+      { keys: ["Shift", "M"], label: "Music on or off" },
       { keys: ["1", "2", "3", "4", "5"], label: "Set speed: 1 min/s to 1 day/s" },
       { keys: ["["], label: "Slower" },
       { keys: ["]"], label: "Faster" },

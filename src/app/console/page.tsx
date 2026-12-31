@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   description: "Scenario briefing and the preparedness console for the scenario chosen on the command dashboard.",
 };
 
-type Search = { s?: string; day?: string };
+type Search = { s?: string; day?: string; mode?: string };
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +21,7 @@ export default async function ConsolePage({ searchParams }: { searchParams: Prom
   return (
     <>
       <ThemeScript />
-      <PreparednessShell initialId={sp.s ?? null} initialDay={initialDay} />
+      <PreparednessShell initialId={sp.s ?? null} initialDay={initialDay} initialMode={sp.mode ?? null} />
     </>
   );
 }

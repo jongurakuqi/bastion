@@ -31,6 +31,7 @@ type Drive = {
 };
 
 const VS = `#version 300 es
+precision highp float;
 layout(location=0) in vec2 a_pos;
 layout(location=1) in vec2 a_parent;
 layout(location=2) in float a_state;
@@ -54,7 +55,7 @@ void main() {
 }`;
 
 const FS = `#version 300 es
-precision mediump float;
+precision highp float;
 in float v_state;
 in float v_grain;
 uniform float u_alpha;

@@ -44,6 +44,19 @@ import { browserClock, createToasts, type ToastView } from "@/lib/ui/toast";
 import { infectionShare, setScorePressure } from "@/lib/audio/score";
 import { getSoundEngine } from "@/lib/dashboard/sound";
 import { getPrefs, setPref, unfoldPanel, usePrefs } from "@/lib/ui/prefs";
+import ModeSwitch from "./ModeSwitch";
+import SatelliteShell from "./SatelliteShell";
+import {
+  MODE_FADE_MS,
+  MODE_STORAGE_KEY,
+  otherMode,
+  readMemory,
+  rememberedMode,
+  resolveMode,
+  withModeParam,
+  writeMemory,
+  type ConsoleMode,
+} from "@/lib/modes/console-mode";
 
 import {
   advance,
@@ -105,7 +118,7 @@ function initialEnabled(): Record<string, boolean> {
   return out;
 }
 
-type ShellProps = { initialId?: string | null; initialDay?: number };
+type ShellProps = { initialId?: string | null; initialDay?: number; initialMode?: string | null };
 
 /** Dashboard hand-off. The page passes the URL so the server and the browser start on the same scenario. */
 function handoffFrom(initialId?: string | null, initialDay = 0): { scenario: Scenario | undefined; day: number } {
@@ -113,7 +126,7 @@ function handoffFrom(initialId?: string | null, initialDay = 0): { scenario: Sce
   return { scenario: playableById(initialId), day };
 }
 
-export default function PreparednessShell({ initialId = null, initialDay = 0 }: ShellProps) {
+export default function PreparednessShell({ initialId = null, initialDay = 0, initialMode = null }: ShellProps) {
   const [handoff] = useState(() => handoffFrom(initialId, initialDay));
   const [scenario, setScenario] = useState<Scenario>(() => {
     if (handoff.scenario) return handoff.scenario;
@@ -149,6 +162,16 @@ export default function PreparednessShell({ initialId = null, initialDay = 0 }: 
   const [desktopSlideout, setDesktopSlideout] = useState<DesktopPanel>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [consoleMode, setConsoleMode] = useState<ConsoleMode>(() =>
+    resolveMode({ urlMode: initialMode, remembered: null }),
+  );
+  const [modeFade, setModeFade] = useState(false);
+  const [modeUser, setModeUser] = useState("local");
+  const [modeUserReady, setModeUserReady] = useState(false);
+  const [phone, setPhone] = useState(false);
+  const [phoneAux, setPhoneAux] = useState<"people" | "legend" | "pathogens" | null>(null);
+  const modeReadyRef = useRef(false);
+  const fadeTimerRef = useRef<number>(0);
   const prefs = usePrefs();
   const [activePathogenId, setActivePathogenId] = useState(DEFAULT_PATHOGEN_ID);
   const [pathogenEnabled, setPathogenEnabled] = useState<Record<string, boolean>>(initialEnabled);
@@ -171,6 +194,112 @@ export default function PreparednessShell({ initialId = null, initialDay = 0 }: 
     scenarioRef.current = scenario;
     pushSnapshot();
   }, [scenario, pushSnapshot]);
+
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 760px)");
+    const sync = () => {
+      const next = media.matches;
+      setPhone(next);
+      if (next) setLayersRailOpen(false);
+    };
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    const loadUser = async () => {
+      try {
+        const res = await fetch("/api/account/me", { credentials: "same-origin" });
+        if (!res.ok) return;
+        const body = (await res.json()) as { profile?: { primaryEmail?: { address?: string } | null } };
+        const address = body.profile?.primaryEmail?.address;
+        if (!address || cancelled) return;
+        const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(address.trim().toLowerCase()));
+        const key = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+        if (!cancelled) setModeUser(key);
+      } catch {
+        /* stay on the local key */
+      } finally {
+        if (!cancelled) setModeUserReady(true);
+      }
+    };
+    void loadUser();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const persistMode = useCallback(
+    (mode: ConsoleMode, scenarioId: string) => {
+      try {
+        const next = writeMemory(window.localStorage.getItem(MODE_STORAGE_KEY), modeUser, scenarioId, mode);
+        window.localStorage.setItem(MODE_STORAGE_KEY, next);
+      } catch {
+        /* storage blocked */
+      }
+      const search = withModeParam(window.location.search, mode);
+      window.history.replaceState(window.history.state, "", `${window.location.pathname}${search}`);
+    },
+    [modeUser],
+  );
+
+  const switchMode = useCallback(
+    (mode: ConsoleMode) => {
+      setConsoleMode((prev) => {
+        if (prev === mode) return prev;
+        return mode;
+      });
+      persistMode(mode, scenarioRef.current.id);
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!reduce) {
+        setModeFade(true);
+        window.clearTimeout(fadeTimerRef.current);
+        fadeTimerRef.current = window.setTimeout(() => setModeFade(false), MODE_FADE_MS);
+      }
+    },
+    [persistMode],
+  );
+
+  // URL wins on the first paint. After that, a scenario change restores the choice saved for that scenario.
+  useEffect(() => {
+    if (!modeUserReady || modeReadyRef.current) return;
+    modeReadyRef.current = true;
+    const urlMode = new URLSearchParams(window.location.search).get("mode");
+    let remembered: ConsoleMode | null = null;
+    try {
+      remembered = rememberedMode(readMemory(window.localStorage.getItem(MODE_STORAGE_KEY), modeUser), scenario.id);
+    } catch {
+      remembered = null;
+    }
+    const next = resolveMode({ urlMode: urlMode ?? initialMode, remembered });
+    setConsoleMode(next);
+    persistMode(next, scenario.id);
+  }, [modeUserReady, scenario.id, modeUser, initialMode, persistMode]);
+
+  const scenarioModeRef = useRef(scenario.id);
+  useEffect(() => {
+    if (scenarioModeRef.current === scenario.id) return;
+    scenarioModeRef.current = scenario.id;
+    let remembered: ConsoleMode | null = null;
+    try {
+      remembered = rememberedMode(readMemory(window.localStorage.getItem(MODE_STORAGE_KEY), modeUser), scenario.id);
+    } catch {
+      remembered = null;
+    }
+    const next = remembered ?? "simulation";
+    setConsoleMode(next);
+    persistMode(next, scenario.id);
+  }, [scenario.id, modeUser, persistMode]);
+
+  // When the signed-in key arrives, copy the current choice onto that user without changing the mode.
+  useEffect(() => {
+    if (!modeReadyRef.current || modeUser === "local") return;
+    persistMode(consoleMode, scenarioRef.current.id);
+  }, [modeUser, consoleMode, persistMode]);
+
+  useEffect(() => () => window.clearTimeout(fadeTimerRef.current), []);
 
   // The clock only needs a frame loop while playing; a paused console does no work at all.
   const playing = hudClock.playing;
@@ -534,7 +663,8 @@ export default function PreparednessShell({ initialId = null, initialDay = 0 }: 
           return;
         case "m":
         case "M":
-          void getSoundEngine().toggle();
+          if (e.shiftKey) void getSoundEngine().toggle();
+          else switchMode(otherMode(consoleMode));
           return;
         case "1":
         case "2":
@@ -607,10 +737,24 @@ export default function PreparednessShell({ initialId = null, initialDay = 0 }: 
       window.removeEventListener("keydown", onKey);
       document.removeEventListener("click", onClick);
     };
-  }, [onPlayToggle, onScaleChange, openBriefing]);
+  }, [onPlayToggle, onScaleChange, openBriefing, switchMode, consoleMode]);
 
   return (
-    <main className="relative h-[100dvh] w-screen overflow-hidden bg-[#04060a]">
+    <main
+      className={`bastion-console relative h-[100dvh] w-screen overflow-hidden bg-[#04060a] ${modeFade ? "is-mode-fade" : ""} ${camera?.view.band === "GLOBE" ? "is-globe" : ""} ${phone && (desktopSlideout || layersRailOpen || phoneAux) ? "phone-sheet-open" : ""}`}
+      data-phone-sheet={
+        phone
+          ? phoneAux ?? (layersRailOpen ? "layers" : desktopSlideout ?? "")
+          : ""
+      }
+      data-console-mode={consoleMode}
+      data-selected-region={selectedRegionId ?? ""}
+      data-selected-city={selectedCityId ?? ""}
+      data-sim-day={String(Math.floor(hudClock.simTimeSec / 86400))}
+      data-camera-lng={camera ? camera.view.lng.toFixed(5) : ""}
+      data-camera-lat={camera ? camera.view.lat.toFixed(5) : ""}
+      data-camera-alt={camera ? String(Math.round(camera.view.altitude)) : ""}
+    >
       <div className="absolute inset-0">
         <PreparednessMap
           viewMode={viewMode}
@@ -641,14 +785,19 @@ export default function PreparednessShell({ initialId = null, initialDay = 0 }: 
       </div>
 
       <AskMap camera={camera} scenario={scenario} snap={snap} />
-      <PeoplePanel />
+      <div className="sim-only">
+        {(!phone || phoneAux === "people") && <PeoplePanel />}
+      </div>
 
       <ConsoleChrome
         left={
-          <MissionBar
-            scenarioName={briefingDoc?.codename ?? scenario.name}
-            simTimeSec={hudClock.simTimeSec}
-          />
+          <>
+            <MissionBar
+              scenarioName={briefingDoc?.codename ?? scenario.name}
+              simTimeSec={hudClock.simTimeSec}
+            />
+            <ModeSwitch mode={consoleMode} onChange={switchMode} />
+          </>
         }
         center={
           <GoToSearch
@@ -677,17 +826,63 @@ export default function PreparednessShell({ initialId = null, initialDay = 0 }: 
         }
       />
 
+      <SatelliteShell
+        day={Math.floor(hudClock.simTimeSec / 86400)}
+        regionLabel={
+          scenario.regions.find((region) => region.id === selectedRegionId)?.name ?? "Illustrative region"
+        }
+        phone={phone}
+        globe={phone && camera?.view.band === "GLOBE"}
+      />
+
+      {phone && consoleMode === "simulation" && (
+        <nav className="phone-dock" aria-label="Console tools">
+          <button type="button" onClick={() => { setPhoneAux(null); setDesktopSlideout(null); toggleLayersRail(); }}>Layers</button>
+          <button type="button" onClick={() => { setLayersRailOpen(false); setDesktopSlideout(null); setPhoneAux((value) => (value === "people" ? null : "people")); }}>People</button>
+          <button type="button" onClick={() => { setLayersRailOpen(false); setDesktopSlideout(null); setPhoneAux((value) => (value === "legend" ? null : "legend")); }}>Legend</button>
+          <button type="button" onClick={() => { setLayersRailOpen(false); setDesktopSlideout(null); setPhoneAux((value) => (value === "pathogens" ? null : "pathogens")); }}>Pathogens</button>
+          <button type="button" onClick={() => { setPhoneAux(null); setLayersRailOpen(false); handleDesktopSelect(desktopSlideout === "map" ? null : "map"); }}>View</button>
+          <button type="button" onClick={() => { setPhoneAux(null); setLayersRailOpen(false); handleDesktopSelect(desktopSlideout === "regions" ? null : "regions"); }}>Regions</button>
+          <button type="button" onClick={() => { setPhoneAux(null); setLayersRailOpen(false); handleDesktopSelect(desktopSlideout === "hospitals" ? null : "hospitals"); }}>Hospitals</button>
+          <button type="button" onClick={() => { setPhoneAux(null); setLayersRailOpen(false); handleDesktopSelect(desktopSlideout === "policy" ? null : "policy"); }}>Policy</button>
+          <button type="button" onClick={() => { setPhoneAux(null); setLayersRailOpen(false); handleDesktopSelect(desktopSlideout === "scenarios" ? null : "scenarios"); }}>Scenarios</button>
+        </nav>
+      )}
+
+      {phone && phoneAux === "pathogens" && (
+        <div className="sim-only">
+          <HoloPanel
+            id="pathogens"
+            title="Pathogens"
+            badge="SEIR drill"
+            width={270}
+            summonKey="phone-pathogens"
+            defaultPos={() => ({ x: 10, y: 270 })}
+          >
+            <PathogenTable
+              enabled={pathogenEnabled}
+              activeId={activePathogenId}
+              onToggle={togglePathogen}
+              onSetActive={setActivePathogen}
+              visible
+            />
+          </HoloPanel>
+        </div>
+      )}
+
       {layersRailOpen && (
-        <>
+        <div className="sim-only">
           <HoloPanel
             id="layers"
             title="Map layers"
             kind="chrome"
             width={270}
+            summonKey={phone ? "phone-layers" : undefined}
             defaultPos={() => ({ x: 10, y: 54 })}
           >
             <LayerRail layers={layers} onToggle={toggleLayer} visible />
           </HoloPanel>
+          {!phone && (
           <HoloPanel
             id="pathogens"
             title="Pathogens"
@@ -705,10 +900,13 @@ export default function PreparednessShell({ initialId = null, initialDay = 0 }: 
               visible
             />
           </HoloPanel>
-        </>
+          )}
+        </div>
       )}
 
-      <Legend camera={camera} />
+      <div className="sim-only">
+        {(!phone || phoneAux === "legend") && <Legend camera={camera} />}
+      </div>
       <NavWidget camera={camera} mode={viewMode} onModeChange={setViewMode} />
       <MiniMap camera={camera} />
       {prefs.telemetry && (
@@ -744,6 +942,7 @@ export default function PreparednessShell({ initialId = null, initialDay = 0 }: 
       />
 
       {cityMetrics && (
+        <div className="sim-only">
         <HoloPanel
           id="city-dock"
           title="City focus"
@@ -762,8 +961,10 @@ export default function PreparednessShell({ initialId = null, initialDay = 0 }: 
             shifted={false}
           />
         </HoloPanel>
+        </div>
       )}
 
+      <div className="sim-only">
       {countryIso && <CountryCard iso={countryIso} onClose={clearCountry} onFly={flyToCountry} />}
       {building && <BuildingCard b={building} onClose={closeBuilding} />}
       {person && (
@@ -773,11 +974,13 @@ export default function PreparednessShell({ initialId = null, initialDay = 0 }: 
           onFollow={(id) => mapHandleRef.current?.followPerson(id)}
         />
       )}
+      </div>
 
       {settingsOpen && <SettingsPanel onClose={closeSettings} />}
       {helpOpen && <ShortcutsOverlay onClose={closeHelp} />}
 
       {slideoutTab && (
+        <div className="sim-only">
         <HoloPanel
           key={slideoutTab}
           id="slideout"
@@ -953,6 +1156,7 @@ export default function PreparednessShell({ initialId = null, initialDay = 0 }: 
             {slideoutTab === "scenarios" && <ScenarioPicker embedded onPick={handlePickScenario} />}
           </div>
         </HoloPanel>
+        </div>
       )}
 
       <ConsoleStatusBar

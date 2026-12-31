@@ -155,13 +155,14 @@ function NavWidget({ camera, mode, onModeChange }: Props) {
             const a = (i * 30 * Math.PI) / 180;
             const long = i % 3 === 0;
             const r0 = long ? 23.5 : 25.5;
+            const tick = (n: number) => Number(n.toFixed(3));
             return (
               <line
                 key={i}
-                x1={32 + Math.sin(a) * r0}
-                y1={32 - Math.cos(a) * r0}
-                x2={32 + Math.sin(a) * 28}
-                y2={32 - Math.cos(a) * 28}
+                x1={tick(32 + Math.sin(a) * r0)}
+                y1={tick(32 - Math.cos(a) * r0)}
+                x2={tick(32 + Math.sin(a) * 28)}
+                y2={tick(32 - Math.cos(a) * 28)}
                 className="bastion-nav-tick"
               />
             );

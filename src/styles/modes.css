@@ -1,0 +1,553 @@
+/* Two-mode console shell. Simulation keeps the existing mint accent.
+   Satellite switches the accent to blue. Panel positions stay put. */
+
+.bastion-console[data-console-mode="satellite"] {
+  --accent: #6eb6ff;
+  --accent-dim: rgba(110, 182, 255, 0.62);
+  --border: rgba(110, 182, 255, 0.2);
+  --border-strong: rgba(110, 182, 255, 0.46);
+}
+
+.bastion-mode-switch {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 8px;
+  padding: 2px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: rgba(6, 12, 20, 0.88);
+  flex-shrink: 0;
+}
+
+.bastion-mode-switch button {
+  min-height: 26px;
+  min-width: 44px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--accent-dim);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.bastion-mode-switch button.is-on {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--foreground);
+}
+
+.bastion-console.is-mode-fade .sim-only,
+.bastion-console.is-mode-fade .sat-shell {
+  opacity: 0.35;
+  transition: opacity 180ms ease;
+}
+
+.bastion-console .sim-only,
+.bastion-console .sat-shell {
+  transition: opacity 180ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bastion-console.is-mode-fade .sim-only,
+  .bastion-console.is-mode-fade .sat-shell,
+  .bastion-console .sim-only,
+  .bastion-console .sat-shell {
+    transition: none;
+  }
+}
+
+.bastion-console[data-console-mode="satellite"] .sim-only,
+.bastion-console[data-console-mode="simulation"] .sat-shell {
+  display: none !important;
+}
+
+.sat-shell {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 246;
+}
+
+.sat-shell > * {
+  pointer-events: auto;
+}
+
+.sat-rail {
+  position: fixed;
+  left: 10px;
+  top: calc(var(--console-chrome-h, 44px) + 12px);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 92px;
+  padding: 6px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: rgba(6, 12, 20, 0.86);
+}
+
+.sat-rail button,
+.sat-chips button,
+.sat-inspector-open,
+.sat-panel-close {
+  min-height: 44px;
+  min-width: 44px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--foreground);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 11px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.sat-rail button.is-on,
+.sat-chips button.is-on {
+  border-color: var(--border-strong);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent);
+}
+
+.sat-chips {
+  position: fixed;
+  top: 150px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 6px;
+  max-width: min(640px, calc(100vw - 24px));
+  overflow-x: auto;
+  padding: 4px;
+  border-radius: 10px;
+  background: rgba(6, 12, 20, 0.72);
+}
+
+.sat-chips button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  padding: 0 10px;
+  color: var(--accent-dim);
+}
+
+.sat-panel {
+  position: fixed;
+  top: 150px;
+  width: min(280px, calc(100vw - 84px));
+  max-height: min(420px, calc(100dvh - 220px));
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  overflow: hidden;
+  z-index: 4;
+  background: rgba(8, 12, 18, 0.96);
+}
+
+.sat-panel-left {
+  left: 112px;
+}
+
+.sat-panel-right {
+  right: calc(var(--nav-w, 84px) + 12px);
+}
+
+.sat-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sat-panel-head h2 {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.sat-panel-body {
+  padding: 10px;
+  overflow: auto;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.sat-empty,
+.sat-derived,
+.sat-timeline p,
+.sat-furniture {
+  color: var(--foreground);
+}
+
+.sat-empty {
+  margin: 0;
+  color: #d5deea;
+}
+
+.sat-derived {
+  margin: 12px 0 0;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+}
+
+.sat-facts {
+  margin: 10px 0 0;
+  display: grid;
+  gap: 6px;
+}
+
+.sat-facts div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.sat-facts dt {
+  color: var(--accent-dim);
+}
+
+.sat-facts dd {
+  margin: 0;
+}
+
+.sat-layer-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.sat-layer-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.sat-layer-list em {
+  font-style: normal;
+  color: var(--accent-dim);
+}
+
+.sat-timeline {
+  position: fixed;
+  left: calc(50% + 70px);
+  bottom: 96px;
+  transform: translateX(-50%);
+  width: min(640px, calc(100vw - 520px));
+  z-index: 2;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: rgba(6, 12, 20, 0.88);
+  font-size: 13px;
+}
+
+.sat-timeline-empty {
+  height: 28px;
+  display: flex;
+  align-items: center;
+  color: #d5deea;
+}
+
+.sat-timeline p {
+  margin: 4px 0 0;
+  color: var(--accent-dim);
+}
+
+.sat-furniture {
+  position: fixed;
+  left: 12px;
+  bottom: 172px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 220px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: rgba(6, 12, 20, 0.86);
+  font-size: 12px;
+  pointer-events: none;
+}
+
+.sat-north {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  color: var(--accent);
+}
+
+.sat-inspector-open {
+  display: none;
+}
+
+.phone-dock {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .bastion-console .holo-panel {
+    left: 8px !important;
+    right: 8px !important;
+    top: auto !important;
+    bottom: calc(124px + env(safe-area-inset-bottom, 0px)) !important;
+    width: auto !important;
+    max-height: 42dvh;
+    border-radius: 16px 16px 0 0;
+    background: #070d15;
+  }
+
+  .bastion-console .holo-panel:not(.is-collapsed) .holo-panel-fold,
+  .bastion-console .holo-panel:not(.is-collapsed) .holo-panel-body {
+    min-height: 140px;
+  }
+
+  .bastion-console .holo-panel:not(.is-collapsed) .holo-panel-body {
+    max-height: 34dvh;
+  }
+
+  .bastion-console .holo-panel .osiris-layer-rail,
+  .bastion-console .holo-panel .osiris-slideout,
+  .bastion-console .holo-panel .bastion-city-panel {
+    display: flex;
+  }
+
+  .bastion-console .holo-panel {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .bastion-console[data-phone-sheet="layers"] .holo-panel[aria-label="Map layers"],
+  .bastion-console[data-phone-sheet="people"] .holo-panel[aria-label="People"],
+  .bastion-console[data-phone-sheet="legend"] .holo-panel[aria-label="Legend"],
+  .bastion-console[data-phone-sheet="pathogens"] .holo-panel[aria-label="Pathogens"],
+  .bastion-console[data-phone-sheet="map"] .holo-panel[aria-label="View and time"],
+  .bastion-console[data-phone-sheet="regions"] .holo-panel[aria-label="Regions"],
+  .bastion-console[data-phone-sheet="hospitals"] .holo-panel[aria-label="Hospital stress"],
+  .bastion-console[data-phone-sheet="policy"] .holo-panel[aria-label="Policy levers"],
+  .bastion-console[data-phone-sheet="scenarios"] .holo-panel[aria-label="Scenarios"] {
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 560;
+  }
+
+  .bastion-console .bastion-ask {
+    left: 8px;
+    right: 72px;
+    top: calc(var(--console-chrome-h, 52px) + 8px);
+    width: auto;
+    transform: none;
+  }
+
+  .bastion-console .bastion-nav {
+    top: calc(var(--console-chrome-h, 52px) + 8px);
+    right: 6px;
+    transform: scale(0.72);
+    transform-origin: top right;
+  }
+
+  .bastion-console .bastion-minimap {
+    right: 8px;
+    bottom: calc(168px + env(safe-area-inset-bottom, 0px));
+    transform: scale(0.62);
+    transform-origin: bottom right;
+  }
+
+  .bastion-console.phone-sheet-open .bastion-minimap,
+  .bastion-console.phone-sheet-open .sat-furniture {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .ix-now {
+    left: 8px;
+    right: 8px;
+    bottom: calc(62px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .ix-now .ix-name,
+  .ix-now .ix-chips {
+    display: none;
+  }
+
+  .bastion-console .bastion-tabs,
+  .bastion-console .bastion-chrome-center,
+  .mission-name,
+  .bastion-tab-music {
+    display: none;
+  }
+
+  .phone-dock {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 540;
+    gap: 4px;
+    overflow-x: auto;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+    background: rgba(5, 8, 14, 0.94);
+    border-top: 1px solid var(--border);
+  }
+
+  .phone-dock button {
+    flex: 0 0 auto;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--foreground);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .sat-rail {
+    left: 0;
+    right: 0;
+    top: auto;
+    bottom: 0;
+    width: auto;
+    flex-direction: row;
+    justify-content: flex-start;
+    overflow-x: auto;
+    border-radius: 0;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+    z-index: 540;
+  }
+
+  .bastion-console[data-console-mode="satellite"] .bastion-ask {
+    top: calc(var(--console-chrome-h, 52px) + 8px);
+  }
+
+  .sat-chips {
+    top: calc(var(--console-chrome-h, 52px) + 50px);
+    left: 8px;
+    right: 96px;
+    transform: none;
+    max-width: none;
+  }
+
+  .sat-chips button {
+    flex: 0 0 auto;
+    min-width: max-content;
+    font-size: 11px;
+    padding: 0 8px;
+  }
+
+  .bastion-console:has(.sat-shell.is-sheet) .bastion-minimap,
+  .sat-shell.is-sheet .sat-furniture,
+  .sat-shell.is-sheet .sat-timeline {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .sat-panel {
+    left: 8px;
+    right: 8px;
+    top: auto;
+    bottom: calc(124px + env(safe-area-inset-bottom, 0px));
+    width: auto;
+    max-height: 42dvh;
+    z-index: 560;
+    background: #070d15;
+  }
+
+  .sat-panel-left,
+  .sat-panel-right {
+    left: 8px;
+    right: 8px;
+  }
+
+  .sat-timeline {
+    left: 8px;
+    right: 118px;
+    width: auto;
+    bottom: calc(124px + env(safe-area-inset-bottom, 0px));
+    transform: none;
+  }
+
+  .sat-shell.is-phone .sat-timeline {
+    height: 36px;
+    overflow: hidden;
+    padding: 6px 10px;
+  }
+
+  .sat-shell.is-phone .sat-timeline p {
+    display: none;
+  }
+
+  .sat-furniture {
+    left: 8px;
+    bottom: calc(248px + env(safe-area-inset-bottom, 0px));
+    max-width: min(168px, calc(100vw - 140px));
+  }
+
+  .sat-inspector-open {
+    display: inline-flex;
+    align-items: center;
+    position: fixed;
+    left: 8px;
+    top: calc(var(--console-chrome-h, 52px) + 102px);
+    padding: 0 10px;
+    border: 1px solid var(--border);
+    background: rgba(6, 12, 20, 0.9);
+  }
+
+  .bastion-mode-switch {
+    margin-left: 4px;
+  }
+
+  .bastion-mode-switch button {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 6px;
+    font-size: 10px;
+    letter-spacing: 0.04em;
+  }
+
+  .stellar-console-header {
+    flex-wrap: nowrap;
+    height: auto;
+    min-height: 52px;
+    gap: 6px;
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  .bastion-chrome-left {
+    min-width: 0;
+    align-items: center;
+  }
+}
+
+@media (max-width: 360px) {
+  .mission-clock {
+    padding: 0 6px;
+  }
+
+  .mission-clock-t {
+    display: none;
+  }
+
+  .bastion-mode-switch button {
+    padding: 0 4px;
+    letter-spacing: 0.02em;
+    font-size: 9px;
+  }
+}
