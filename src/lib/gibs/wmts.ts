@@ -16,7 +16,7 @@ export type GibsLayer = {
   template: string;
 };
 
-const LAYER_ID = /^[A-Za-z0-9_]+$/;
+const LAYER_ID = /^[A-Za-z0-9_-]+$/;
 
 function tagText(block: string, tag: string): string | null {
   const re = new RegExp(`<(?:[\\w]+:)?${tag}(?:\\s[^>]*)?>([^<]*)</(?:[\\w]+:)?${tag}>`);

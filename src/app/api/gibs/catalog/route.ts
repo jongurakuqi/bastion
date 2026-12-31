@@ -2,6 +2,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import { currentSession } from "@/server/http";
+import { latestRadarScene } from "@/server/gibs/radar";
 import { buildCatalog } from "@/server/gibs/upstream";
 
 const CATALOG_FILE = path.join(process.cwd(), ".data", "gibs-catalog.json");
@@ -31,8 +32,10 @@ export async function GET() {
   try {
     const catalog = await buildCatalog();
     await remember(catalog);
+    const radar = await latestRadarScene();
     return Response.json({
       ...catalog,
+      radar,
       attribution: "Imagery: NASA GIBS / EOSDIS",
       sourceUrl: "https://nasa-gibs.github.io/gibs-api-docs/",
       note: "Near-live daily composites. Not a prediction and not medical guidance.",
@@ -40,8 +43,10 @@ export async function GET() {
   } catch {
     const cached = await lastCatalog();
     if (!cached) return Response.json({ error: "The imagery catalogue is unavailable." }, { status: 502 });
+    const radar = await latestRadarScene().catch(() => null);
     return Response.json({
       ...cached,
+      radar,
       attribution: "Imagery: NASA GIBS / EOSDIS",
       sourceUrl: "https://nasa-gibs.github.io/gibs-api-docs/",
       note: "Near-live daily composites. Not a prediction and not medical guidance.",

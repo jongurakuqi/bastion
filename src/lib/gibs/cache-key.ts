@@ -1,6 +1,6 @@
 /** Disk cache key and lifetime for one GIBS tile. */
 
-const SAFE = /^[A-Za-z0-9_]+$/;
+const SAFE = /^[A-Za-z0-9_-]+$/;
 const DATE = /^(?:\d{4}-\d{2}-\d{2}|default)$/;
 
 export function tileCacheKey(layer: string, date: string, z: number, x: number, y: number): string {
