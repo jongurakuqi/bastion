@@ -1,0 +1,208 @@
+{
+ "label": "DEMO DATA. Street people are a synthetic sample placed by the product on real OpenStreetMap routes. No real person is represented.",
+ "tool": "tools/prompt-23/npc (npc-inventory)",
+ "writtenAt": "2026-12-30T10:23:02.282Z",
+ "systems": [
+  {
+   "id": "hologram-street-people",
+   "what": "CityCrowd: the people drawn on real streets at street level (the ones a player sees).",
+   "files": [
+    {
+     "file": "src/lib/hologram/city-engine.ts",
+     "lines": 1013,
+     "importedBy": [
+      "src/components/preparedness/BuildingCard.tsx",
+      "src/components/preparedness/HologramCityLayer.ts",
+      "src/components/preparedness/PersonCard.tsx",
+      "src/components/preparedness/PreparednessMap.tsx",
+      "src/components/preparedness/PreparednessShell.tsx"
+     ],
+     "unseededSources": []
+    },
+    {
+     "file": "src/lib/hologram/people.ts",
+     "lines": 212,
+     "importedBy": [
+      "src/lib/hologram/city-engine.ts"
+     ],
+     "unseededSources": []
+    },
+    {
+     "file": "src/lib/hologram/patterns.ts",
+     "lines": 125,
+     "importedBy": [
+      "src/lib/hologram/city-engine.ts",
+      "src/lib/preparedness/street-crowd.ts"
+     ],
+     "unseededSources": []
+    },
+    {
+     "file": "src/components/preparedness/HologramCityLayer.ts",
+     "lines": 1988,
+     "importedBy": [
+      "src/components/preparedness/PreparednessMap.tsx",
+      "src/components/preparedness/RenderHud.ts",
+      "src/components/preparedness/StreetCrowdLayer.ts"
+     ],
+     "unseededSources": [
+      {
+       "line": 883,
+       "text": "if (this.template || performance.now() - this.templateTried < 4000) return;"
+      },
+      {
+       "line": 884,
+       "text": "this.templateTried = performance.now();"
+      },
+      {
+       "line": 1111,
+       "text": "const now = performance.now();"
+      },
+      {
+       "line": 1475,
+       "text": "const now = performance.now();"
+      },
+      {
+       "line": 1603,
+       "text": "const now = performance.now();"
+      },
+      {
+       "line": 1970,
+       "text": "this.frameMs = performance.now() - now;"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "flat-map-sidewalk-dots",
+   "what": "StreetCrowd: dots on a synthetic street grid of the flat map, faded out before street level.",
+   "files": [
+    {
+     "file": "src/lib/preparedness/street-crowd.ts",
+     "lines": 627,
+     "importedBy": [
+      "src/components/preparedness/CityDetailPanel.tsx",
+      "src/components/preparedness/StreetCrowdLayer.ts"
+     ],
+     "unseededSources": [
+      {
+       "line": 576,
+       "text": "if (hit && Math.random() < pCatch) {"
+      },
+      {
+       "line": 587,
+       "text": "if (this.infected[i] && Math.random() < pClear) {"
+      }
+     ]
+    },
+    {
+     "file": "src/components/preparedness/StreetCrowdLayer.ts",
+     "lines": 333,
+     "importedBy": [
+      "src/components/preparedness/PreparednessMap.tsx"
+     ],
+     "unseededSources": [
+      {
+       "line": 106,
+       "text": "this.crowd.step(performance.now());"
+      },
+      {
+       "line": 218,
+       "text": "if (this.crowd.hasCity()) this.crowd.step(performance.now());"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "needs-agents",
+   "what": "Needs-driven utility agents behind the People panel. Not placed on any street.",
+   "files": [
+    {
+     "file": "src/lib/agents/model.ts",
+     "lines": 471,
+     "importedBy": [
+      "src/components/preparedness/PeoplePanel.tsx",
+      "src/lib/agents/utility.ts"
+     ],
+     "unseededSources": []
+    },
+    {
+     "file": "src/lib/agents/utility.ts",
+     "lines": 408,
+     "importedBy": [
+      "src/components/preparedness/PeoplePanel.tsx"
+     ],
+     "unseededSources": []
+    },
+    {
+     "file": "src/lib/agents/world.ts",
+     "lines": 146,
+     "importedBy": [
+      "src/components/preparedness/PeoplePanel.tsx",
+      "src/lib/agents/links.ts",
+      "src/lib/agents/utility.ts"
+     ],
+     "unseededSources": []
+    },
+    {
+     "file": "src/lib/agents/links.ts",
+     "lines": 177,
+     "importedBy": [
+      "src/components/preparedness/PeoplePanel.tsx"
+     ],
+     "unseededSources": []
+    }
+   ]
+  }
+ ],
+ "hologramStreetPeople": {
+  "roles": [
+   "office",
+   "shop",
+   "student",
+   "teacher",
+   "nurse",
+   "retiree",
+   "child",
+   "night",
+   "delivery",
+   "driver"
+  ],
+  "behaviourBranchesDrawn": 8,
+  "behaviourSentences": 12,
+  "decidedAt": "src/lib/hologram/people.ts (poseAtHour)",
+  "dayPatternTable": {
+   "patterns": 1000,
+   "usedFor": [
+    "city-engine.ts:332 pat: Uint16Array;",
+    "city-engine.ts:422 pat: new Uint16Array(n),",
+    "city-engine.ts:443 t.pat[i] = (seed + i * 17) % PATTERN_COUNT;",
+    "city-engine.ts:824 pattern: describePattern(t.pat[i]!),"
+   ]
+  },
+  "deadPolicyCode": {
+   "mobilityFactor": [],
+   "streetShare": []
+  }
+ },
+ "flatMapDots": {
+  "cap": 10000,
+  "munichHeadcount": 10000,
+  "stepKindsInTable": {
+   "meet": 1663,
+   "linger": 730,
+   "destination": 792,
+   "homeward": 1000,
+   "home": 1000
+  }
+ },
+ "runSeedReaders": [
+  "src/lib/hologram/city-engine.ts:427 seed: mesh.x * 7919 + mesh.y * 104729,"
+ ],
+ "panelSentences": [
+  "BuildingCard.tsx:75 <p className=\"cc-note\">Each person follows one of 1,000 day patterns: who they stop for, and how many hours they stay home.</p>",
+  "CityDetailPanel.tsx:133 return `${name} is ${people} people. ${drawn} are on the map, split across its neighborhoods by size, so each person stands for ${scale}. They walk one of 1,000",
+  "city-engine.ts:113 return \"A share of residents stays on the street at every hour. The rest are home at night, and walk to work or school in the morning.\";"
+ ]
+}
