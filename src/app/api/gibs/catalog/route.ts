@@ -24,8 +24,10 @@ async function lastCatalog(): Promise<CatalogBody | null> {
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const session = await currentSession();
-  if (!session) return Response.json({ error: "Sign in to load imagery." }, { status: 401 });
+  if (process.env.NODE_ENV === "production") {
+    const session = await currentSession();
+    if (!session) return Response.json({ error: "Sign in to load imagery." }, { status: 401 });
+  }
   try {
     const catalog = await buildCatalog();
     await remember(catalog);

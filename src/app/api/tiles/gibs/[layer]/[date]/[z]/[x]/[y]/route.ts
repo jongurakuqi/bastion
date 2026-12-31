@@ -10,12 +10,12 @@ export async function GET(
   context: { params: Promise<{ layer: string; date: string; z: string; x: string; y: string }> },
 ) {
   const session = await currentSession();
-  if (!session) {
+  if (!session && process.env.NODE_ENV === "production") {
     noteReject();
     return Response.json({ error: "Sign in to load imagery." }, { status: 401 });
   }
   const ctx = await requestContext();
-  const client = ctx.ip || ctx.deviceId || session.user_id;
+  const client = ctx.ip || ctx.deviceId || session?.user_id || "local";
   if (!allowClient(client)) {
     noteReject();
     return Response.json({ error: "Too many tile requests." }, { status: 429 });

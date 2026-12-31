@@ -14,8 +14,9 @@ type Search = { s?: string; day?: string; mode?: string };
 export const dynamic = "force-dynamic";
 
 export default async function ConsolePage({ searchParams }: { searchParams: Promise<Search> }) {
-  await requireSignedIn();
   const sp = await searchParams;
+  const localSatellite = process.env.NODE_ENV !== "production" && sp.mode === "satellite";
+  if (!localSatellite) await requireSignedIn();
   const parsed = Number.parseInt(sp.day ?? "0", 10);
   const initialDay = Number.isFinite(parsed) && parsed > 0 ? Math.min(parsed, 3650) : 0;
   return (
