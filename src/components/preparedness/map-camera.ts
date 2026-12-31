@@ -162,11 +162,21 @@ export class MapCamera {
   private pendingZoom = 0;
   private pendingPanX = 0;
   private pendingPanY = 0;
-  private anchorPx: [number, number] | null = null;
 
   private pointers = new Map<number, { x: number; y: number }>();
   private pinchDist = 0;
   private drag: { id: number; x: number; y: number; button: number; samples: { t: number; x: number; y: number }[] } | null = null;
+  private captured = new Set<number>();
+  private anchorClient: [number, number] | null = null;
+  private pendingHold: { lng: number; lat: number; x: number; y: number } | null = null;
+  private lastCameraChangeAt = 0;
+  private lastZoomIntentAt = 0;
+  private lastZoomIntentDir = 0;
+  private recoveries = 0;
+  private events = 0;
+  private watchdog = 0;
+  private attachedListeners = 0;
+  private lockSince = 0;
 
   /** Set by the owner when the first click of a double-click already acted on a marker. */
   clickConsumedAt = 0;
@@ -252,6 +262,8 @@ export class MapCamera {
     this.map.setMinZoom(0);
     this.map.setMaxZoom(22);
     this.map.setMaxPitch(this.rig.flat ? 0 : MAX_PITCH);
+    const minReading = this.toReading(this.minNorm, this.rig.state.lat);
+    this.rig.setZoomLimits(minReading, MAX_ZOOM);
   }
 
   /** Jumps to the whole-globe view. */
@@ -348,23 +360,37 @@ export class MapCamera {
     container.addEventListener("pointermove", this.onPointerMove);
     container.addEventListener("pointerup", this.onPointerUp);
     container.addEventListener("pointercancel", this.onPointerUp);
+    container.addEventListener("lostpointercapture", this.onLostCapture);
     container.addEventListener("contextmenu", this.onContext);
+    this.attachedListeners += 7;
     this.disposers.push(() => {
       container.removeEventListener("wheel", this.onWheel, { capture: true });
       container.removeEventListener("pointerdown", this.onPointerDown);
       container.removeEventListener("pointermove", this.onPointerMove);
       container.removeEventListener("pointerup", this.onPointerUp);
       container.removeEventListener("pointercancel", this.onPointerUp);
+      container.removeEventListener("lostpointercapture", this.onLostCapture);
       container.removeEventListener("contextmenu", this.onContext);
+      this.attachedListeners -= 7;
     });
 
     window.addEventListener("keydown", this.onKeyDown);
     window.addEventListener("keyup", this.onKeyUp);
     window.addEventListener("blur", this.onBlur);
+    window.addEventListener("resize", this.onViewport);
+    document.addEventListener("visibilitychange", this.onVisibility);
+    document.addEventListener("fullscreenchange", this.onViewport);
+    window.visualViewport?.addEventListener("resize", this.onViewport);
+    this.attachedListeners += 7;
     this.disposers.push(() => {
       window.removeEventListener("keydown", this.onKeyDown);
       window.removeEventListener("keyup", this.onKeyUp);
       window.removeEventListener("blur", this.onBlur);
+      window.removeEventListener("resize", this.onViewport);
+      document.removeEventListener("visibilitychange", this.onVisibility);
+      document.removeEventListener("fullscreenchange", this.onViewport);
+      window.visualViewport?.removeEventListener("resize", this.onViewport);
+      this.attachedListeners -= 7;
     });
 
     m.on("dblclick", this.onDoubleClick);
@@ -374,16 +400,48 @@ export class MapCamera {
     const onLost = (e: Event) => {
       e.preventDefault();
     };
+    const onRestored = () => {
+      this.map.resize();
+      this.push();
+    };
     canvas.addEventListener("webglcontextlost", onLost);
-    this.disposers.push(() => canvas.removeEventListener("webglcontextlost", onLost));
+    canvas.addEventListener("webglcontextrestored", onRestored);
+    this.attachedListeners += 2;
+    this.disposers.push(() => {
+      canvas.removeEventListener("webglcontextlost", onLost);
+      canvas.removeEventListener("webglcontextrestored", onRestored);
+      this.attachedListeners -= 2;
+    });
+
+    this.watchdog = window.setInterval(this.onWatch, 250);
+    this.disposers.push(() => {
+      window.clearInterval(this.watchdog);
+      this.watchdog = 0;
+    });
+    this.lastCameraChangeAt = performance.now();
   }
 
   dispose() {
+    this.releaseInput();
     for (const d of this.disposers) d();
     this.disposers = [];
     this.listeners.clear();
     if (this.raf) cancelAnimationFrame(this.raf);
     this.raf = 0;
+    this.attachedListeners = 0;
+  }
+
+  /** Listener count owned by this controller. Used by the camera lab. */
+  get listenerCount(): number {
+    return this.attachedListeners;
+  }
+
+  get recoveryCount(): number {
+    return this.recoveries;
+  }
+
+  get eventCount(): number {
+    return this.events;
   }
 
   // ---------------------------------------------------------------------- input
@@ -393,7 +451,12 @@ export class MapCamera {
   };
 
   private onWheel = (e: WheelEvent) => {
+    // The map surface owns the wheel. A passive listener, or a missing preventDefault,
+    // lets the page zoom and fight the camera.
+    e.preventDefault();
+    e.stopImmediatePropagation();
     if (e.altKey || e.metaKey) return;
+    this.events += 1;
     const legacy = (e as WheelEvent & { wheelDeltaY?: number }).wheelDeltaY;
     const n = notchesFromWheel({
       deltaX: e.deltaX,
@@ -403,17 +466,15 @@ export class MapCamera {
       wheelDeltaY: legacy,
     });
     if (!n.pan && n.notches === 0) return;
-    e.preventDefault();
-    e.stopImmediatePropagation();
     this.rig.stop();
     this.vel.x = this.vel.y = this.vel.b = this.vel.p = this.vel.z = 0;
-    const box = this.map.getCanvas().getBoundingClientRect();
-    this.anchorPx = [e.clientX - box.left, e.clientY - box.top];
+    this.anchorClient = [e.clientX, e.clientY];
     if (n.pan) {
       this.pendingPanX += e.deltaX;
       this.pendingPanY += e.deltaY;
     } else {
       this.pendingZoom += n.notches;
+      this.noteZoomIntent(n.notches);
     }
     this.kick();
   };
@@ -440,9 +501,11 @@ export class MapCamera {
     };
     try {
       (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+      this.captured.add(e.pointerId);
     } catch {
       /* the drag still tracks pointermove */
     }
+    this.lockSince = performance.now();
   };
 
   private onPointerMove = (e: PointerEvent) => {
@@ -483,9 +546,16 @@ export class MapCamera {
     this.push();
   };
 
+  private onLostCapture = (e: PointerEvent) => {
+    this.captured.delete(e.pointerId);
+    this.onPointerUp(e);
+  };
+
   private onPointerUp = (e: PointerEvent) => {
     const d = this.drag;
     this.pointers.delete(e.pointerId);
+    this.captured.delete(e.pointerId);
+    if (this.pointers.size === 0) this.lockSince = 0;
     if (this.pointers.size < 2) this.pinchDist = 0;
     if (!d || d.id !== e.pointerId) return;
     this.drag = null;
@@ -570,6 +640,18 @@ export class MapCamera {
     if (document.body.dataset.modal) return;
     if (typing(e.target) || e.ctrlKey || e.metaKey || e.altKey) return;
     const k = e.key;
+    const zoomIn = k === "+" || k === "=" || e.code === "NumpadAdd";
+    const zoomOut = k === "-" || k === "_" || e.code === "NumpadSubtract";
+    if (zoomIn || zoomOut) {
+      e.preventDefault();
+      this.events += 1;
+      this.noteZoomIntent(zoomIn ? 1 : -1);
+      if (e.repeat) {
+        this.zoomHeld = zoomIn ? 1 : -1;
+        this.kick();
+      } else this.zoomBy(zoomIn ? 3.2 : -3.2);
+      return;
+    }
     switch (k) {
       case "ArrowLeft":
       case "ArrowRight":
@@ -581,37 +663,24 @@ export class MapCamera {
         this.stop();
         this.kick();
         return;
-      case "+":
-      case "=":
-        e.preventDefault();
-        if (e.repeat) {
-          this.zoomHeld = 1;
-          this.kick();
-        } else this.zoomBy(3.2);
-        return;
-      case "-":
-      case "_":
-        e.preventDefault();
-        if (e.repeat) {
-          this.zoomHeld = -1;
-          this.kick();
-        } else this.zoomBy(-3.2);
-        return;
       case "n":
       case "N":
         this.northUp();
         return;
       case "h":
       case "H":
-        this.home();
+      case "Home":
+      case "0":
+        this.resetView();
         return;
       case "f":
       case "F":
-        this.nextHotspot();
+        void this.toggleFullscreen();
         return;
       case "`":
         return;
       case "Escape":
+        this.releaseInput();
         this.onDeselect();
         return;
       default:
@@ -621,15 +690,89 @@ export class MapCamera {
   private onKeyUp = (e: KeyboardEvent) => {
     this.keys.delete(e.key);
     this.shift = e.shiftKey;
-    if (e.key === "+" || e.key === "=" || e.key === "-" || e.key === "_") this.zoomHeld = 0;
+    if (e.key === "+" || e.key === "=" || e.key === "-" || e.key === "_" || e.code === "NumpadAdd" || e.code === "NumpadSubtract") {
+      this.zoomHeld = 0;
+    }
   };
 
   private onBlur = () => {
+    this.releaseInput();
+  };
+
+  private onVisibility = () => {
+    this.releaseInput();
+    if (!document.hidden) {
+      this.onViewport();
+      this.kick();
+    }
+  };
+
+  private onViewport = () => {
+    try {
+      this.map.resize();
+    } catch {
+      /* the map may still be settling */
+    }
+    this.applyLimits();
+    this.push();
+  };
+
+  /** Clear held keys, pointers and capture. Does not move the camera. */
+  private releaseInput() {
     this.keys.clear();
     this.zoomHeld = 0;
+    this.shift = false;
+    const box = this.map.getCanvasContainer();
+    for (const id of this.captured) {
+      try {
+        if (box.hasPointerCapture(id)) box.releasePointerCapture(id);
+      } catch {
+        /* already released */
+      }
+    }
+    this.captured.clear();
     this.pointers.clear();
     this.drag = null;
+    this.pinchDist = 0;
+    this.lockSince = 0;
+    this.map.getCanvas().style.cursor = "grab";
+  }
+
+  private noteZoomIntent(dir: number) {
+    this.lastZoomIntentAt = performance.now();
+    this.lastZoomIntentDir = dir === 0 ? this.lastZoomIntentDir : Math.sign(dir);
+  }
+
+  private onWatch = () => {
+    const now = performance.now();
+    if (this.lockSince && now - this.lockSince > 500 && this.pointers.size === 0) {
+      this.releaseInput();
+    }
+    if (this.pointers.size > 0 && this.lockSince && now - this.lockSince > 500) {
+      // A held drag is user input, not a lock. Refresh the stamp so a live drag is kept.
+      this.lockSince = now;
+    }
+    const zooming = this.lastZoomIntentAt > 0 && now - this.lastZoomIntentAt < 400;
+    if (!zooming) return;
+    if (now - this.lastCameraChangeAt < 2000) return;
+    const z = this.view.zoom;
+    const wantsOut = this.lastZoomIntentDir < 0 && z > this.view.minZoom + 0.05;
+    const wantsIn = this.lastZoomIntentDir > 0 && z < this.view.maxZoom - 0.05;
+    if (!wantsOut && !wantsIn) return;
+    this.recover();
   };
+
+  /** Clear controller input state. The scenario and the camera pose stay put. */
+  recover() {
+    this.releaseInput();
+    this.stop();
+    this.rig.stop();
+    this.pushing = false;
+    this.recoveries += 1;
+    this.lastCameraChangeAt = performance.now();
+    this.onNotice("View reset");
+    this.push();
+  }
 
   private kick() {
     if (this.raf) return;
@@ -639,6 +782,16 @@ export class MapCamera {
 
   /** One frame: apply the summed wheel, then keys, flight and inertia. */
   private tick = (now: number) => {
+    this.raf = 0;
+    try {
+      this.step(now);
+    } catch {
+      this.pushing = false;
+      this.raf = requestAnimationFrame(this.tick);
+    }
+  };
+
+  private step(now: number) {
     const dt = Math.min(0.05, (now - this.lastFrame) / 1000);
     this.lastFrame = now;
     let dirty = false;
@@ -647,12 +800,22 @@ export class MapCamera {
       const h = this.height();
       if (this.pendingZoom !== 0) {
         let anchor: { lng: number; lat: number } | null = null;
-        if (this.anchorPx) {
-          const ll = this.map.unproject(this.anchorPx);
-          anchor = { lng: ll.lng, lat: ll.lat };
+        if (this.anchorClient) {
+          const box = this.map.getCanvas().getBoundingClientRect();
+          const ll = this.map.unproject([this.anchorClient[0] - box.left, this.anchorClient[1] - box.top]);
+          if (Number.isFinite(ll.lng) && Number.isFinite(ll.lat)) anchor = { lng: ll.lng, lat: ll.lat };
         }
         this.rig.zoomBy(this.pendingZoom, anchor, h);
         this.pendingZoom = 0;
+        if (anchor && this.anchorClient) {
+          const box = this.map.getCanvas().getBoundingClientRect();
+          this.pendingHold = {
+            lng: anchor.lng,
+            lat: anchor.lat,
+            x: this.anchorClient[0] - box.left,
+            y: this.anchorClient[1] - box.top,
+          };
+        }
       }
       if (this.pendingPanX !== 0 || this.pendingPanY !== 0) {
         this.rig.panBy(this.pendingPanX, this.pendingPanY, h);
@@ -692,8 +855,15 @@ export class MapCamera {
       dirty = true;
     }
 
-    if (dirty) this.push();
-    else this.emit();
+    if (dirty) {
+      const before = this.poseKey();
+      this.push();
+      if (this.pendingHold) {
+        this.holdAnchor(this.pendingHold);
+        this.pendingHold = null;
+      }
+      if (this.poseKey() !== before) this.lastCameraChangeAt = now;
+    } else this.emit();
 
     const moving =
       this.rig.flying ||
@@ -706,7 +876,7 @@ export class MapCamera {
       this.raf = 0;
       v.x = v.y = v.b = v.p = v.z = 0;
     }
-  };
+  }
 
   /** Write the rig into MapLibre. MapLibre may clamp; the rig then adopts that. */
   private push() {
@@ -714,7 +884,16 @@ export class MapCamera {
     this.pushing = true;
     const s = this.rig.state;
     const h = this.height();
+    if (![s.lng, s.lat, s.altitude, s.heading, s.pitch, h].every(Number.isFinite)) {
+      this.rig.adopt(this.rig.state);
+      this.pushing = false;
+      return;
+    }
     const zoom = zoomFor(s.altitude, s.lat, s.pitch, h);
+    if (!Number.isFinite(zoom)) {
+      this.pushing = false;
+      return;
+    }
     try {
       const planes = (this.map as unknown as {
         transform?: { overrideNearFarZ?: (n: number, f: number) => void; clearNearFarZOverride?: () => void };
@@ -750,8 +929,9 @@ export class MapCamera {
       this.rig.adopt(next);
     } catch {
       /* the map can throw while the first frame is still settling */
+    } finally {
+      this.pushing = false;
     }
-    this.pushing = false;
     this.emit();
   }
 
@@ -773,13 +953,40 @@ export class MapCamera {
    */
   zoomBy(delta: number, anchor?: { x: number; y: number } | null) {
     this.stop();
+    this.noteZoomIntent(delta);
     let ll: { lng: number; lat: number } | null = null;
     if (anchor) {
       const p = this.map.unproject([anchor.x, anchor.y]);
-      ll = { lng: p.lng, lat: p.lat };
+      if (Number.isFinite(p.lng) && Number.isFinite(p.lat)) ll = { lng: p.lng, lat: p.lat };
     }
+    const before = this.poseKey();
     this.rig.zoomBy(delta, ll, this.height());
     this.push();
+    if (ll && anchor) this.holdAnchor({ lng: ll.lng, lat: ll.lat, x: anchor.x, y: anchor.y });
+    if (this.poseKey() !== before) this.lastCameraChangeAt = performance.now();
+  }
+
+  /** Nudge the centre until the anchored ground point is back under the cursor. */
+  private holdAnchor(hold: { lng: number; lat: number; x: number; y: number }) {
+    for (let i = 0; i < 12; i++) {
+      let p: { x: number; y: number };
+      try {
+        p = this.map.project([hold.lng, hold.lat]);
+      } catch {
+        return;
+      }
+      const dx = p.x - hold.x;
+      const dy = p.y - hold.y;
+      if (!Number.isFinite(dx) || !Number.isFinite(dy)) return;
+      if (Math.hypot(dx, dy) <= 0.15) return;
+      this.rig.panBy(dx, dy, this.height(), false);
+      this.push();
+    }
+  }
+
+  private poseKey(): string {
+    const s = this.rig.state;
+    return `${s.lng}|${s.lat}|${s.altitude}|${s.heading}|${s.pitch}`;
   }
 
   panBy(dx: number, dy: number) {
@@ -809,7 +1016,33 @@ export class MapCamera {
   flyTo(target: { lng: number; lat: number; heading?: number; pitch?: number }, altitude: number, duration: number) {
     this.stop();
     this.rig.flyTo(target, altitude, duration, performance.now());
-    this.kick();
+    if (duration <= 0) this.push();
+    else this.kick();
+  }
+
+  /** Whole-globe view. Clears input locks first. */
+  resetView() {
+    this.releaseInput();
+    this.home();
+  }
+
+  /** Fullscreen API on the map container. Reports when the browser blocks it. */
+  async toggleFullscreen() {
+    const el = this.map.getContainer();
+    try {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+      } else if (el.requestFullscreen) {
+        await el.requestFullscreen();
+      } else {
+        this.onNotice("Full screen is blocked in this browser.");
+        return;
+      }
+    } catch {
+      this.onNotice("Full screen is blocked in this browser.");
+      return;
+    }
+    this.onViewport();
   }
 
   /** Drop tilt and heading. Used when the user switches to the flat map. */

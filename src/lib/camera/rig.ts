@@ -75,9 +75,11 @@ export function notchesFromWheel(e: {
 }): { notches: number; pan: boolean } {
   const dy = e.deltaY;
   const dx = e.deltaX;
-  if (e.ctrlKey) return { notches: -dy / 40, pan: false };
-  if (e.deltaMode === 1) return { notches: -dy * 0.8, pan: false };
-  if (e.deltaMode === 2) return { notches: -dy * 1.6, pan: false };
+  if (!Number.isFinite(dx) || !Number.isFinite(dy)) return { notches: 0, pan: false };
+  const cap = (n: number) => Math.max(-8, Math.min(8, n));
+  if (e.ctrlKey) return { notches: cap(-dy / 40), pan: false };
+  if (e.deltaMode === 1) return { notches: cap(-dy * 0.8), pan: false };
+  if (e.deltaMode === 2) return { notches: cap(-dy * 1.6), pan: false };
   const legacy = e.wheelDeltaY;
   const mouse =
     dx === 0 &&
@@ -87,7 +89,7 @@ export function notchesFromWheel(e: {
       (Math.abs(dy) >= 100 && (Math.abs(dy) % 100 < 0.01 || Math.abs(dy) % 120 < 0.01)));
   if (mouse) {
     const mag = Math.abs(dy) >= 100 ? Math.max(1, Math.round(Math.abs(dy) / 120)) : 1;
-    return { notches: -Math.sign(dy) * mag, pan: false };
+    return { notches: cap(-Math.sign(dy) * mag), pan: false };
   }
   if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) return { notches: 0, pan: true };
   return { notches: 0, pan: false };
@@ -200,6 +202,10 @@ export class CameraRig {
   state: CameraState;
   /** Viewport height in pixels. Zoom is derived from altitude with this. */
   height: number;
+  /** Closest allowed zoom. Altitude is raised if a write would pass it. */
+  zoomMax = 22;
+  /** Farthest allowed zoom. Altitude is lowered if a write would pass it. */
+  zoomMin = 0;
   /** Flat map: pitch stays 0. */
   flat = false;
   /** Set when the user tilts. Null means pitch follows altitude. */
@@ -211,6 +217,7 @@ export class CameraRig {
   private flight: Flight | null = null;
   private inertia: Inertia | null = null;
   private now = 0;
+  private lastGood: CameraState;
 
   constructor(seed: Partial<CameraState> = {}, height = 800) {
     this.height = height;
@@ -224,6 +231,48 @@ export class CameraRig {
     this.bands.update(this.state.altitude);
     this.band = this.bands.band;
     this.refreshBand();
+    this.lastGood = { ...this.state };
+  }
+
+  /** Keep zoom inside the declared range. min must stay below max. */
+  setZoomLimits(minZoom: number, maxZoom: number) {
+    const lo = Number.isFinite(minZoom) ? minZoom : 0;
+    const hi = Number.isFinite(maxZoom) ? maxZoom : lo + 1;
+    this.zoomMin = Math.min(lo, hi - 0.05);
+    this.zoomMax = Math.max(hi, this.zoomMin + 0.05);
+    this.clampAltitude();
+    this.guard();
+  }
+
+  private clampAltitude() {
+    const h = Math.max(1, this.height);
+    const lat = this.state.lat;
+    const pitch = this.state.pitch;
+    const closest = altitudeFor(this.zoomMax, lat, pitch, h);
+    const farthest = altitudeFor(this.zoomMin, lat, pitch, h);
+    const lo = Math.max(MIN_ALT, Math.min(closest, farthest));
+    const hi = Math.min(MAX_ALT, Math.max(closest, farthest));
+    if (!(lo < hi)) {
+      this.state.altitude = clamp(this.state.altitude, MIN_ALT, MAX_ALT);
+      return;
+    }
+    this.state.altitude = clamp(this.state.altitude, lo, hi);
+  }
+
+  private guard() {
+    const s = this.state;
+    const ok = [s.lng, s.lat, s.altitude, s.heading, s.pitch].every(Number.isFinite);
+    if (!ok) {
+      this.state = { ...this.lastGood };
+      if (process.env.NODE_ENV !== "production") {
+        console.warn("Camera restored the last finite state.");
+      }
+      return;
+    }
+    this.state.lat = clamp(s.lat, -85, 85);
+    this.state.altitude = clamp(s.altitude, MIN_ALT, MAX_ALT);
+    this.state.pitch = clamp(s.pitch, 0, PITCH_MAX);
+    this.lastGood = { ...this.state };
   }
 
   /** Replace state after MapLibre clamps a jump. Does not start a flight. */
@@ -235,6 +284,8 @@ export class CameraRig {
       heading: next.heading,
       pitch: clamp(next.pitch, 0, PITCH_MAX),
     };
+    this.clampAltitude();
+    this.guard();
     this.refreshBand();
   }
 
@@ -258,11 +309,13 @@ export class CameraRig {
     const before = zoomFor(this.state.altitude, this.state.lat, this.state.pitch, height);
     this.state.altitude = stepAltitude(this.state.altitude, NOTCH ** delta);
     this.applyPitch();
+    this.clampAltitude();
     if (anchor) {
       const after = zoomFor(this.state.altitude, this.state.lat, this.state.pitch, height);
       const scale = 2 ** (after - before);
       if (Number.isFinite(scale) && scale > 0 && Math.abs(scale - 1) > 1e-9) this.keepAnchor(anchor, scale);
     }
+    this.guard();
     this.refreshBand();
   }
 
@@ -284,6 +337,7 @@ export class CameraRig {
     const y = mercY(this.state.lat) + south / world;
     this.state.lng = lngFromMerc(x);
     this.state.lat = clamp(latFromMerc(y), -85, 85);
+    this.guard();
   }
 
   /** Degrees. Sets the user's pitch override. */
@@ -292,10 +346,13 @@ export class CameraRig {
     this.state.heading = wrapDeg(this.state.heading + dHeading);
     if (this.flat) {
       this.state.pitch = 0;
+      this.guard();
       return;
     }
     this.pitchUser = clamp((this.pitchUser ?? this.state.pitch) + dPitch, 0, PITCH_MAX);
     this.applyPitch();
+    this.clampAltitude();
+    this.guard();
   }
 
   /**
@@ -316,6 +373,8 @@ export class CameraRig {
       this.state = to;
       this.applyPitch();
       if (target.pitch !== undefined) this.state.pitch = to.pitch;
+      this.clampAltitude();
+      this.guard();
       this.refreshBand();
       return;
     }
@@ -339,6 +398,8 @@ export class CameraRig {
     this.stop();
     this.state.altitude = clamp(altitude, MIN_ALT, MAX_ALT);
     this.applyPitch();
+    this.clampAltitude();
+    this.guard();
     this.refreshBand();
   }
 
@@ -362,6 +423,8 @@ export class CameraRig {
       };
       this.state.altitude = clamp(this.state.altitude, MIN_ALT, MAX_ALT);
       this.state.lat = clamp(this.state.lat, -85, 85);
+      this.clampAltitude();
+      this.guard();
       this.refreshBand();
       if (t >= 1) this.flight = null;
     } else if (this.inertia) {
@@ -378,6 +441,7 @@ export class CameraRig {
         this.inertia.t = now;
       }
     }
+    this.guard();
     return this.flying;
   }
 

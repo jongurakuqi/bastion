@@ -21,12 +21,13 @@ export const SHORTCUTS: ShortcutGroup[] = [
     title: "Map",
     items: [
       { keys: ["Arrows"], label: "Pan (hold Shift to go faster)" },
-      { keys: ["+", "-"], label: "Zoom in and out" },
+      { keys: ["+", "-", "="], label: "Zoom in and out" },
       { keys: ["N"], label: "North up" },
       { keys: ["H"], label: "Home view" },
-      { keys: ["F"], label: "Fly to the next hotspot" },
+      { keys: ["0", "Home"], label: "Reset view" },
+      { keys: ["F"], label: "Full screen" },
       { keys: ["/"], label: "Search places" },
-      { keys: ["Esc"], label: "Clear the selection" },
+      { keys: ["Esc"], label: "Cancel a drag and clear the selection" },
     ],
   },
   {

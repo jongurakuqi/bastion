@@ -212,6 +212,10 @@ function NavWidget({ camera, mode, onModeChange }: Props) {
 
       <div className="bastion-nav-rule" />
 
+      <button type="button" className="bastion-nav-btn" data-tip="Reset view (0)" aria-label="Reset view" onClick={() => camera?.resetView()}>
+        <Icon d="M4 12a8 8 0 1 0 2.2-5.5M4 5v4h4" />
+      </button>
+
       <button type="button" className="bastion-nav-btn" data-tip="Home: whole globe (H)" aria-label="Home" onClick={() => camera?.home()}>
         <Icon>
           <path d="M3.5 11.2 12 4l8.5 7.2" />
@@ -222,7 +226,7 @@ function NavWidget({ camera, mode, onModeChange }: Props) {
       <button
         type="button"
         className="bastion-nav-btn bastion-nav-hot"
-        data-tip="Hotspot: fastest-growing outbreak. Click again for the next of five (F)"
+        data-tip="Hotspot: fastest-growing outbreak. Click again for the next of five"
         aria-label="Hotspot"
         onClick={onHotspot}
       >
@@ -232,6 +236,10 @@ function NavWidget({ camera, mode, onModeChange }: Props) {
           <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" />
         </Icon>
         <span ref={badgeRef} className="bastion-nav-badge" />
+      </button>
+
+      <button type="button" className="bastion-nav-btn" data-tip="Full screen (F)" aria-label="Full screen" onClick={() => void camera?.toggleFullscreen()}>
+        <Icon d="M8 4H4v4M16 4h4v4M4 16v4h4M20 16v4h-4" />
       </button>
 
       <div className="bastion-nav-mode" role="group" aria-label="Map projection">
