@@ -24,3 +24,13 @@ Checked 2026-12-31.
 - Resolution: native detail is about 10 m. Past zoom 12 the map shows "Source detail limit: about 10 m".
 - Licence: same GIBS terms as above, checked 2026-12-31. Commercial-use terms remain unverified. Attribution: Imagery: NASA GIBS / EOSDIS.
 - Honesty: this is a near-live radar scene, not a live feed, not ground truth, and not a prediction. No vessel, vehicle, or person detection.
+
+## Sentinel-2 L2A optical
+
+- What: true-colour Sentinel-2 Level-2A scenes from Element 84 Earth Search, visual COG `TCI`.
+- Access: the server searches `https://earth-search.aws.element84.com/v1/search` and reads the public COG. The browser calls only `/api/tiles/optical/sentinel-2/...`.
+- Checked: 2026-12-31. An Amsterdam tile at zoom 12 used scene `S2B_31UFU_20261227_0_L2A`, cloud cover about 32 percent, acquired 2026-12-27. A black strip on that tile is source nodata at the granule edge, not a filled gap.
+- Resolution: 10 m. The proxy rejects zoom above 14.
+- Licence: Copernicus Sentinel data are free and open, including commercial use, with the notice "Contains modified Copernicus Sentinel data [Year]".
+- Not enabled: NAIP, until licence and years are verified. The licensed slot stays empty. Vantor Open Data stays closed unless `LICENCE_MODE=noncommercial`.
+

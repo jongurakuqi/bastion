@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "node --experimental-strip-types --import ./scripts/ts-ext.mjs scripts/gibs-capabilities-snapshot.ts && next build --webpack",
+    "build": "node --experimental-strip-types --import ./scripts/ts-ext.mjs scripts/optical-licence-build-check.ts && node --experimental-strip-types --import ./scripts/ts-ext.mjs scripts/gibs-capabilities-snapshot.ts && next build --webpack",
     "start": "next start",
     "lint": "eslint"
   },
@@ -20,6 +20,7 @@
     "@simplewebauthn/server": "14.1.0",
     "earcut": "^3.2.4",
     "fflate": "0.8.3",
+    "geotiff": "^3.0.5",
     "jpeg-js": "^0.4.4",
     "maplibre-gl": "^5.24.0",
     "maxmind": "5.1.0",
