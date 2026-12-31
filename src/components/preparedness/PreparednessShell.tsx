@@ -1020,16 +1020,18 @@ export default function PreparednessShell({ initialId = null, initialDay = 0, in
           )}
         </div>
       )}
-      <NowBar
-        name={briefingDoc?.codename ?? scenario.name}
-        clock={formatSimTime(hudClock.simTimeSec)}
-        playing={hudClock.playing}
-        scale={hudClock.scale}
-        speeds={SPEEDS}
-        onPlay={onPlayToggle}
-        onScale={onScaleChange}
-        onStep={onStep}
-      />
+      {!briefing.open && (
+        <NowBar
+          name={briefingDoc?.codename ?? scenario.name}
+          clock={formatSimTime(hudClock.simTimeSec)}
+          playing={hudClock.playing}
+          scale={hudClock.scale}
+          speeds={SPEEDS}
+          onPlay={onPlayToggle}
+          onScale={onScaleChange}
+          onStep={onStep}
+        />
+      )}
 
       {cityMetrics && (
         <div className="sim-only">
