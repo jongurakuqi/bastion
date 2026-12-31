@@ -4,7 +4,9 @@ import "./globals.css";
 import "./holo.css";
 import "@/styles/tokens.css";
 import "@/styles/motion.css";
+import "@/styles/z-index.css";
 import "@/styles/modes.css";
+import "@/styles/satellite.css";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",

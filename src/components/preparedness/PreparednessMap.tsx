@@ -61,7 +61,7 @@ import type { WorldSnapshot } from "@/lib/preparedness/types";
 import type { LayerId } from "./LayerRail";
 import type { MapViewMode } from "./ViewModeToggle";
 import GibsCompare from "./GibsCompare";
-import { registerGibsProtocol, syncGibsLayer, type GibsMapView } from "@/lib/gibs/map-layer";
+import { registerGibsProtocol, syncGibsLayer, syncSatelliteBasemap, type GibsMapView } from "@/lib/gibs/map-layer";
 
 const SRC = {
   regions: "pp-regions",
@@ -115,6 +115,7 @@ export type PreparednessMapHandle = {
   /** Follow one street agent through the camera controller, or stop. */
   followPerson(id: string | null): void;
   camera(): MapCamera | null;
+  project(lng: number, lat: number): { x: number; y: number } | null;
 };
 
 function applyProjection(map: MapLibreMap, mode: MapViewMode) {
@@ -206,6 +207,7 @@ type Props = {
   imagery?: GibsMapView | null;
   compareDate?: string | null;
   compareSplit?: number;
+  satellite?: boolean;
 };
 
 const DEFAULT_LAYERS: Record<LayerId, boolean> = {
@@ -249,9 +251,10 @@ function PreparednessMap({
   imagery = null,
   compareDate = null,
   compareSplit = 0.5,
+  satellite = false,
 }: Props) {
+  const satelliteRef = useRef(satellite);
   const imageryRef = useRef(imagery);
-  imageryRef.current = imagery;
   const containerRef = useRef<HTMLDivElement | null>(null);
   const creditRef = useRef<HTMLDivElement | null>(null);
   const tipRef = useRef<HTMLDivElement | null>(null);
@@ -262,6 +265,10 @@ function PreparednessMap({
   const clusterSelRef = useRef(false);
   const readyRef = useRef(false);
   const viewModeRef = useRef(viewMode);
+  useEffect(() => {
+    satelliteRef.current = satellite;
+    imageryRef.current = imagery;
+  }, [satellite, imagery]);
   const layersRef = useRef(layers);
   const focusedCityRef = useRef(focusedCityId);
   const onReadyRef = useRef(onReady);
@@ -395,6 +402,7 @@ function PreparednessMap({
       const onStyleLoad = () => {
         applyProjection(map, viewModeRef.current);
         syncGibsLayer(map, viewModeRef.current === "2d" ? imageryRef.current : null);
+        syncSatelliteBasemap(map, satelliteRef.current);
         if (!homed) {
           homed = true;
           camera.settleHome();
@@ -629,6 +637,7 @@ function PreparednessMap({
         }
 
         applyLayerVisibility(map, layersRef.current, Boolean(focusedCityRef.current), cluster);
+        if (satelliteRef.current) syncSatelliteBasemap(map, true);
         if (focusedCityRef.current) applyMobility(focusedCityRef.current);
         readyRef.current = true;
         try {
@@ -1164,19 +1173,39 @@ function PreparednessMap({
     camera.applyLimits();
     if (viewMode === "2d") camera.levelOut();
     syncGibsLayer(map, viewMode === "2d" ? imageryRef.current : null);
+    syncSatelliteBasemap(map, satelliteRef.current);
   }, [viewMode]);
 
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !readyRef.current) return;
     syncGibsLayer(map, viewModeRef.current === "2d" ? imagery : null);
+    syncSatelliteBasemap(map, satelliteRef.current);
   }, [imagery]);
 
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !readyRef.current) return;
+    syncSatelliteBasemap(map, satellite);
+    if (map.getLayer("pp-hologram-city")) {
+      map.setLayoutProperty("pp-hologram-city", "visibility", satellite ? "none" : "visible");
+    }
+    if (!satellite) return;
+    const reapply = () => syncSatelliteBasemap(map, satelliteRef.current);
+    map.on("styledata", reapply);
+    map.on("idle", reapply);
+    return () => {
+      map.off("styledata", reapply);
+      map.off("idle", reapply);
+    };
+  }, [satellite]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !readyRef.current) return;
     applyLayerVisibility(map, layers, Boolean(focusedCityId), clusterRef.current);
-  }, [layers, focusedCityId]);
+    if (satelliteRef.current) syncSatelliteBasemap(map, true);
+  }, [layers, focusedCityId, satellite]);
 
   useEffect(() => {
     if (!readyRef.current) return;
@@ -1265,6 +1294,12 @@ function PreparednessMap({
       clearBuilding: () => holoRef.current?.clearSelection(),
       followPerson: (id) => holoRef.current?.setFollow(id),
       camera: () => cameraRef.current,
+      project: (lng, lat) => {
+        const map = mapRef.current;
+        if (!map) return null;
+        const point = map.project([lng, lat]);
+        return { x: point.x, y: point.y };
+      },
     }),
     [renderSnapshot, flyToRegion, flyToCity, flyTo, clearCityFocus, clearSelection]
   );

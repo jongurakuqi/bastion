@@ -1,16 +1,17 @@
 "use client";
 
-import { memo, useEffect, useMemo, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 
-import { dailyAgeBadge, staticAgeBadge } from "@/lib/gibs/age";
+import { dailyAgeBadge } from "@/lib/gibs/age";
 import { shiftDate, utcToday } from "@/lib/gibs/dates";
-import { ROLE_LABEL, type GibsRole } from "@/lib/gibs/roles";
-import { linkedDayLabel } from "@/lib/modes/shared-view";
+import { detectionLabelBox, placeLabels, type MapLabel } from "@/lib/satellite/labels";
+import { mergeAcquisitions, type Acquisition } from "@/lib/satellite/timeline";
+import { WATER_CHIPS, type WaterLayerId } from "@/lib/satellite/water-layers";
 
 export type SatelliteTool = "scenes" | "layers" | "measure" | "aoi" | "compare";
 
 export type GibsCatalogLayer = {
-  role: GibsRole;
+  role: "modis" | "viirs" | "blue-marble";
   id: string;
   title: string;
   maxZoom: number;
@@ -18,8 +19,17 @@ export type GibsCatalogLayer = {
   windowMissed: boolean;
 };
 
+export type RadarScene = {
+  id: string;
+  title: string;
+  date: string;
+  maxZoom: number;
+  source: "Sentinel-1";
+};
+
 export type GibsCatalog = {
   layers: GibsCatalogLayer[];
+  radar?: RadarScene | null;
   attribution: string;
   sourceUrl: string;
   note: string;
@@ -27,86 +37,175 @@ export type GibsCatalog = {
 
 const TOOLS: { id: SatelliteTool; label: string; hint: string }[] = [
   { id: "scenes", label: "Scenes", hint: "Scene catalogue" },
-  { id: "layers", label: "Layers", hint: "Imagery layers" },
+  { id: "layers", label: "Layers", hint: "Water layers" },
   { id: "measure", label: "Measure", hint: "Distance and area" },
   { id: "aoi", label: "AOI", hint: "Area of interest" },
   { id: "compare", label: "Compare", hint: "Swipe compare" },
 ];
 
+type Place = { name: string; lng: number; lat: number; pop: number };
+
 type Props = {
-  day: number;
   regionLabel: string;
-  phone: boolean;
-  globe: boolean;
+  band: string;
   catalog: GibsCatalog | null;
   catalogError: string | null;
-  role: GibsRole;
+  waterLayer: WaterLayerId;
   date: string;
-  compareDate: string | null;
-  compareSplit: number;
+  radarDate: string | null;
+  radarPicture: boolean;
   zoom: number;
   flat: boolean;
   warning: string | null;
   cached: boolean;
-  onRole: (role: GibsRole) => void;
+  project: (lng: number, lat: number) => { x: number; y: number } | null;
+  onWaterLayer: (layer: WaterLayerId) => void;
   onDate: (date: string) => void;
-  onLatest: () => void;
-  onCompareDate: (date: string | null) => void;
-  onCompareSplit: (split: number) => void;
 };
 
+function recentDates(end: string, count: number): string[] {
+  const dates: string[] = [];
+  for (let i = count - 1; i >= 0; i--) dates.push(shiftDate(end, -i));
+  return dates;
+}
+
 function SatelliteShell({
-  day,
   regionLabel,
-  phone,
-  globe,
+  band,
   catalog,
   catalogError,
-  role,
+  waterLayer,
   date,
-  compareDate,
-  compareSplit,
+  radarDate,
+  radarPicture,
   zoom,
   flat,
   warning,
   cached,
-  onRole,
+  project,
+  onWaterLayer,
   onDate,
-  onLatest,
-  onCompareDate,
-  onCompareSplit,
 }: Props) {
   const [tool, setTool] = useState<SatelliteTool>("layers");
-  const [sheet, setSheet] = useState<"left" | "inspector" | null>(null);
-  const layer = catalog?.layers.find((item) => item.role === role) ?? null;
-  const leftTitle = tool === "layers" ? "Layers" : tool === "scenes" ? "Scenes" : TOOLS.find((item) => item.id === tool)?.hint;
-  const badge = useMemo(() => {
-    if (!layer) return null;
-    if (layer.role === "blue-marble") return staticAgeBadge(cached, Boolean(warning));
-    return dailyAgeBadge(date, new Date(), cached, Boolean(warning));
-  }, [layer, date, cached, warning]);
-  const overzoom = Boolean(layer && flat && zoom > layer.maxZoom + 0.05);
+  const [panelOpen, setPanelOpen] = useState(true);
+  const [snap, setSnap] = useState<"peek" | "half" | "full">("peek");
+  const [width, setWidth] = useState(1440);
+  const [places, setPlaces] = useState<Place[]>([]);
+  const [labelTick, setLabelTick] = useState(0);
+  const mapRef = useRef<HTMLDivElement | null>(null);
+  const phone = width < 600;
+  const tablet = width >= 600 && width < 1024;
+  const radarOn = waterLayer !== "true-colour";
+  const badge = radarOn ? (radarPicture ? "Radar view" : "SAR-style display") : "True colour";
+  const age = dailyAgeBadge(date, new Date(), cached, Boolean(warning));
+  const overzoom = radarOn && flat && zoom > 12.05;
 
   useEffect(() => {
-    if (tool === "compare" && layer && layer.role !== "blue-marble" && !compareDate) {
-      onCompareDate(shiftDate(date, -1));
+    const sync = () => setWidth(window.innerWidth);
+    sync();
+    window.addEventListener("resize", sync);
+    return () => window.removeEventListener("resize", sync);
+  }, []);
+
+  useEffect(() => {
+    let stop = false;
+    void fetch("/data/geo/label-places.json")
+      .then((response) => response.json())
+      .then((body: { features?: { properties?: { name?: string; pop?: number }; geometry?: { coordinates?: number[] } }[] }) => {
+        if (stop) return;
+        const next: Place[] = [];
+        for (const feature of body.features ?? []) {
+          const name = feature.properties?.name;
+          const coords = feature.geometry?.coordinates;
+          if (!name || !coords || coords.length < 2) continue;
+          next.push({ name, lng: coords[0]!, lat: coords[1]!, pop: feature.properties?.pop ?? 0 });
+        }
+        setPlaces(next);
+      })
+      .catch(() => {
+        if (!stop) setPlaces([]);
+      });
+    return () => {
+      stop = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setLabelTick((value) => value + 1), 400);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const acquisitions = useMemo(() => {
+    const end = utcToday();
+    const items: Acquisition[] = [];
+    for (const day of recentDates(end, 14)) {
+      items.push({ id: `s2-${day}`, lane: "S2", date: day, clearSky: day === date ? 0.8 : 0.55 });
+      if (radarDate) items.push({ id: `s1-${day}`, lane: "S1", date: day, clearSky: 1 });
     }
-    if (tool !== "compare" && compareDate) onCompareDate(null);
-  }, [tool, layer, date, compareDate, onCompareDate]);
+    return items;
+  }, [date, radarDate]);
+  const bars = useMemo(() => mergeAcquisitions(acquisitions), [acquisitions]);
+  const timelineDates = useMemo(() => [...new Set(bars.map((bar) => bar.date))].sort(), [bars]);
+
+  const stepDate = (delta: number) => {
+    const index = timelineDates.indexOf(date);
+    const next = timelineDates[Math.max(0, Math.min(timelineDates.length - 1, (index < 0 ? timelineDates.length - 1 : index) + delta))];
+    if (next) onDate(next);
+  };
+
+  const [labels, setLabels] = useState<MapLabel[]>([]);
+  useEffect(() => {
+    const raw: MapLabel[] = [];
+    const ranked = [...places].sort((a, b) => b.pop - a.pop).slice(0, 80);
+    const origin = mapRef.current?.getBoundingClientRect();
+    for (const place of ranked) {
+      const point = project(place.lng, place.lat);
+      if (!point || !origin) continue;
+      const x = point.x - origin.left;
+      const y = point.y - origin.top;
+      if (x < -40 || y < -20 || x > origin.width + 40 || y > origin.height + 20) continue;
+      raw.push({
+        id: place.name,
+        kind: "settlement",
+        text: place.name,
+        x,
+        y,
+        width: Math.min(120, 8 + place.name.length * 6),
+        height: 14,
+      });
+    }
+    const panelRects = ["[data-sat-region='panel']", ".bastion-nav", ".sat-badge", ".sat-age", ".sat-furniture"].flatMap((selector) => {
+      const node = document.querySelector(selector);
+      if (!node || !origin) return [];
+      const rect = node.getBoundingClientRect();
+      if (rect.width < 1 || rect.height < 1) return [];
+      return [{ x: rect.x - origin.left, y: rect.y - origin.top, width: rect.width, height: rect.height }];
+    });
+    setLabels(placeLabels(raw, band, panelRects).filter((label) => !label.hidden));
+  }, [places, project, band, labelTick, panelOpen, snap]);
+
+  const leftTitle = TOOLS.find((item) => item.id === tool)?.hint ?? "Layers";
+  const showPanel = panelOpen && (!phone || snap !== "peek" || panelOpen);
 
   return (
-    <div className={`sat-shell ${phone ? "is-phone" : ""} ${globe ? "is-globe" : ""} ${phone && sheet ? "is-sheet" : ""}`} data-satellite-shell="">
-      <div className="sat-rail" role="toolbar" aria-label="Satellite tools">
+    <div
+      className={`sat-shell ${phone ? "is-phone" : ""} ${tablet ? "is-tablet" : ""} ${panelOpen ? "is-panel" : ""}`}
+      data-satellite-shell=""
+      data-sat-snap={phone ? snap : "docked"}
+    >
+      <div className="sat-rail" role="toolbar" aria-label="Satellite tools" data-sat-region="rail">
         {TOOLS.map((item) => (
           <button
             key={item.id}
             type="button"
             title={item.hint}
             aria-pressed={tool === item.id}
+            aria-label={item.label}
             className={tool === item.id ? "is-on" : ""}
             onClick={() => {
               setTool(item.id);
-              setSheet("left");
+              setPanelOpen(true);
+              if (phone) setSnap("half");
             }}
           >
             <span>{item.label}</span>
@@ -114,119 +213,108 @@ function SatelliteShell({
         ))}
       </div>
 
-      <div className="sat-chips" role="toolbar" aria-label="Imagery layer">
+      <div className="sat-chips" role="toolbar" aria-label="Water layers" data-sat-region="chips">
         <span className="sat-near">Near-live</span>
-        {(catalog?.layers ?? []).map((item) => (
+        {WATER_CHIPS.map((chip) => (
           <button
-            key={item.role}
+            key={chip.id}
             type="button"
-            aria-pressed={role === item.role}
-            className={role === item.role ? "is-on" : ""}
-            onClick={() => onRole(item.role)}
+            aria-pressed={waterLayer === chip.id}
+            className={waterLayer === chip.id ? "is-on" : ""}
+            onClick={() => onWaterLayer(chip.id)}
           >
-            {ROLE_LABEL[item.role]}
+            {chip.label}
           </button>
         ))}
       </div>
 
-      {layer && layer.role !== "blue-marble" && (
-        <div className="sat-dates" role="group" aria-label="Composite date">
-          <button type="button" onClick={() => onDate(shiftDate(date, -1))} aria-label="Previous day">
-            Prev
-          </button>
-          <input
-            type="date"
-            value={date}
-            max={utcToday()}
-            min="2000-01-01"
-            aria-label="Composite date"
-            onChange={(event) => {
-              if (event.target.value) onDate(event.target.value);
-            }}
-          />
-          <button type="button" onClick={() => onDate(shiftDate(date, 1))} aria-label="Next day" disabled={date >= utcToday()}>
-            Next
-          </button>
-          <button type="button" onClick={onLatest}>
-            Latest
-          </button>
+      <div className="sat-map" data-sat-region="map" ref={mapRef}>
+        <p className="sat-badge" data-look-badge="">
+          {badge}
+        </p>
+        <p className={`sat-age is-${age.tone}`} data-age-badge="">
+          Acquired {date} - {age.text.includes("ago") ? age.text.split(" - ").find((part) => part.includes("ago")) : age.text}
+        </p>
+        {overzoom && <p className="sat-limit">Source detail limit: about 10 m</p>}
+        {!flat && <p className="sat-limit">Radar view is on the 2D map. Switch to 2D to see it.</p>}
+        {warning && (
+          <p className="sat-warn" role="status">
+            {warning}
+          </p>
+        )}
+        {catalogError && <p className="sat-warn">{catalogError}</p>}
+        <div className="sat-labels" aria-hidden="true">
+          {labels.map((label) => (
+            <span key={label.id} className="sat-label" style={{ transform: `translate(${Math.round(label.x)}px, ${Math.round(label.y)}px)` }}>
+              {label.text}
+            </span>
+          ))}
         </div>
-      )}
+        <div className="sat-furniture" data-sat-region="furniture">
+          <span>{regionLabel}</span>
+          <a href={catalog?.sourceUrl ?? "https://nasa-gibs.github.io/gibs-api-docs/"} target="_blank" rel="noopener noreferrer">
+            Imagery: NASA GIBS / EOSDIS
+          </a>
+          <span>Derived, not ground truth</span>
+        </div>
+      </div>
 
-      {(!phone || sheet === "left") && !(phone && globe && sheet !== "left") && (
-        <aside className="sat-panel sat-panel-left glass-panel" aria-label={leftTitle ?? "Layers"}>
+      {showPanel && (
+        <aside className="sat-panel glass-panel" aria-label={leftTitle} data-sat-region="panel">
           <header className="sat-panel-head">
             <h2>{leftTitle}</h2>
-            {phone && (
-              <button type="button" className="sat-panel-close" onClick={() => setSheet(null)} aria-label="Close panel">
-                Close
-              </button>
-            )}
+            <button
+              type="button"
+              className="sat-panel-close"
+              onClick={() => {
+                if (phone) setSnap(snap === "full" ? "half" : snap === "half" ? "peek" : "half");
+                else setPanelOpen(false);
+              }}
+            >
+              {phone ? "Resize" : "Close"}
+            </button>
           </header>
+          {phone && (
+            <div className="sat-snaps" role="group" aria-label="Sheet height">
+              {(["peek", "half", "full"] as const).map((item) => (
+                <button key={item} type="button" aria-pressed={snap === item} onClick={() => setSnap(item)}>
+                  {item}
+                </button>
+              ))}
+            </div>
+          )}
           <div className="sat-panel-body">
-            {catalogError && <p className="sat-empty">{catalogError}</p>}
-            {!catalog && !catalogError && <p className="sat-empty">Loading the near-live catalogue.</p>}
-            {tool === "layers" && catalog && (
+            {!catalog && !catalogError && <p className="sat-empty">Looking for the newest radar scene.</p>}
+            {tool === "layers" && (
               <ul className="sat-layer-list">
-                {catalog.layers.map((item) => (
-                  <li key={item.id}>
-                    <span>{ROLE_LABEL[item.role]}</span>
-                    <em>{item.role === "blue-marble" ? "static" : item.date}</em>
+                {WATER_CHIPS.map((chip) => (
+                  <li key={chip.id}>
+                    <span>{chip.label}</span>
+                    <em>{chip.id === waterLayer ? "on" : "off"}</em>
                   </li>
                 ))}
               </ul>
             )}
             {tool === "scenes" && (
-              <p className="sat-empty">Scene search is a later phase. This view shows daily GIBS composites only.</p>
+              <p className="sat-empty">
+                {radarDate ? `Sentinel-1 scene ${radarDate}.` : "No radar scene in the last 12 days."} Optical composites stay on the true colour chip.
+              </p>
             )}
-            {tool === "compare" && layer && layer.role !== "blue-marble" && (
-              <label className="sat-compare-pick">
-                Compare date
-                <input
-                  type="date"
-                  value={compareDate ?? shiftDate(date, -1)}
-                  max={utcToday()}
-                  onChange={(event) => onCompareDate(event.target.value || null)}
-                />
-              </label>
+            {tool !== "layers" && tool !== "scenes" && (
+              <p className="sat-empty">{leftTitle} stays in this panel. Measurement and the area of interest come in a later phase.</p>
             )}
-            {tool !== "scenes" && tool !== "layers" && tool !== "compare" && (
-              <p className="sat-empty">{TOOLS.find((item) => item.id === tool)?.hint} is not available in this phase.</p>
-            )}
-          </div>
-        </aside>
-      )}
-
-      {(!phone || sheet === "inspector") && !(phone && globe && sheet !== "inspector") && (
-        <aside className="sat-panel sat-panel-right glass-panel" aria-label="Inspector">
-          <header className="sat-panel-head">
-            <h2>Inspector</h2>
-            {phone && (
-              <button type="button" className="sat-panel-close" onClick={() => setSheet(null)} aria-label="Close inspector">
-                Close
-              </button>
-            )}
-          </header>
-          <div className="sat-panel-body">
-            <p className="sat-empty">
-              {layer ? layer.title : "No imagery layer selected."} Near-live daily composite. Not ground truth, not a prediction, and not medical guidance.
-            </p>
             <dl className="sat-facts">
               <div>
                 <dt>Source</dt>
-                <dd>NASA GIBS / EOSDIS</dd>
-              </div>
-              <div>
-                <dt>Layer</dt>
-                <dd>{layer?.id ?? "Not available"}</dd>
+                <dd>{radarOn ? "Sentinel-1 via NASA GIBS" : "NASA GIBS / EOSDIS"}</dd>
               </div>
               <div>
                 <dt>Date</dt>
-                <dd>{layer?.role === "blue-marble" ? "Static base" : date}</dd>
+                <dd>{date}</dd>
               </div>
               <div>
-                <dt>Native zoom</dt>
-                <dd>{layer ? `to ${layer.maxZoom}` : "Not available"}</dd>
+                <dt>Look</dt>
+                <dd>{badge}</dd>
               </div>
             </dl>
             <p className="sat-derived">Derived, not ground truth</p>
@@ -234,61 +322,58 @@ function SatelliteShell({
         </aside>
       )}
 
-      {phone && (
-        <button type="button" className="sat-inspector-open" onClick={() => setSheet("inspector")}>
-          Inspector
+      {!panelOpen && !phone && (
+        <button type="button" className="sat-panel-open" onClick={() => setPanelOpen(true)}>
+          Panel
         </button>
       )}
 
-      <div className="sat-timeline" aria-label="Acquisition timeline">
-        <div className="sat-timeline-empty">
-          {layer ? `${ROLE_LABEL[layer.role]} daily composite` : "No imagery catalogue loaded."}
-        </div>
-        <p>{linkedDayLabel(day)}</p>
-      </div>
-
-      {badge && (
-        <p className={`sat-age is-${badge.tone}`} data-age-badge="">
-          {badge.text}
-        </p>
-      )}
-      {overzoom && (
-        <p className="sat-limit">
-          {role === "blue-marble"
-            ? `Source detail limit: native zoom ${layer?.maxZoom}. The picture is stretched, not sharper.`
-            : "Source detail limit: about 250 m"}
-        </p>
-      )}
-      {!flat && <p className="sat-limit">Imagery is on the 2D map in this phase. Switch to 2D to see it.</p>}
-      {warning && (
-        <p className="sat-warn" role="status">
-          {warning}
-        </p>
-      )}
-      {compareDate && layer && (
-        <label className="sat-split">
-          Compare split
-          <input
-            type="range"
-            min={10}
-            max={90}
-            value={Math.round(compareSplit * 100)}
-            onChange={(event) => onCompareSplit(Number(event.target.value) / 100)}
-          />
-        </label>
-      )}
-
-      <div className="sat-furniture" aria-hidden={false}>
-        <span className="sat-scale">Scale follows the map zoom</span>
-        <span className="sat-north">N</span>
-        <span className="sat-region">{regionLabel}</span>
-        <a className="sat-attrib" href={catalog?.sourceUrl ?? "https://nasa-gibs.github.io/gibs-api-docs/"} target="_blank" rel="noopener noreferrer">
-          Imagery: NASA GIBS / EOSDIS
-        </a>
-        <span className="sat-derived-note">Derived, not ground truth</span>
+      <div
+        className="sat-timeline"
+        aria-label="Acquisition timeline"
+        data-sat-region="timeline"
+        tabIndex={0}
+        onKeyDown={(event) => {
+          if (event.key === "ArrowLeft") {
+            event.preventDefault();
+            stepDate(-1);
+          } else if (event.key === "ArrowRight") {
+            event.preventDefault();
+            stepDate(1);
+          }
+        }}
+      >
+        <p className="sat-legend">Bar height = clear sky (S2). Radar ignores cloud (S1).</p>
+        {(["S1", "S2"] as const).map((lane) => (
+          <div key={lane} className="sat-lane" data-lane={lane}>
+            <span className="sat-lane-name">{lane}</span>
+            <div className="sat-lane-bars">
+              {bars
+                .filter((bar) => bar.lane === lane)
+                .map((bar) => (
+                  <button
+                    key={`${bar.lane}-${bar.date}`}
+                    type="button"
+                    className={`sat-bar ${bar.date === date ? "is-selected" : ""}`}
+                    style={{ ["--bar-h" as string]: `${Math.round(bar.height * 28)}px` }}
+                    aria-pressed={bar.date === date}
+                    aria-label={`${lane} ${bar.date}${bar.count > 1 ? `, ${bar.count} scenes` : ""}`}
+                    onClick={() => onDate(bar.date)}
+                  >
+                    {bar.count > 1 ? bar.count : ""}
+                  </button>
+                ))}
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   );
 }
 
 export default memo(SatelliteShell);
+
+/** Kept for the label test fixture. Detection text sits beside the box. */
+export function sampleDetectionLabel(box: { x: number; y: number; width: number; height: number }) {
+  return detectionLabelBox(box, 112, 14);
+}

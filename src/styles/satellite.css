@@ -1,0 +1,537 @@
+/* Satellite water-analysis layout. Simulation rules stay in modes.css. */
+
+.bastion-console[data-console-mode="satellite"] {
+  --sat-panel: #0b1218;
+  --sat-text: #e7eef6;
+  --sat-muted: #c5d0dc;
+  --sat-line: rgba(110, 182, 255, 0.42);
+  --sat-amber: #e0b15a;
+  --sat-teal: #3ec6c0;
+  --sat-rail: 56px;
+  --sat-panel-w: 320px;
+  --sat-timeline: 96px;
+  --sat-nav: 72px;
+}
+
+.bastion-console[data-console-mode="satellite"] .sat-shell {
+  position: absolute;
+  top: var(--console-chrome-h, 44px);
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  grid-template-columns: var(--sat-rail) minmax(0, 1fr) var(--sat-panel-w);
+  grid-template-rows: auto minmax(0, 1fr) var(--sat-timeline);
+  grid-template-areas:
+    "rail chips chips"
+    "rail map panel"
+    "rail timeline timeline";
+  pointer-events: none;
+  z-index: var(--z-panels);
+  background: transparent;
+}
+
+.bastion-console[data-console-mode="satellite"] .sat-shell:not(.is-panel) {
+  grid-template-columns: var(--sat-rail) minmax(0, 1fr);
+  grid-template-areas:
+    "rail chips"
+    "rail map"
+    "rail timeline";
+}
+
+.bastion-console[data-console-mode="satellite"] .sat-shell > * {
+  pointer-events: auto;
+}
+
+.bastion-console[data-console-mode="satellite"] .sat-rail,
+.bastion-console[data-console-mode="satellite"] .sat-chips,
+.bastion-console[data-console-mode="satellite"] .sat-panel,
+.bastion-console[data-console-mode="satellite"] .sat-timeline,
+.bastion-console[data-console-mode="satellite"] .sat-furniture,
+.bastion-console[data-console-mode="satellite"] .sat-age,
+.bastion-console[data-console-mode="satellite"] .sat-limit,
+.bastion-console[data-console-mode="satellite"] .sat-warn,
+.bastion-console[data-console-mode="satellite"] .sat-badge {
+  inset: auto;
+  transform: none;
+}
+
+.bastion-console[data-console-mode="satellite"] .sat-rail {
+  grid-area: rail;
+  position: relative;
+  left: auto;
+  top: auto;
+  right: auto;
+  bottom: auto;
+  width: var(--sat-rail);
+  height: auto;
+  padding: 6px 4px;
+  border-radius: 0;
+  border: 0;
+  border-right: 1px solid var(--sat-line);
+  background: var(--sat-panel);
+  z-index: var(--z-panels);
+  flex-direction: column;
+}
+
+.bastion-console[data-console-mode="satellite"] .sat-rail button {
+  width: 48px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 2px;
+  color: var(--sat-text);
+  font-size: 10px;
+}
+
+.bastion-console[data-console-mode="satellite"] .sat-chips {
+  grid-area: chips;
+  position: relative;
+  top: auto;
+  left: auto;
+  right: auto;
+  transform: none;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+  max-width: none;
+  width: auto;
+  overflow-x: auto;
+  padding: 6px 8px;
+  border-radius: 0;
+  background: var(--sat-panel);
+  border-bottom: 1px solid var(--sat-line);
+  z-index: var(--z-panels);
+}
+
+.bastion-console[data-console-mode="satellite"] .sat-chips button,
+.bastion-console[data-console-mode="satellite"] .sat-near {
+  color: #f4f8fc;
+  background: #1a3148;
+  border: 1px solid var(--sat-line);
+  min-height: 44px;
+}
+
+.bastion-console[data-console-mode="satellite"] .sat-near {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 8px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
+.bastion-console[data-console-mode="satellite"] .sat-chips button.is-on {
+  color: #f4f8fc;
+  background: #244868;
+}
+
+.bastion-console[data-console-mode="satellite"] .sat-map {
+  grid-area: map;
+  position: relative;
+  min-width: 0;
+  pointer-events: none;
+  z-index: var(--z-map-overlays);
+}
+
+.bastion-console[data-console-mode="satellite"] .sat-map a,
+.bastion-console[data-console-mode="satellite"] .sat-map button {
+  pointer-events: auto;
+}
+
+.bastion-console[data-console-mode="satellite"] .sat-panel {
+  grid-area: panel;
+  position: relative;
+  top: auto;
+  right: auto;
+  left: auto;
+  bottom: auto;
+  width: auto;
+  max-height: none;
+  height: 100%;
+  border-radius: 0;
+  border: 0;
+  border-left: 1px solid var(--sat-line);
+  background: var(--sat-panel);
+  color: var(--sat-text);
+  z-index: var(--z-panels);
+  opacity: 1;
+}
+
+.bastion-console[data-console-mode="satellite"] .sat-panel-head h2,
+.bastion-console[data-console-mode="satellite"] .sat-empty,
+.bastion-console[data-console-mode="satellite"] .sat-facts dd,
+.bastion-console[data-console-mode="satellite"] .sat-layer-list,
+.bastion-console[data-console-mode="satellite"] .sat-derived {
+  color: var(--sat-text);
+}
+
+.bastion-console[data-console-mode="satellite"] .sat-facts dt,
+.bastion-console[data-console-mode="satellite"] .sat-layer-list em {
+  color: var(--sat-muted);
+}
+
+.bastion-console[data-console-mode="satellite"] .sat-timeline {
+  grid-area: timeline;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  position: relative;
+  left: auto;
+  right: auto;
+  bottom: auto;
+  transform: none;
+  width: auto;
+  height: var(--sat-timeline);
+  overflow: hidden;
+  padding: 6px 10px;
+  border-radius: 0;
+  border-top: 1px solid var(--sat-line);
+  background: var(--sat-panel);
+  z-index: var(--z-panels);
+}
+
+.bastion-console[data-console-mode="satellite"] .sat-legend,
+.bastion-console[data-console-mode="satellite"] .sat-shell.is-phone .sat-timeline p {
+  display: block;
+  margin: 0;
+  color: var(--sat-muted);
+  font-size: 12px;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bastion-console[data-console-mode="satellite"] .sat-lane {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  align-items: end;
+  gap: 6px;
+  min-height: 28px;
+}
+
+.bastion-console[data-console-mode="satellite"] .sat-lane-name {
+  color: var(--sat-text);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 11px;
+}
+
+.bastion-console[data-console-mode="satellite"] .sat-lane-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.bastion-console[data-console-mode="satellite"] .sat-bar {
+  flex: 1 1 0;
+  min-width: 6px;
+  max-width: 18px;
+  height: var(--bar-h, 28px);
+  max-height: 28px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 2px 2px 0 0;
+  background: #6eb6ff;
+  color: #041018;
+  font-size: 9px;
+}
+
+.bastion-console[data-console-mode="satellite"] .sat-lane[data-lane="S2"] .sat-bar {
+  background: #8aa0b5;
+}
+
+.bastion-console[data-console-mode="satellite"] .sat-bar.is-selected {
+  outline: 2px solid var(--sat-amber);
+  outline-offset: 1px;
+}
+
+.bastion-console[data-console-mode="satellite"] .sat-furniture,
+.bastion-console[data-console-mode="satellite"] .sat-age,
+.bastion-console[data-console-mode="satellite"] .sat-limit,
+.bastion-console[data-console-mode="satellite"] .sat-warn,
+.bastion-console[data-console-mode="satellite"] .sat-badge {
+  position: absolute;
+  margin: 0;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--sat-line);
+  background: var(--sat-panel);
+  color: var(--sat-text);
+  font-size: 12px;
+  z-index: var(--z-map-overlays);
+}
+
+.bastion-console[data-console-mode="satellite"] .sat-badge {
+  top: 8px;
+  left: 8px;
+  right: auto;
+  bottom: auto;
+}
+
+.bastion-console[data-console-mode="satellite"] .sat-age {
+  top: 44px;
+  left: 8px;
+  right: auto;
+  bottom: auto;
+  max-width: min(360px, calc(100% - 16px));
+}
+
+.bastion-console[data-console-mode="satellite"] .sat-limit {
+  top: 84px;
+  left: 8px;
+  right: auto;
+  bottom: auto;
+}
+
+.bastion-console[data-console-mode="satellite"] .sat-warn {
+  top: 120px;
+  left: 8px;
+  right: auto;
+  bottom: auto;
+}
+
+.bastion-console[data-console-mode="satellite"] .sat-furniture {
+  left: 8px;
+  right: auto;
+  bottom: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 220px;
+  pointer-events: none;
+}
+
+.bastion-console[data-console-mode="satellite"] .sat-furniture a {
+  color: #9fd0ff;
+}
+
+.bastion-console[data-console-mode="satellite"] .sat-labels {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: var(--z-map-labels);
+}
+
+.bastion-console[data-console-mode="satellite"] .sat-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #d5dde6;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.bastion-console[data-console-mode="satellite"] .sat-panel-open {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  z-index: var(--z-panels);
+}
+
+.bastion-console[data-console-mode="satellite"] .bastion-nav {
+  top: calc(var(--console-chrome-h, 44px) + 68px);
+  right: calc(var(--sat-panel-w) + 10px);
+  z-index: var(--z-map-overlays);
+  transform: none;
+}
+
+.bastion-console[data-console-mode="satellite"]:has(.sat-shell:not(.is-panel)) .bastion-nav {
+  right: 10px;
+}
+
+.bastion-console[data-console-mode="satellite"] .ix-now,
+.bastion-console[data-console-mode="satellite"] .bastion-ask,
+.bastion-console[data-console-mode="satellite"] .bastion-minimap,
+.bastion-console[data-console-mode="satellite"] .bastion-tele,
+.bastion-console[data-console-mode="satellite"] .console-status-bar {
+  display: none;
+}
+
+.bastion-console[data-console-mode="satellite"] .sat-dates,
+.bastion-console[data-console-mode="satellite"] .sat-inspector-open {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .bastion-console[data-console-mode="satellite"] .sat-shell,
+  .bastion-console[data-console-mode="satellite"] .sat-shell:not(.is-panel) {
+    grid-template-columns: var(--sat-rail) minmax(0, 1fr);
+    grid-template-areas:
+      "rail chips"
+      "rail map"
+      "rail timeline";
+  }
+
+  .bastion-console[data-console-mode="satellite"] .sat-panel {
+    position: absolute;
+    top: 64px;
+    right: 0;
+    bottom: var(--sat-timeline);
+    left: auto;
+    width: min(320px, calc(100vw - 72px));
+    height: auto;
+    z-index: var(--z-sheets);
+  }
+
+  .bastion-console[data-console-mode="satellite"] .bastion-nav {
+    top: calc(var(--console-chrome-h, 44px) + 68px);
+    right: 10px;
+  }
+
+  .bastion-console[data-console-mode="satellite"]:has(.sat-shell.is-panel) .bastion-nav {
+    right: calc(min(320px, 100vw - 72px) + 10px);
+  }
+}
+
+@media (max-width: 599px) {
+  .bastion-console[data-console-mode="satellite"] {
+    --console-chrome-h: 52px;
+    --sat-timeline: 64px;
+  }
+
+  .bastion-console[data-console-mode="satellite"] .sat-shell,
+  .bastion-console[data-console-mode="satellite"] .sat-shell:not(.is-panel) {
+    grid-template-columns: var(--sat-rail) minmax(0, 1fr);
+    grid-template-rows: 44px minmax(0, 1fr) var(--sat-timeline);
+    grid-template-areas:
+      "rail chips"
+      "rail map"
+      "rail timeline";
+  }
+
+  .bastion-console[data-console-mode="satellite"] .sat-rail {
+    position: relative;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    width: var(--sat-rail);
+    height: auto;
+    flex-direction: column;
+  }
+
+  .bastion-console[data-console-mode="satellite"] .sat-chips {
+    height: 44px;
+    padding: 0 8px;
+    right: auto;
+    left: auto;
+  }
+
+  .bastion-console[data-console-mode="satellite"] .sat-chips button,
+  .bastion-console[data-console-mode="satellite"] .sat-near {
+    min-height: 44px;
+    height: 44px;
+  }
+
+  .bastion-console[data-console-mode="satellite"] .sat-panel {
+    position: absolute;
+    left: var(--sat-rail);
+    right: var(--sat-nav);
+    top: auto;
+    bottom: var(--sat-timeline);
+    z-index: var(--z-sheets);
+    width: auto;
+    height: 42dvh;
+    border-left: 0;
+    border-top: 1px solid var(--sat-line);
+    z-index: var(--z-sheets);
+  }
+
+  .bastion-console[data-console-mode="satellite"] .sat-shell[data-sat-snap="peek"] .sat-panel {
+    height: 72px;
+  }
+
+  .bastion-console[data-console-mode="satellite"] .sat-shell[data-sat-snap="full"] .sat-panel {
+    height: min(72dvh, calc(100% - 44px - var(--sat-timeline)));
+  }
+
+  .bastion-console[data-console-mode="satellite"] .sat-snaps {
+    display: flex;
+    gap: 6px;
+    padding: 6px 8px;
+  }
+
+  .bastion-console[data-console-mode="satellite"] .sat-snaps button,
+  .bastion-console[data-console-mode="satellite"] .sat-panel-close {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .bastion-console[data-console-mode="satellite"] .bastion-nav,
+  .bastion-console[data-console-mode="satellite"]:has(.sat-shell.is-panel) .bastion-nav {
+    left: auto;
+    right: 4px;
+    top: calc(var(--console-chrome-h, 52px) + 52px);
+    width: 48px;
+    max-height: calc(100dvh - var(--console-chrome-h, 52px) - 52px - var(--sat-timeline) - 8px);
+    overflow: auto;
+    transform: none;
+    padding: 4px 2px;
+  }
+
+  .bastion-console[data-console-mode="satellite"] .bastion-nav-btn,
+  .bastion-console[data-console-mode="satellite"] .bastion-nav-compass,
+  .bastion-console[data-console-mode="satellite"] .bastion-nav-mode button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .bastion-console[data-console-mode="satellite"] .sat-shell,
+  .bastion-console[data-console-mode="satellite"] .sat-shell:not(.is-panel) {
+    grid-template-areas:
+      "rail chips"
+      "rail map"
+      "timeline timeline";
+  }
+
+  .bastion-console[data-console-mode="satellite"] .sat-timeline {
+    height: var(--sat-timeline);
+    overflow: hidden;
+    padding: 4px 8px;
+    z-index: var(--z-sheets);
+  }
+
+  .bastion-console[data-console-mode="satellite"] .sat-shell.is-phone .sat-timeline p.sat-legend {
+    font-size: 9px;
+    letter-spacing: 0;
+  }
+
+  .bastion-console[data-console-mode="satellite"] .sat-shell[data-sat-snap="half"] .sat-furniture,
+  .bastion-console[data-console-mode="satellite"] .sat-shell[data-sat-snap="full"] .sat-furniture {
+    display: none;
+  }
+
+  .bastion-console[data-console-mode="satellite"] .sat-age {
+    max-width: calc(100% - var(--sat-nav) - 16px);
+    white-space: normal;
+  }
+
+  .bastion-console[data-console-mode="satellite"] .sat-lane {
+    min-height: 18px;
+  }
+
+  .bastion-console[data-console-mode="satellite"] .sat-bar {
+    height: min(var(--bar-h, 16px), 16px);
+    max-height: 16px;
+  }
+
+  .bastion-console[data-console-mode="satellite"] .sat-furniture {
+    max-width: min(180px, calc(100% - var(--sat-nav) - 16px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bastion-console[data-console-mode="satellite"] .sat-label {
+    transition: none;
+  }
+}

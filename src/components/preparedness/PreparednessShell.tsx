@@ -46,9 +46,10 @@ import { getSoundEngine } from "@/lib/dashboard/sound";
 import { getPrefs, setPref, unfoldPanel, usePrefs } from "@/lib/ui/prefs";
 import ModeSwitch from "./ModeSwitch";
 import SatelliteShell, { type GibsCatalog } from "./SatelliteShell";
+import type { WaterLayerId } from "@/lib/satellite/water-layers";
 import { shiftDate, utcToday } from "@/lib/gibs/dates";
 import type { GibsRole } from "@/lib/gibs/roles";
-import { takeStaleFlag } from "@/lib/gibs/map-layer";
+import { takeRadarPictureCount, takeStaleFlag } from "@/lib/gibs/map-layer";
 import {
   MODE_FADE_MS,
   MODE_STORAGE_KEY,
@@ -171,17 +172,23 @@ export default function PreparednessShell({ initialId = null, initialDay = 0, in
   const [gibsCatalog, setGibsCatalog] = useState<GibsCatalog | null>(null);
   const [gibsError, setGibsError] = useState<string | null>(null);
   const [gibsRole, setGibsRole] = useState<GibsRole>("viirs");
+  const [waterLayer, setWaterLayer] = useState<WaterLayerId>("radar");
   const [gibsDate, setGibsDate] = useState<string>(utcToday());
-  const [compareDate, setCompareDate] = useState<string | null>(null);
-  const [compareSplit, setCompareSplit] = useState(0.5);
+  const [compareDate] = useState<string | null>(null);
+  const [compareSplit] = useState(0.5);
   const [gibsWarning, setGibsWarning] = useState<string | null>(null);
   const [gibsCached, setGibsCached] = useState(false);
+  const [radarPicture, setRadarPicture] = useState(false);
   const gibsImagery = useMemo(() => {
     if (consoleMode !== "satellite" || !gibsCatalog) return null;
+    if (waterLayer !== "true-colour" && gibsCatalog.radar) {
+      return { layerId: gibsCatalog.radar.id, date: gibsDate, maxZoom: gibsCatalog.radar.maxZoom, look: "radar" as const };
+    }
+    if (waterLayer !== "true-colour") return null;
     const layer = gibsCatalog.layers.find((item) => item.role === gibsRole);
     if (!layer) return null;
-    return { layerId: layer.id, date: layer.role === "blue-marble" ? "default" : gibsDate, maxZoom: layer.maxZoom };
-  }, [consoleMode, gibsCatalog, gibsRole, gibsDate]);
+    return { layerId: layer.id, date: layer.role === "blue-marble" ? "default" : gibsDate, maxZoom: layer.maxZoom, look: "true-colour" as const };
+  }, [consoleMode, gibsCatalog, gibsRole, gibsDate, waterLayer]);
   const [modeFade, setModeFade] = useState(false);
   const [modeUser, setModeUser] = useState("local");
   const [modeUserReady, setModeUserReady] = useState(false);
@@ -779,10 +786,12 @@ export default function PreparednessShell({ initialId = null, initialDay = 0, in
         setGibsCatalog(body);
         setGibsError(null);
         const first = body.layers.find((layer) => layer.role === "viirs") ?? body.layers[0];
-        if (first) {
-          setGibsRole(first.role);
-          if (first.date !== "default") setGibsDate(first.date);
+        if (first) setGibsRole(first.role);
+        if (body.radar?.date) {
+          setRadarPicture(false);
+          setGibsDate(body.radar.date);
         }
+        else if (first && first.date !== "default") setGibsDate(first.date);
       })
       .catch((error: unknown) => {
         if (!stop) setGibsError(error instanceof Error ? error.message : "The imagery catalogue is unavailable.");
@@ -799,9 +808,10 @@ export default function PreparednessShell({ initialId = null, initialDay = 0, in
         setGibsCached(true);
         setGibsWarning("Cached imagery. The provider did not return a fresh tile.");
       }
+      if (takeRadarPictureCount() > 0) setRadarPicture(true);
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [consoleMode]);
+  }, [consoleMode, gibsDate, waterLayer]);
 
   return (
     <main
@@ -846,6 +856,7 @@ export default function PreparednessShell({ initialId = null, initialDay = 0, in
           }}
           getHotspots={getHotspots}
           imagery={gibsImagery}
+          satellite={consoleMode === "satellite"}
           compareDate={consoleMode === "satellite" ? compareDate : null}
           compareSplit={compareSplit}
         />
@@ -894,35 +905,29 @@ export default function PreparednessShell({ initialId = null, initialDay = 0, in
       />
 
       <SatelliteShell
-        day={Math.floor(hudClock.simTimeSec / 86400)}
         regionLabel={
           scenario.regions.find((region) => region.id === selectedRegionId)?.name ?? "Illustrative region"
         }
-        phone={phone}
-        globe={phone && camera?.view.band === "GLOBE"}
+        band={camera?.view.band ?? "GLOBE"}
         catalog={gibsCatalog}
         catalogError={gibsError}
-        role={gibsRole}
+        waterLayer={waterLayer}
         date={gibsDate}
-        compareDate={compareDate}
-        compareSplit={compareSplit}
+        radarDate={gibsCatalog?.radar?.date ?? null}
+        radarPicture={radarPicture}
         zoom={camera?.view.zoom ?? 0}
         flat={viewMode === "2d"}
-        warning={gibsWarning ?? (gibsCatalog?.layers.find((item) => item.role === gibsRole)?.windowMissed ? "No picture in the last 5 days. Showing the newest composite that returned tiles." : null)}
+        warning={gibsWarning}
         cached={gibsCached}
-        onRole={(role) => {
-          setGibsRole(role);
-          const layer = gibsCatalog?.layers.find((item) => item.role === role);
-          if (layer && layer.date !== "default") setGibsDate(layer.date);
-          setCompareDate(null);
+        project={(lng, lat) => mapHandleRef.current?.project(lng, lat) ?? null}
+        onWaterLayer={(layer) => {
+          setRadarPicture(false);
+          setWaterLayer(layer);
         }}
-        onDate={setGibsDate}
-        onLatest={() => {
-          const layer = gibsCatalog?.layers.find((item) => item.role === gibsRole);
-          if (layer && layer.date !== "default") setGibsDate(layer.date);
+        onDate={(next) => {
+          setRadarPicture(false);
+          setGibsDate(next);
         }}
-        onCompareDate={setCompareDate}
-        onCompareSplit={setCompareSplit}
       />
 
       {phone && consoleMode === "simulation" && (
@@ -1020,7 +1025,7 @@ export default function PreparednessShell({ initialId = null, initialDay = 0, in
           )}
         </div>
       )}
-      {!briefing.open && (
+      {!briefing.open && consoleMode !== "satellite" && (
         <NowBar
           name={briefingDoc?.codename ?? scenario.name}
           clock={formatSimTime(hudClock.simTimeSec)}

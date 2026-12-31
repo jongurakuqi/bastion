@@ -1,0 +1,12 @@
+/* One z-index scale for the console. Satellite layout reads these tokens only. */
+
+:root {
+  --z-map: 1;
+  --z-map-labels: 20;
+  --z-map-overlays: 30;
+  --z-panels: 40;
+  --z-sheets: 50;
+  --z-popovers: 60;
+  --z-modals: 70;
+  --z-toasts: 80;
+}
