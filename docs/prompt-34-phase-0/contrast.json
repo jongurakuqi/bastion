@@ -1,0 +1,20 @@
+{
+  "measuredAt": "2026-12-31",
+  "method": "WCAG relative luminance on the Satellite CSS hex pairs. Live computed styles were not re-sampled for every pair.",
+  "pairs": [
+    { "name": "panel text on panel", "fg": "#e7eef6", "bg": "#0b1218", "ratio": 16.12, "aaText": true },
+    { "name": "panel muted on panel", "fg": "#c5d0dc", "bg": "#0b1218", "ratio": 12.06, "aaText": true },
+    { "name": "chip text on chip", "fg": "#f4f8fc", "bg": "#1a3148", "ratio": 12.48, "aaText": true },
+    { "name": "chip text on selected chip", "fg": "#f4f8fc", "bg": "#244868", "ratio": 8.94, "aaText": true },
+    { "name": "near-live on panel", "fg": "#9fd0ff", "bg": "#0b1218", "ratio": 11.62, "aaText": true },
+    { "name": "amber on panel", "fg": "#e0b15a", "bg": "#0b1218", "ratio": 9.52, "aaText": true },
+    { "name": "teal on panel", "fg": "#3ec6c0", "bg": "#0b1218", "ratio": 9.02, "aaText": true },
+    { "name": "timeline bar ink on bar", "fg": "#041018", "bg": "#6eb6ff", "ratio": 8.97, "aaText": true }
+  ],
+  "surfaceStep": {
+    "panel": "#0b1218",
+    "chip": "#1a3148",
+    "luminanceRatio": 1.416,
+    "note": "These two surfaces clear the 1.15 step. The page backdrop, raised card, and hover row are not separate Satellite tokens yet."
+  }
+}

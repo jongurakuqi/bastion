@@ -1,0 +1,2027 @@
+{
+  "measuredAt": "2026-12-31T23:30:54.002Z",
+  "environment": "next start on localhost:3001, headless Chrome, local signed-in session. No physical phone.",
+  "registerStatus": 200,
+  "coldGate": {
+    "note": "First sample was taken before paint entries existed. This second sample waited for network idle.",
+    "ttfbMs": 11,
+    "firstPaintMs": 148,
+    "firstContentfulPaintMs": 148,
+    "transferBytesFirstSample": 228205
+  },
+  "satelliteWarm": {
+    "label": "satellite-warm",
+    "wallNavMs": 1813,
+    "requestCount": 70,
+    "duplicateRequests": 4,
+    "tileRequests": 18,
+    "catalogRequests": 1,
+    "ttfbMs": 12,
+    "domContentLoadedMs": 537,
+    "loadMs": 538,
+    "firstPaintMs": 612,
+    "firstContentfulPaintMs": 612,
+    "resourceCount": 49,
+    "transferBytes": 3543268,
+    "longTaskCount": 0,
+    "longTaskMaxMs": 0,
+    "heapMB": 241.2
+  },
+  "simulationWarm": {
+    "label": "simulation-warm",
+    "wallNavMs": 2120,
+    "requestCount": 55,
+    "duplicateRequests": 4,
+    "tileRequests": 0,
+    "catalogRequests": 0,
+    "ttfbMs": 22,
+    "domContentLoadedMs": 479,
+    "loadMs": 479,
+    "firstPaintMs": 568,
+    "firstContentfulPaintMs": 568,
+    "resourceCount": 35,
+    "transferBytes": 3542007,
+    "longTaskCount": 0,
+    "longTaskMaxMs": 0,
+    "heapMB": 367.2
+  },
+  "modeSwitchMs": 219,
+  "press": {
+    "samples": [
+      0.3,
+      1.6,
+      156.1,
+      161.8,
+      167.6,
+      168.8,
+      173.3
+    ],
+    "p50": 161.8,
+    "p95": 173.3
+  },
+  "views": {
+    "320": {
+      "default": {
+        "mode": "satellite",
+        "controls": 57,
+        "under44": 30,
+        "under44Sample": [
+          {
+            "name": "Imagery: NASA GIBS / EOSDIS",
+            "w": 158,
+            "h": 36
+          },
+          {
+            "name": "S1 2026-12-18",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-19",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-20",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-21",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-22",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-23",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-24",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-25",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-26",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-27",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-28",
+            "w": 16,
+            "h": 16
+          }
+        ],
+        "overlaps": [
+          "furniture / panel"
+        ],
+        "mapShare": 64.2,
+        "honesty": {
+          "nearLive": true,
+          "radarView": true,
+          "sarStyle": false,
+          "derived": true,
+          "age": true
+        },
+        "noise": {
+          "colors": 25,
+          "fontSizes": [
+            "10px",
+            "11px",
+            "12px",
+            "13px",
+            "14px",
+            "16px",
+            "8.5px",
+            "8px",
+            "9px"
+          ],
+          "radii": [
+            "6px",
+            "8px",
+            "2px 2px 0px 0px",
+            "14px",
+            "50%"
+          ],
+          "shadows": 1,
+          "textItems": 61
+        },
+        "chrome": {
+          "top": 0,
+          "headerH": 52,
+          "railW": 56,
+          "panelW": 192,
+          "timelineH": 64
+        }
+      },
+      "layers": {
+        "mode": "satellite",
+        "controls": 56,
+        "under44": 29,
+        "under44Sample": [
+          {
+            "name": "S1 2026-12-18",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-19",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-20",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-21",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-22",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-23",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-24",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-25",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-26",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-27",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-28",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-29",
+            "w": 16,
+            "h": 16
+          }
+        ],
+        "overlaps": [],
+        "mapShare": 64.2,
+        "honesty": {
+          "nearLive": true,
+          "radarView": true,
+          "sarStyle": false,
+          "derived": true,
+          "age": true
+        },
+        "noise": {
+          "colors": 24,
+          "fontSizes": [
+            "10px",
+            "11px",
+            "12px",
+            "13px",
+            "14px",
+            "16px",
+            "8.5px",
+            "8px",
+            "9px"
+          ],
+          "radii": [
+            "6px",
+            "8px",
+            "2px 2px 0px 0px",
+            "14px",
+            "50%"
+          ],
+          "shadows": 1,
+          "textItems": 56
+        },
+        "chrome": {
+          "top": 0,
+          "headerH": 52,
+          "railW": 56,
+          "panelW": 192,
+          "timelineH": 64
+        }
+      },
+      "scenes": {
+        "mode": "satellite",
+        "controls": 56,
+        "under44": 29,
+        "under44Sample": [
+          {
+            "name": "S1 2026-12-18",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-19",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-20",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-21",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-22",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-23",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-24",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-25",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-26",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-27",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-28",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-29",
+            "w": 16,
+            "h": 16
+          }
+        ],
+        "overlaps": [],
+        "mapShare": 64.2,
+        "honesty": {
+          "nearLive": true,
+          "radarView": true,
+          "sarStyle": false,
+          "derived": true,
+          "age": true
+        },
+        "noise": {
+          "colors": 24,
+          "fontSizes": [
+            "10px",
+            "11px",
+            "12px",
+            "13px",
+            "14px",
+            "16px",
+            "8.5px",
+            "8px",
+            "9px"
+          ],
+          "radii": [
+            "6px",
+            "8px",
+            "2px 2px 0px 0px",
+            "14px",
+            "50%"
+          ],
+          "shadows": 1,
+          "textItems": 43
+        },
+        "chrome": {
+          "top": 0,
+          "headerH": 52,
+          "railW": 56,
+          "panelW": 192,
+          "timelineH": 64
+        }
+      },
+      "sheetHalf": {
+        "mode": "satellite",
+        "controls": 56,
+        "under44": 29,
+        "under44Sample": [
+          {
+            "name": "S1 2026-12-18",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-19",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-20",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-21",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-22",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-23",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-24",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-25",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-26",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-27",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-28",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-29",
+            "w": 16,
+            "h": 16
+          }
+        ],
+        "overlaps": [],
+        "mapShare": 64.2,
+        "honesty": {
+          "nearLive": true,
+          "radarView": true,
+          "sarStyle": false,
+          "derived": true,
+          "age": true
+        },
+        "noise": {
+          "colors": 24,
+          "fontSizes": [
+            "10px",
+            "11px",
+            "12px",
+            "13px",
+            "14px",
+            "16px",
+            "8.5px",
+            "8px",
+            "9px"
+          ],
+          "radii": [
+            "6px",
+            "8px",
+            "2px 2px 0px 0px",
+            "14px",
+            "50%"
+          ],
+          "shadows": 1,
+          "textItems": 43
+        },
+        "chrome": {
+          "top": 0,
+          "headerH": 52,
+          "railW": 56,
+          "panelW": 192,
+          "timelineH": 64
+        }
+      }
+    },
+    "375": {
+      "default": {
+        "mode": "satellite",
+        "controls": 57,
+        "under44": 30,
+        "under44Sample": [
+          {
+            "name": "Imagery: NASA GIBS / EOSDIS",
+            "w": 162,
+            "h": 36
+          },
+          {
+            "name": "S1 2026-12-18",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-19",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-20",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-21",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-22",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-23",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-24",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-25",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-26",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-27",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-28",
+            "w": 18,
+            "h": 16
+          }
+        ],
+        "overlaps": [
+          "furniture / panel"
+        ],
+        "mapShare": 66.2,
+        "honesty": {
+          "nearLive": true,
+          "radarView": true,
+          "sarStyle": false,
+          "derived": true,
+          "age": true
+        },
+        "noise": {
+          "colors": 25,
+          "fontSizes": [
+            "10px",
+            "11px",
+            "12px",
+            "13px",
+            "14px",
+            "16px",
+            "8.5px",
+            "8px",
+            "9px"
+          ],
+          "radii": [
+            "6px",
+            "8px",
+            "2px 2px 0px 0px",
+            "14px",
+            "50%"
+          ],
+          "shadows": 1,
+          "textItems": 62
+        },
+        "chrome": {
+          "top": 0,
+          "headerH": 52,
+          "railW": 56,
+          "panelW": 247,
+          "timelineH": 64
+        }
+      },
+      "layers": {
+        "mode": "satellite",
+        "controls": 56,
+        "under44": 29,
+        "under44Sample": [
+          {
+            "name": "S1 2026-12-18",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-19",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-20",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-21",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-22",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-23",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-24",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-25",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-26",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-27",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-28",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-29",
+            "w": 18,
+            "h": 16
+          }
+        ],
+        "overlaps": [],
+        "mapShare": 66.2,
+        "honesty": {
+          "nearLive": true,
+          "radarView": true,
+          "sarStyle": false,
+          "derived": true,
+          "age": true
+        },
+        "noise": {
+          "colors": 24,
+          "fontSizes": [
+            "10px",
+            "11px",
+            "12px",
+            "13px",
+            "14px",
+            "16px",
+            "8.5px",
+            "8px",
+            "9px"
+          ],
+          "radii": [
+            "6px",
+            "8px",
+            "2px 2px 0px 0px",
+            "14px",
+            "50%"
+          ],
+          "shadows": 1,
+          "textItems": 58
+        },
+        "chrome": {
+          "top": 0,
+          "headerH": 52,
+          "railW": 56,
+          "panelW": 247,
+          "timelineH": 64
+        }
+      },
+      "scenes": {
+        "mode": "satellite",
+        "controls": 56,
+        "under44": 29,
+        "under44Sample": [
+          {
+            "name": "S1 2026-12-18",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-19",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-20",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-21",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-22",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-23",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-24",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-25",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-26",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-27",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-28",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-29",
+            "w": 18,
+            "h": 16
+          }
+        ],
+        "overlaps": [],
+        "mapShare": 66.2,
+        "honesty": {
+          "nearLive": true,
+          "radarView": true,
+          "sarStyle": false,
+          "derived": true,
+          "age": true
+        },
+        "noise": {
+          "colors": 24,
+          "fontSizes": [
+            "10px",
+            "11px",
+            "12px",
+            "13px",
+            "14px",
+            "16px",
+            "8.5px",
+            "8px",
+            "9px"
+          ],
+          "radii": [
+            "6px",
+            "8px",
+            "2px 2px 0px 0px",
+            "14px",
+            "50%"
+          ],
+          "shadows": 1,
+          "textItems": 45
+        },
+        "chrome": {
+          "top": 0,
+          "headerH": 52,
+          "railW": 56,
+          "panelW": 247,
+          "timelineH": 64
+        }
+      },
+      "sheetHalf": {
+        "mode": "satellite",
+        "controls": 56,
+        "under44": 29,
+        "under44Sample": [
+          {
+            "name": "S1 2026-12-18",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-19",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-20",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-21",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-22",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-23",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-24",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-25",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-26",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-27",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-28",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-29",
+            "w": 18,
+            "h": 16
+          }
+        ],
+        "overlaps": [],
+        "mapShare": 66.2,
+        "honesty": {
+          "nearLive": true,
+          "radarView": true,
+          "sarStyle": false,
+          "derived": true,
+          "age": true
+        },
+        "noise": {
+          "colors": 24,
+          "fontSizes": [
+            "10px",
+            "11px",
+            "12px",
+            "13px",
+            "14px",
+            "16px",
+            "8.5px",
+            "8px",
+            "9px"
+          ],
+          "radii": [
+            "6px",
+            "8px",
+            "2px 2px 0px 0px",
+            "14px",
+            "50%"
+          ],
+          "shadows": 1,
+          "textItems": 45
+        },
+        "chrome": {
+          "top": 0,
+          "headerH": 52,
+          "railW": 56,
+          "panelW": 247,
+          "timelineH": 64
+        }
+      }
+    },
+    "414": {
+      "default": {
+        "mode": "satellite",
+        "controls": 57,
+        "under44": 30,
+        "under44Sample": [
+          {
+            "name": "Imagery: NASA GIBS / EOSDIS",
+            "w": 162,
+            "h": 36
+          },
+          {
+            "name": "S1 2026-12-18",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-19",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-20",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-21",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-22",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-23",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-24",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-25",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-26",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-27",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-28",
+            "w": 18,
+            "h": 16
+          }
+        ],
+        "overlaps": [
+          "furniture / panel"
+        ],
+        "mapShare": 67.3,
+        "honesty": {
+          "nearLive": true,
+          "radarView": true,
+          "sarStyle": false,
+          "derived": true,
+          "age": true
+        },
+        "noise": {
+          "colors": 25,
+          "fontSizes": [
+            "10px",
+            "11px",
+            "12px",
+            "13px",
+            "14px",
+            "16px",
+            "8.5px",
+            "8px",
+            "9px"
+          ],
+          "radii": [
+            "6px",
+            "8px",
+            "2px 2px 0px 0px",
+            "14px",
+            "50%"
+          ],
+          "shadows": 1,
+          "textItems": 62
+        },
+        "chrome": {
+          "top": 0,
+          "headerH": 52,
+          "railW": 56,
+          "panelW": 286,
+          "timelineH": 64
+        }
+      },
+      "layers": {
+        "mode": "satellite",
+        "controls": 56,
+        "under44": 29,
+        "under44Sample": [
+          {
+            "name": "S1 2026-12-18",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-19",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-20",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-21",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-22",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-23",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-24",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-25",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-26",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-27",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-28",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-29",
+            "w": 18,
+            "h": 16
+          }
+        ],
+        "overlaps": [],
+        "mapShare": 67.3,
+        "honesty": {
+          "nearLive": true,
+          "radarView": true,
+          "sarStyle": false,
+          "derived": true,
+          "age": true
+        },
+        "noise": {
+          "colors": 24,
+          "fontSizes": [
+            "10px",
+            "11px",
+            "12px",
+            "13px",
+            "14px",
+            "16px",
+            "8.5px",
+            "8px",
+            "9px"
+          ],
+          "radii": [
+            "6px",
+            "8px",
+            "2px 2px 0px 0px",
+            "14px",
+            "50%"
+          ],
+          "shadows": 1,
+          "textItems": 58
+        },
+        "chrome": {
+          "top": 0,
+          "headerH": 52,
+          "railW": 56,
+          "panelW": 286,
+          "timelineH": 64
+        }
+      },
+      "scenes": {
+        "mode": "satellite",
+        "controls": 56,
+        "under44": 29,
+        "under44Sample": [
+          {
+            "name": "S1 2026-12-18",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-19",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-20",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-21",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-22",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-23",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-24",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-25",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-26",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-27",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-28",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-29",
+            "w": 18,
+            "h": 16
+          }
+        ],
+        "overlaps": [],
+        "mapShare": 67.3,
+        "honesty": {
+          "nearLive": true,
+          "radarView": true,
+          "sarStyle": false,
+          "derived": true,
+          "age": true
+        },
+        "noise": {
+          "colors": 24,
+          "fontSizes": [
+            "10px",
+            "11px",
+            "12px",
+            "13px",
+            "14px",
+            "16px",
+            "8.5px",
+            "8px",
+            "9px"
+          ],
+          "radii": [
+            "6px",
+            "8px",
+            "2px 2px 0px 0px",
+            "14px",
+            "50%"
+          ],
+          "shadows": 1,
+          "textItems": 45
+        },
+        "chrome": {
+          "top": 0,
+          "headerH": 52,
+          "railW": 56,
+          "panelW": 286,
+          "timelineH": 64
+        }
+      },
+      "sheetHalf": {
+        "mode": "satellite",
+        "controls": 56,
+        "under44": 29,
+        "under44Sample": [
+          {
+            "name": "S1 2026-12-18",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-19",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-20",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-21",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-22",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-23",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-24",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-25",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-26",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-27",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-28",
+            "w": 18,
+            "h": 16
+          },
+          {
+            "name": "S1 2026-12-29",
+            "w": 18,
+            "h": 16
+          }
+        ],
+        "overlaps": [],
+        "mapShare": 67.3,
+        "honesty": {
+          "nearLive": true,
+          "radarView": true,
+          "sarStyle": false,
+          "derived": true,
+          "age": true
+        },
+        "noise": {
+          "colors": 24,
+          "fontSizes": [
+            "10px",
+            "11px",
+            "12px",
+            "13px",
+            "14px",
+            "16px",
+            "8.5px",
+            "8px",
+            "9px"
+          ],
+          "radii": [
+            "6px",
+            "8px",
+            "2px 2px 0px 0px",
+            "14px",
+            "50%"
+          ],
+          "shadows": 1,
+          "textItems": 45
+        },
+        "chrome": {
+          "top": 0,
+          "headerH": 52,
+          "railW": 56,
+          "panelW": 286,
+          "timelineH": 64
+        }
+      }
+    },
+    "768": {
+      "default": {
+        "mode": "satellite",
+        "controls": 58,
+        "under44": 44,
+        "under44Sample": [
+          {
+            "name": "Satellite",
+            "w": 74,
+            "h": 26
+          },
+          {
+            "name": "Simulation",
+            "w": 81,
+            "h": 26
+          },
+          {
+            "name": "Go to country or city",
+            "w": 151,
+            "h": 26
+          },
+          {
+            "name": "Music off",
+            "w": 48,
+            "h": 26
+          },
+          {
+            "name": "Briefing",
+            "w": 68,
+            "h": 26
+          },
+          {
+            "name": "Scenarios",
+            "w": 74,
+            "h": 26
+          },
+          {
+            "name": "Imagery: NASA GIBS / EOSDIS",
+            "w": 194,
+            "h": 18
+          },
+          {
+            "name": "S1 2026-12-18",
+            "w": 18,
+            "h": 28
+          },
+          {
+            "name": "S1 2026-12-19",
+            "w": 18,
+            "h": 28
+          },
+          {
+            "name": "S1 2026-12-20",
+            "w": 18,
+            "h": 28
+          },
+          {
+            "name": "S1 2026-12-21",
+            "w": 18,
+            "h": 28
+          },
+          {
+            "name": "S1 2026-12-22",
+            "w": 18,
+            "h": 28
+          }
+        ],
+        "overlaps": [],
+        "mapShare": 72.8,
+        "honesty": {
+          "nearLive": true,
+          "radarView": true,
+          "sarStyle": false,
+          "derived": true,
+          "age": true
+        },
+        "noise": {
+          "colors": 28,
+          "fontSizes": [
+            "10px",
+            "11px",
+            "12px",
+            "13px",
+            "14px",
+            "16px",
+            "7px",
+            "8.5px",
+            "8px",
+            "9px"
+          ],
+          "radii": [
+            "6px",
+            "8px",
+            "4px",
+            "2px 2px 0px 0px",
+            "14px",
+            "50%"
+          ],
+          "shadows": 1,
+          "textItems": 64
+        },
+        "chrome": {
+          "top": 0,
+          "headerH": 0,
+          "railW": 56,
+          "panelW": 320,
+          "timelineH": 96
+        }
+      },
+      "layers": {
+        "mode": "satellite",
+        "controls": 58,
+        "under44": 44,
+        "under44Sample": [
+          {
+            "name": "Satellite",
+            "w": 74,
+            "h": 26
+          },
+          {
+            "name": "Simulation",
+            "w": 81,
+            "h": 26
+          },
+          {
+            "name": "Go to country or city",
+            "w": 151,
+            "h": 26
+          },
+          {
+            "name": "Music off",
+            "w": 48,
+            "h": 26
+          },
+          {
+            "name": "Briefing",
+            "w": 68,
+            "h": 26
+          },
+          {
+            "name": "Scenarios",
+            "w": 74,
+            "h": 26
+          },
+          {
+            "name": "Imagery: NASA GIBS / EOSDIS",
+            "w": 194,
+            "h": 18
+          },
+          {
+            "name": "S1 2026-12-18",
+            "w": 18,
+            "h": 28
+          },
+          {
+            "name": "S1 2026-12-19",
+            "w": 18,
+            "h": 28
+          },
+          {
+            "name": "S1 2026-12-20",
+            "w": 18,
+            "h": 28
+          },
+          {
+            "name": "S1 2026-12-21",
+            "w": 18,
+            "h": 28
+          },
+          {
+            "name": "S1 2026-12-22",
+            "w": 18,
+            "h": 28
+          }
+        ],
+        "overlaps": [],
+        "mapShare": 72.8,
+        "honesty": {
+          "nearLive": true,
+          "radarView": true,
+          "sarStyle": false,
+          "derived": true,
+          "age": true
+        },
+        "noise": {
+          "colors": 28,
+          "fontSizes": [
+            "10px",
+            "11px",
+            "12px",
+            "13px",
+            "14px",
+            "16px",
+            "7px",
+            "8.5px",
+            "8px",
+            "9px"
+          ],
+          "radii": [
+            "6px",
+            "8px",
+            "4px",
+            "2px 2px 0px 0px",
+            "14px",
+            "50%"
+          ],
+          "shadows": 1,
+          "textItems": 64
+        },
+        "chrome": {
+          "top": 0,
+          "headerH": 0,
+          "railW": 56,
+          "panelW": 320,
+          "timelineH": 96
+        }
+      },
+      "scenes": {
+        "mode": "satellite",
+        "controls": 58,
+        "under44": 44,
+        "under44Sample": [
+          {
+            "name": "Satellite",
+            "w": 74,
+            "h": 26
+          },
+          {
+            "name": "Simulation",
+            "w": 81,
+            "h": 26
+          },
+          {
+            "name": "Go to country or city",
+            "w": 151,
+            "h": 26
+          },
+          {
+            "name": "Music off",
+            "w": 48,
+            "h": 26
+          },
+          {
+            "name": "Briefing",
+            "w": 68,
+            "h": 26
+          },
+          {
+            "name": "Scenarios",
+            "w": 74,
+            "h": 26
+          },
+          {
+            "name": "Imagery: NASA GIBS / EOSDIS",
+            "w": 194,
+            "h": 18
+          },
+          {
+            "name": "S1 2026-12-18",
+            "w": 18,
+            "h": 28
+          },
+          {
+            "name": "S1 2026-12-19",
+            "w": 18,
+            "h": 28
+          },
+          {
+            "name": "S1 2026-12-20",
+            "w": 18,
+            "h": 28
+          },
+          {
+            "name": "S1 2026-12-21",
+            "w": 18,
+            "h": 28
+          },
+          {
+            "name": "S1 2026-12-22",
+            "w": 18,
+            "h": 28
+          }
+        ],
+        "overlaps": [],
+        "mapShare": 72.8,
+        "honesty": {
+          "nearLive": true,
+          "radarView": true,
+          "sarStyle": false,
+          "derived": true,
+          "age": true
+        },
+        "noise": {
+          "colors": 28,
+          "fontSizes": [
+            "10px",
+            "11px",
+            "12px",
+            "13px",
+            "14px",
+            "16px",
+            "7px",
+            "8.5px",
+            "8px",
+            "9px"
+          ],
+          "radii": [
+            "6px",
+            "8px",
+            "4px",
+            "2px 2px 0px 0px",
+            "14px",
+            "50%"
+          ],
+          "shadows": 1,
+          "textItems": 51
+        },
+        "chrome": {
+          "top": 0,
+          "headerH": 0,
+          "railW": 56,
+          "panelW": 320,
+          "timelineH": 96
+        }
+      }
+    },
+    "1440": {
+      "default": {
+        "mode": "satellite",
+        "controls": 65,
+        "under44": 51,
+        "under44Sample": [
+          {
+            "name": "Satellite",
+            "w": 74,
+            "h": 26
+          },
+          {
+            "name": "Simulation",
+            "w": 81,
+            "h": 26
+          },
+          {
+            "name": "Go to country or city",
+            "w": 258,
+            "h": 26
+          },
+          {
+            "name": "Music off",
+            "w": 48,
+            "h": 26
+          },
+          {
+            "name": "Layers",
+            "w": 55,
+            "h": 26
+          },
+          {
+            "name": "View",
+            "w": 42,
+            "h": 26
+          },
+          {
+            "name": "Regions",
+            "w": 61,
+            "h": 26
+          },
+          {
+            "name": "Hospitals",
+            "w": 74,
+            "h": 26
+          },
+          {
+            "name": "Policy",
+            "w": 55,
+            "h": 26
+          },
+          {
+            "name": "Briefing",
+            "w": 68,
+            "h": 26
+          },
+          {
+            "name": "Scenarios",
+            "w": 74,
+            "h": 26
+          },
+          {
+            "name": "Settings",
+            "w": 68,
+            "h": 26
+          }
+        ],
+        "overlaps": [],
+        "mapShare": 58,
+        "honesty": {
+          "nearLive": true,
+          "radarView": false,
+          "sarStyle": true,
+          "derived": true,
+          "age": true
+        },
+        "noise": {
+          "colors": 29,
+          "fontSizes": [
+            "10px",
+            "11px",
+            "12px",
+            "13px",
+            "14px",
+            "16px",
+            "7px",
+            "8.5px",
+            "8px",
+            "9px"
+          ],
+          "radii": [
+            "6px",
+            "8px",
+            "4px",
+            "2px 2px 0px 0px",
+            "14px",
+            "50%"
+          ],
+          "shadows": 1,
+          "textItems": 72
+        },
+        "chrome": {
+          "top": 0,
+          "headerH": 0,
+          "railW": 56,
+          "panelW": 320,
+          "timelineH": 96
+        }
+      },
+      "layers": {
+        "mode": "satellite",
+        "controls": 65,
+        "under44": 51,
+        "under44Sample": [
+          {
+            "name": "Satellite",
+            "w": 74,
+            "h": 26
+          },
+          {
+            "name": "Simulation",
+            "w": 81,
+            "h": 26
+          },
+          {
+            "name": "Go to country or city",
+            "w": 258,
+            "h": 26
+          },
+          {
+            "name": "Music off",
+            "w": 48,
+            "h": 26
+          },
+          {
+            "name": "Layers",
+            "w": 55,
+            "h": 26
+          },
+          {
+            "name": "View",
+            "w": 42,
+            "h": 26
+          },
+          {
+            "name": "Regions",
+            "w": 61,
+            "h": 26
+          },
+          {
+            "name": "Hospitals",
+            "w": 74,
+            "h": 26
+          },
+          {
+            "name": "Policy",
+            "w": 55,
+            "h": 26
+          },
+          {
+            "name": "Briefing",
+            "w": 68,
+            "h": 26
+          },
+          {
+            "name": "Scenarios",
+            "w": 74,
+            "h": 26
+          },
+          {
+            "name": "Settings",
+            "w": 68,
+            "h": 26
+          }
+        ],
+        "overlaps": [],
+        "mapShare": 58,
+        "honesty": {
+          "nearLive": true,
+          "radarView": true,
+          "sarStyle": false,
+          "derived": true,
+          "age": true
+        },
+        "noise": {
+          "colors": 29,
+          "fontSizes": [
+            "10px",
+            "11px",
+            "12px",
+            "13px",
+            "14px",
+            "16px",
+            "7px",
+            "8.5px",
+            "8px",
+            "9px"
+          ],
+          "radii": [
+            "6px",
+            "8px",
+            "4px",
+            "2px 2px 0px 0px",
+            "14px",
+            "50%"
+          ],
+          "shadows": 1,
+          "textItems": 72
+        },
+        "chrome": {
+          "top": 0,
+          "headerH": 0,
+          "railW": 56,
+          "panelW": 320,
+          "timelineH": 96
+        }
+      },
+      "scenes": {
+        "mode": "satellite",
+        "controls": 65,
+        "under44": 51,
+        "under44Sample": [
+          {
+            "name": "Satellite",
+            "w": 74,
+            "h": 26
+          },
+          {
+            "name": "Simulation",
+            "w": 81,
+            "h": 26
+          },
+          {
+            "name": "Go to country or city",
+            "w": 258,
+            "h": 26
+          },
+          {
+            "name": "Music off",
+            "w": 48,
+            "h": 26
+          },
+          {
+            "name": "Layers",
+            "w": 55,
+            "h": 26
+          },
+          {
+            "name": "View",
+            "w": 42,
+            "h": 26
+          },
+          {
+            "name": "Regions",
+            "w": 61,
+            "h": 26
+          },
+          {
+            "name": "Hospitals",
+            "w": 74,
+            "h": 26
+          },
+          {
+            "name": "Policy",
+            "w": 55,
+            "h": 26
+          },
+          {
+            "name": "Briefing",
+            "w": 68,
+            "h": 26
+          },
+          {
+            "name": "Scenarios",
+            "w": 74,
+            "h": 26
+          },
+          {
+            "name": "Settings",
+            "w": 68,
+            "h": 26
+          }
+        ],
+        "overlaps": [],
+        "mapShare": 58,
+        "honesty": {
+          "nearLive": true,
+          "radarView": true,
+          "sarStyle": false,
+          "derived": true,
+          "age": true
+        },
+        "noise": {
+          "colors": 29,
+          "fontSizes": [
+            "10px",
+            "11px",
+            "12px",
+            "13px",
+            "14px",
+            "16px",
+            "7px",
+            "8.5px",
+            "8px",
+            "9px"
+          ],
+          "radii": [
+            "6px",
+            "8px",
+            "4px",
+            "2px 2px 0px 0px",
+            "14px",
+            "50%"
+          ],
+          "shadows": 1,
+          "textItems": 59
+        },
+        "chrome": {
+          "top": 0,
+          "headerH": 0,
+          "railW": 56,
+          "panelW": 320,
+          "timelineH": 96
+        }
+      }
+    }
+  },
+  "simulation": {
+    "375": {
+      "mode": "simulation",
+      "hospitals": 3
+    },
+    "768": {
+      "mode": "simulation",
+      "hospitals": 2
+    },
+    "1440": {
+      "mode": "simulation",
+      "hospitals": 2
+    }
+  },
+  "consoleErrors": [],
+  "unmeasured": [
+    "touch-to-photon",
+    "long tasks (PerformanceObserver was not enabled; a zero count is not a measurement)",
+    "30 minute heap",
+    "physical phone",
+    "CPU profile"
+  ],
+  "notes": {
+    "satellite1440Badge": "At 1.8 s the default audit still read SAR-style display. The screenshot taken immediately after shows Radar view.",
+    "mapShareDefinition": "Satellite map region area divided by viewport area, panel open.",
+    "pressSample": "Synthetic pointerdown to the next animation frame on a water chip. Not touch-to-photon. Samples were 0.3, 1.6, then about 160 ms."
+  }
+}

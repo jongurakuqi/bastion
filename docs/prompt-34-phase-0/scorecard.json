@@ -1,0 +1,28 @@
+{
+  "phase": 0,
+  "rule": "Gap closed stays empty until a later phase changes a number. Floor is the physical or prompt limit. After is blank in Phase 0.",
+  "determinism": {
+    "ticks": 48,
+    "cells": 27979,
+    "sha256": "96977096c0d66d20bbcfcdb967db8457996a2d2eaf26c6adfd79aa2a731478c3"
+  },
+  "rows": [
+    { "id": "gate-first-paint", "unit": "ms", "floor": 0, "baseline": 148, "after": null, "gapClosedPct": null, "note": "Production localhost, second sample." },
+    { "id": "satellite-warm-first-paint", "unit": "ms", "floor": 0, "baseline": 612, "after": null, "gapClosedPct": null },
+    { "id": "simulation-warm-first-paint", "unit": "ms", "floor": 0, "baseline": 568, "after": null, "gapClosedPct": null },
+    { "id": "satellite-warm-requests", "unit": "count", "floor": null, "baseline": 70, "after": null, "gapClosedPct": null },
+    { "id": "satellite-warm-bytes", "unit": "bytes", "floor": 0, "baseline": 3543268, "after": null, "gapClosedPct": null },
+    { "id": "satellite-duplicate-requests", "unit": "count", "floor": 0, "baseline": 4, "after": null, "gapClosedPct": null },
+    { "id": "satellite-tile-requests", "unit": "count", "floor": null, "baseline": 18, "after": null, "gapClosedPct": null },
+    { "id": "mode-switch", "unit": "ms", "floor": 16, "baseline": 219, "after": null, "gapClosedPct": null },
+    { "id": "satellite-heap", "unit": "MB", "floor": null, "baseline": 241.2, "after": null, "gapClosedPct": null },
+    { "id": "simulation-heap", "unit": "MB", "floor": null, "baseline": 367.2, "after": null, "gapClosedPct": null },
+    { "id": "satellite-1440-under-44", "unit": "controls", "floor": 0, "baseline": 51, "after": null, "gapClosedPct": null, "of": 65 },
+    { "id": "satellite-375-under-44", "unit": "controls", "floor": 0, "baseline": 30, "after": null, "gapClosedPct": null, "of": 57 },
+    { "id": "satellite-phone-overlaps", "unit": "pairs", "floor": 0, "baseline": 1, "after": null, "gapClosedPct": null, "note": "furniture / panel at 320, 375, and 414." },
+    { "id": "satellite-1440-map-share", "unit": "percent", "floor": 70, "baseline": 58, "after": null, "gapClosedPct": null, "note": "Panel open. Floor here is the Prompt 34 desktop target, not a physics floor." },
+    { "id": "satellite-1440-colours", "unit": "count", "floor": null, "baseline": 29, "after": null, "gapClosedPct": null },
+    { "id": "satellite-1440-text-items", "unit": "count", "floor": null, "baseline": 72, "after": null, "gapClosedPct": null },
+    { "id": "touch-to-photon", "unit": "ms", "floor": 16, "baseline": null, "after": null, "gapClosedPct": null, "note": "Unmeasured. No physical device." }
+  ]
+}
