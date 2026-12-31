@@ -45,7 +45,10 @@ import { infectionShare, setScorePressure } from "@/lib/audio/score";
 import { getSoundEngine } from "@/lib/dashboard/sound";
 import { getPrefs, setPref, unfoldPanel, usePrefs } from "@/lib/ui/prefs";
 import ModeSwitch from "./ModeSwitch";
-import SatelliteShell from "./SatelliteShell";
+import SatelliteShell, { type GibsCatalog } from "./SatelliteShell";
+import { shiftDate, utcToday } from "@/lib/gibs/dates";
+import type { GibsRole } from "@/lib/gibs/roles";
+import { takeStaleFlag } from "@/lib/gibs/map-layer";
 import {
   MODE_FADE_MS,
   MODE_STORAGE_KEY,
@@ -165,6 +168,20 @@ export default function PreparednessShell({ initialId = null, initialDay = 0, in
   const [consoleMode, setConsoleMode] = useState<ConsoleMode>(() =>
     resolveMode({ urlMode: initialMode, remembered: null }),
   );
+  const [gibsCatalog, setGibsCatalog] = useState<GibsCatalog | null>(null);
+  const [gibsError, setGibsError] = useState<string | null>(null);
+  const [gibsRole, setGibsRole] = useState<GibsRole>("viirs");
+  const [gibsDate, setGibsDate] = useState<string>(utcToday());
+  const [compareDate, setCompareDate] = useState<string | null>(null);
+  const [compareSplit, setCompareSplit] = useState(0.5);
+  const [gibsWarning, setGibsWarning] = useState<string | null>(null);
+  const [gibsCached, setGibsCached] = useState(false);
+  const gibsImagery = useMemo(() => {
+    if (consoleMode !== "satellite" || !gibsCatalog) return null;
+    const layer = gibsCatalog.layers.find((item) => item.role === gibsRole);
+    if (!layer) return null;
+    return { layerId: layer.id, date: layer.role === "blue-marble" ? "default" : gibsDate, maxZoom: layer.maxZoom };
+  }, [consoleMode, gibsCatalog, gibsRole, gibsDate]);
   const [modeFade, setModeFade] = useState(false);
   const [modeUser, setModeUser] = useState("local");
   const [modeUserReady, setModeUserReady] = useState(false);
@@ -666,6 +683,18 @@ export default function PreparednessShell({ initialId = null, initialDay = 0, in
           if (e.shiftKey) void getSoundEngine().toggle();
           else switchMode(otherMode(consoleMode));
           return;
+        case "ArrowLeft":
+          if (consoleMode === "satellite") {
+            e.preventDefault();
+            setGibsDate((value) => shiftDate(value, -1));
+          }
+          return;
+        case "ArrowRight":
+          if (consoleMode === "satellite") {
+            e.preventDefault();
+            setGibsDate((value) => (value >= utcToday() ? value : shiftDate(value, 1)));
+          }
+          return;
         case "1":
         case "2":
         case "3":
@@ -739,6 +768,41 @@ export default function PreparednessShell({ initialId = null, initialDay = 0, in
     };
   }, [onPlayToggle, onScaleChange, openBriefing, switchMode, consoleMode]);
 
+  useEffect(() => {
+    if (consoleMode !== "satellite" || gibsCatalog) return;
+    let stop = false;
+    void fetch("/api/gibs/catalog", { cache: "no-store" })
+      .then(async (response) => {
+        const body = (await response.json()) as GibsCatalog & { error?: string };
+        if (!response.ok) throw new Error(body.error ?? "The imagery catalogue is unavailable.");
+        if (stop) return;
+        setGibsCatalog(body);
+        setGibsError(null);
+        const first = body.layers.find((layer) => layer.role === "viirs") ?? body.layers[0];
+        if (first) {
+          setGibsRole(first.role);
+          if (first.date !== "default") setGibsDate(first.date);
+        }
+      })
+      .catch((error: unknown) => {
+        if (!stop) setGibsError(error instanceof Error ? error.message : "The imagery catalogue is unavailable.");
+      });
+    return () => {
+      stop = true;
+    };
+  }, [consoleMode, gibsCatalog]);
+
+  useEffect(() => {
+    if (consoleMode !== "satellite") return;
+    const timer = window.setInterval(() => {
+      if (takeStaleFlag()) {
+        setGibsCached(true);
+        setGibsWarning("Cached imagery. The provider did not return a fresh tile.");
+      }
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [consoleMode]);
+
   return (
     <main
       className={`bastion-console relative h-[100dvh] w-screen overflow-hidden bg-[#04060a] ${modeFade ? "is-mode-fade" : ""} ${camera?.view.band === "GLOBE" ? "is-globe" : ""} ${phone && (desktopSlideout || layersRailOpen || phoneAux) ? "phone-sheet-open" : ""}`}
@@ -781,6 +845,9 @@ export default function PreparednessShell({ initialId = null, initialDay = 0, in
             if (p) setBuilding(null);
           }}
           getHotspots={getHotspots}
+          imagery={gibsImagery}
+          compareDate={consoleMode === "satellite" ? compareDate : null}
+          compareSplit={compareSplit}
         />
       </div>
 
@@ -833,6 +900,29 @@ export default function PreparednessShell({ initialId = null, initialDay = 0, in
         }
         phone={phone}
         globe={phone && camera?.view.band === "GLOBE"}
+        catalog={gibsCatalog}
+        catalogError={gibsError}
+        role={gibsRole}
+        date={gibsDate}
+        compareDate={compareDate}
+        compareSplit={compareSplit}
+        zoom={camera?.view.zoom ?? 0}
+        flat={viewMode === "2d"}
+        warning={gibsWarning ?? (gibsCatalog?.layers.find((item) => item.role === gibsRole)?.windowMissed ? "No picture in the last 5 days. Showing the newest composite that returned tiles." : null)}
+        cached={gibsCached}
+        onRole={(role) => {
+          setGibsRole(role);
+          const layer = gibsCatalog?.layers.find((item) => item.role === role);
+          if (layer && layer.date !== "default") setGibsDate(layer.date);
+          setCompareDate(null);
+        }}
+        onDate={setGibsDate}
+        onLatest={() => {
+          const layer = gibsCatalog?.layers.find((item) => item.role === gibsRole);
+          if (layer && layer.date !== "default") setGibsDate(layer.date);
+        }}
+        onCompareDate={setCompareDate}
+        onCompareSplit={setCompareSplit}
       />
 
       {phone && consoleMode === "simulation" && (
@@ -1164,6 +1254,7 @@ export default function PreparednessShell({ initialId = null, initialDay = 0, in
         hospitalized={snap.totals.hospitalized}
         deaths={snap.totals.deaths}
         dayLabel={dayLabel}
+        statusLabel={consoleMode === "satellite" ? "Near-live" : "LIVE"}
       />
 
       {briefing.open && commandMeta && commandDoc && (

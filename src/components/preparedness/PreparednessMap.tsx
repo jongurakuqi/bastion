@@ -12,7 +12,7 @@
  * Camera: MapCamera owns input and flights. Nothing here sets React state per frame.
  */
 
-import { memo, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef } from "react";
+import { memo, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
 import type { ExpressionSpecification, GeoJSONSource, MapLayerMouseEvent, Map as MapLibreMap } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 
@@ -60,6 +60,8 @@ import type { Scenario } from "@/lib/preparedness/types";
 import type { WorldSnapshot } from "@/lib/preparedness/types";
 import type { LayerId } from "./LayerRail";
 import type { MapViewMode } from "./ViewModeToggle";
+import GibsCompare from "./GibsCompare";
+import { registerGibsProtocol, syncGibsLayer, type GibsMapView } from "@/lib/gibs/map-layer";
 
 const SRC = {
   regions: "pp-regions",
@@ -200,6 +202,10 @@ type Props = {
   /** Regions ranked by outbreak growth, computed on demand (button / F key), never per frame. */
   getHotspots?: () => Hotspot[];
   handleRef?: React.Ref<PreparednessMapHandle>;
+  /** Near-live GIBS raster for Satellite mode on the 2D map. Null hides it. */
+  imagery?: GibsMapView | null;
+  compareDate?: string | null;
+  compareSplit?: number;
 };
 
 const DEFAULT_LAYERS: Record<LayerId, boolean> = {
@@ -240,11 +246,17 @@ function PreparednessMap({
   onPersonPick,
   getHotspots,
   handleRef,
+  imagery = null,
+  compareDate = null,
+  compareSplit = 0.5,
 }: Props) {
+  const imageryRef = useRef(imagery);
+  imageryRef.current = imagery;
   const containerRef = useRef<HTMLDivElement | null>(null);
   const creditRef = useRef<HTMLDivElement | null>(null);
   const tipRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
+  const [mapInstance, setMapInstance] = useState<MapLibreMap | null>(null);
   const cameraRef = useRef<MapCamera | null>(null);
   const clusterRef = useRef<HospitalClusterLayer | null>(null);
   const clusterSelRef = useRef(false);
@@ -326,6 +338,9 @@ function PreparednessMap({
       const mod = await import("maplibre-gl");
       if (cancelled || !containerRef.current) return;
       const maplibregl = mod.default;
+      registerGibsProtocol((name, load) => {
+        mod.addProtocol(name, async (params) => load({ url: params.url }));
+      });
       // Chrome keeps a single worker, so country outlines and the outbreak share
       // one queue. A second worker lets the dots parse while the basemap does.
       mod.setWorkerCount?.(2);
@@ -348,6 +363,7 @@ function PreparednessMap({
         keyboard: false,
       });
       mapRef.current = map;
+      setMapInstance(map);
 
       const camera = new MapCamera(map);
       cameraRef.current = camera;
@@ -378,6 +394,7 @@ function PreparednessMap({
       let homed = false;
       const onStyleLoad = () => {
         applyProjection(map, viewModeRef.current);
+        syncGibsLayer(map, viewModeRef.current === "2d" ? imageryRef.current : null);
         if (!homed) {
           homed = true;
           camera.settleHome();
@@ -1134,6 +1151,7 @@ function PreparednessMap({
       clusterRef.current = null;
       mapRef.current?.remove();
       mapRef.current = null;
+      setMapInstance(null);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -1145,7 +1163,14 @@ function PreparednessMap({
     applyProjection(map, viewMode);
     camera.applyLimits();
     if (viewMode === "2d") camera.levelOut();
+    syncGibsLayer(map, viewMode === "2d" ? imageryRef.current : null);
   }, [viewMode]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !readyRef.current) return;
+    syncGibsLayer(map, viewModeRef.current === "2d" ? imagery : null);
+  }, [imagery]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -1247,6 +1272,15 @@ function PreparednessMap({
   return (
     <div style={{ position: "absolute", inset: 0 }}>
       <div ref={containerRef} style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />
+      {imagery && compareDate && viewMode === "2d" && (
+        <GibsCompare
+          main={mapInstance}
+          layerId={imagery.layerId}
+          date={compareDate}
+          maxZoom={imagery.maxZoom}
+          split={compareSplit}
+        />
+      )}
       <div ref={tipRef} className="bastion-map-tip" role="tooltip" aria-hidden>
         <strong data-tip-title />
         <span data-tip-sub />

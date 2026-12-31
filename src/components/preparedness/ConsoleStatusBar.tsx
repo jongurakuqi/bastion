@@ -7,6 +7,7 @@ type Props = {
   hospitalized?: number;
   deaths?: number;
   dayLabel?: string;
+  statusLabel?: string;
 };
 
 /** Wall-clock Zulu time. Isolated so the one-second tick never re-renders the whole bar. */
@@ -28,13 +29,13 @@ const Zulu = memo(function Zulu() {
 });
 
 /** Same footer placement/look as Maritime ConsoleStatusBar — pandemic metrics. */
-function ConsoleStatusBar({ infectious = 0, hospitalized = 0, deaths = 0, dayLabel }: Props) {
+function ConsoleStatusBar({ infectious = 0, hospitalized = 0, deaths = 0, dayLabel, statusLabel = "LIVE" }: Props) {
   return (
     <footer className="console-status-bar pointer-events-none">
       <div className="console-status-inner glass-panel">
         <span className="console-status-live">
           <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
-          LIVE
+          {statusLabel}
         </span>
         <Zulu />
         {dayLabel && <span className="console-status-zoom">{dayLabel}</span>}
