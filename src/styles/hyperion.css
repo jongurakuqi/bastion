@@ -1,11 +1,4 @@
-/* Hyperion keeps the Bastion console. Only the accent, map, and table context change. */
-
-.bastion-console[data-console-mode="satellite"][data-ui-profile="hyperion"] {
-  --accent: #3dcf7a;
-  --accent-dim: rgba(61, 207, 122, 0.62);
-  --border: rgba(61, 207, 122, 0.22);
-  --border-strong: rgba(61, 207, 122, 0.5);
-}
+/* Hyperion keeps the Bastion console and map. Table context changes. SAR appears only when zoomed in. */
 
 .bastion-console[data-console-mode="satellite"][data-ui-profile="hyperion"] .bastion-aerial-credit,
 .bastion-console[data-console-mode="satellite"][data-ui-profile="hyperion"] .bastion-ask,

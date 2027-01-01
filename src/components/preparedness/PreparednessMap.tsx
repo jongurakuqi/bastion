@@ -407,8 +407,8 @@ function PreparednessMap({
       let homed = false;
       const onStyleLoad = () => {
         applyProjection(map, viewModeRef.current);
-        syncGibsLayer(map, viewModeRef.current === "2d" ? imageryRef.current : null);
-        syncSatelliteBasemap(map, satelliteRef.current);
+        syncGibsLayer(map, imageryRef.current);
+        syncSatelliteBasemap(map, satelliteRef.current, Boolean(imageryRef.current));
         syncHyperionLayers(map, satelliteRef.current, hyperionLayersRef.current);
         if (!homed) {
           homed = true;
@@ -645,7 +645,7 @@ function PreparednessMap({
 
         applyLayerVisibility(map, layersRef.current, Boolean(focusedCityRef.current), cluster);
         if (satelliteRef.current) {
-          syncSatelliteBasemap(map, true);
+          syncSatelliteBasemap(map, true, Boolean(imageryRef.current));
           syncHyperionLayers(map, true, hyperionLayersRef.current);
         }
         if (focusedCityRef.current) applyMobility(focusedCityRef.current);
@@ -1182,30 +1182,27 @@ function PreparednessMap({
     applyProjection(map, viewMode);
     camera.applyLimits();
     if (viewMode === "2d") camera.levelOut();
-    syncGibsLayer(map, viewMode === "2d" ? imageryRef.current : null);
-    syncSatelliteBasemap(map, satelliteRef.current);
+    syncGibsLayer(map, imageryRef.current);
+    syncSatelliteBasemap(map, satelliteRef.current, Boolean(imageryRef.current));
     syncHyperionLayers(map, satelliteRef.current, hyperionLayersRef.current);
   }, [viewMode]);
 
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !readyRef.current) return;
-    syncGibsLayer(map, viewModeRef.current === "2d" ? imagery : null);
-    syncSatelliteBasemap(map, satelliteRef.current);
+    syncGibsLayer(map, imagery);
+    syncSatelliteBasemap(map, satelliteRef.current, Boolean(imagery));
     syncHyperionLayers(map, satelliteRef.current, hyperionLayersRef.current);
   }, [imagery]);
 
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !readyRef.current) return;
-    syncSatelliteBasemap(map, satellite);
+    syncSatelliteBasemap(map, satellite, Boolean(imageryRef.current));
     syncHyperionLayers(map, satellite, hyperionLayersRef.current);
-    if (map.getLayer("pp-hologram-city")) {
-      map.setLayoutProperty("pp-hologram-city", "visibility", satellite ? "none" : "visible");
-    }
     if (!satellite) return;
     const reapply = () => {
-      syncSatelliteBasemap(map, satelliteRef.current);
+      syncSatelliteBasemap(map, satelliteRef.current, Boolean(imageryRef.current));
       syncHyperionLayers(map, satelliteRef.current, hyperionLayersRef.current);
     };
     map.on("styledata", reapply);
@@ -1221,7 +1218,7 @@ function PreparednessMap({
     if (!map || !readyRef.current) return;
     applyLayerVisibility(map, layers, Boolean(focusedCityId), clusterRef.current);
     if (satelliteRef.current) {
-      syncSatelliteBasemap(map, true);
+      syncSatelliteBasemap(map, true, Boolean(imageryRef.current));
       syncHyperionLayers(map, true, hyperionLayersRef.current);
     }
   }, [layers, focusedCityId, satellite]);

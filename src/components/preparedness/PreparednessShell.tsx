@@ -6,7 +6,7 @@
  */
 
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { PreparednessMapHandle } from "./PreparednessMap";
 import ConsoleChrome from "./ConsoleChrome";
 import ConsoleStatusBar from "./ConsoleStatusBar";
@@ -60,6 +60,7 @@ import type { WaterLayerId } from "@/lib/satellite/water-layers";
 import { shiftDate, utcToday } from "@/lib/gibs/dates";
 import type { GibsRole } from "@/lib/gibs/roles";
 import { takeRadarPictureCount, takeStaleFlag } from "@/lib/gibs/map-layer";
+import { sarZoomActive } from "@/lib/satellite/sar-zoom";
 import {
   MODE_FADE_MS,
   MODE_STORAGE_KEY,
@@ -192,9 +193,25 @@ export default function PreparednessShell({ initialId = null, initialDay = 0, in
   const [gibsWarning, setGibsWarning] = useState<string | null>(null);
   const [gibsCached, setGibsCached] = useState(false);
   const [radarPicture, setRadarPicture] = useState(false);
+  const sarOn = useSyncExternalStore(
+    (onStoreChange) => {
+      if (!camera || consoleMode !== "satellite") return () => {};
+      return camera.subscribe(() => onStoreChange());
+    },
+    () => consoleMode === "satellite" && sarZoomActive(camera?.view.zoom ?? 0),
+    () => false,
+  );
   const gibsImagery = useMemo(() => {
-    return null;
-  }, []);
+    if (!sarOn) return null;
+    const radar = gibsCatalog?.radar;
+    if (!radar) return null;
+    return {
+      layerId: radar.id,
+      date: radar.date,
+      maxZoom: radar.maxZoom,
+      look: "radar" as const,
+    };
+  }, [sarOn, gibsCatalog]);
   const [modeFade, setModeFade] = useState(false);
   const [modeUser, setModeUser] = useState("local");
   const [modeUserReady, setModeUserReady] = useState(false);

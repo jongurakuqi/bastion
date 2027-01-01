@@ -1,5 +1,12 @@
 # Design decisions
 
+## 2027-01-01 Satellite map matches Bastion
+
+- Satellite mode uses the Bastion map, accent, and console.
+- Zoomed-out views stay on that map. SAR appears only at zoom 9 and closer, in both 2D and 3D.
+- The zoomed-in SAR picture is Sentinel-1 radar through the existing GIBS proxy. Empty tiles fall back through the previous 12 days, then stay transparent so the Bastion map remains.
+- Vantor Open Data stays closed. Its licence is CC BY-NC 4.0, and Vantor does not publish SAR. Commercial Vantor imagery stays unavailable until a written contract exists.
+
 ## 2027-01-01 Phone, tablet, and desktop layout
 
 - Phone layout opens only on a narrow portrait screen.

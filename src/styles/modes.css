@@ -1,16 +1,4 @@
-/* Two-mode console shell. Simulation keeps the existing mint accent.
-   Satellite switches the accent to blue. Panel positions stay put. */
-
-.bastion-console[data-console-mode="satellite"] {
-  --accent: #3dcf7a;
-  --accent-dim: rgba(61, 207, 122, 0.62);
-  --border: rgba(61, 207, 122, 0.22);
-  --border-strong: rgba(61, 207, 122, 0.5);
-}
-
-.bastion-console[data-console-mode="satellite"] .bastion-minimap {
-  bottom: 168px;
-}
+/* Two-mode console shell. Satellite keeps the Bastion accent and map. */
 
 .bastion-mode-switch {
   display: inline-flex;

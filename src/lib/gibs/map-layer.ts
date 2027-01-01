@@ -3,7 +3,8 @@
 import type { Map as MapLibreMap } from "maplibre-gl";
 
 import { GEO_LAND_LAYER } from "@/lib/geo/geo-style";
-import { radarPixel, radarTileHasPicture } from "@/lib/satellite/radar-look";
+import { fallbackDates } from "@/lib/gibs/dates";
+import { radarTileHasPicture } from "@/lib/satellite/radar-look";
 
 export const GIBS_SOURCE = "gibs-imagery";
 export const GIBS_LAYER = "gibs-imagery";
@@ -17,6 +18,8 @@ export type GibsMapView = {
 
 const landOpacity = new Map<string, unknown>();
 const applied = new WeakMap<MapLibreMap, string>();
+const pendingGibs = new WeakMap<MapLibreMap, GibsMapView | null>();
+const waitingGibs = new WeakSet<MapLibreMap>();
 
 let staleSeen = false;
 
@@ -40,33 +43,32 @@ export function takeRadarPictureCount(): number {
   return count;
 }
 
-async function recolorRadarTile(buffer: ArrayBuffer): Promise<ArrayBuffer> {
-  if (buffer.byteLength < 2000) return emptyTile();
+async function radarTileHasVisiblePicture(buffer: ArrayBuffer): Promise<boolean> {
+  if (buffer.byteLength < 2000) return false;
   try {
-    return await paintRadarTile(buffer);
+    const bitmap = await createImageBitmap(new Blob([buffer]));
+    const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return false;
+    ctx.drawImage(bitmap, 0, 0);
+    return radarTileHasPicture(ctx.getImageData(0, 0, canvas.width, canvas.height).data);
   } catch {
-    return emptyTile();
+    return false;
   }
 }
 
-async function paintRadarTile(buffer: ArrayBuffer): Promise<ArrayBuffer> {
-  const bitmap = await createImageBitmap(new Blob([buffer]));
-  const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return emptyTile();
-  ctx.drawImage(bitmap, 0, 0);
-  const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
-  if (radarTileHasPicture(image.data)) radarPictureTiles += 1;
-  for (let i = 0; i < image.data.length; i += 4) {
-    const next = radarPixel(image.data[i] ?? 0, image.data[i + 1] ?? 0, image.data[i + 2] ?? 0, image.data[i + 3] ?? 0);
-    image.data[i] = next[0];
-    image.data[i + 1] = next[1];
-    image.data[i + 2] = next[2];
-    image.data[i + 3] = next[3];
+async function loadRadarTile(layer: string, date: string, z: string, x: string, y: string): Promise<ArrayBuffer> {
+  for (const day of fallbackDates(date, 12)) {
+    const response = await fetch(`/api/tiles/gibs/${encodeURIComponent(layer)}/${encodeURIComponent(day)}/${z}/${x}/${y}`);
+    if (response.headers.get("X-Bastion-Tile") === "stale") staleSeen = true;
+    if (!response.ok) continue;
+    const data = await response.arrayBuffer();
+    if (await radarTileHasVisiblePicture(data)) {
+      radarPictureTiles += 1;
+      return data;
+    }
   }
-  ctx.putImageData(image, 0, 0);
-  const blob = await canvas.convertToBlob({ type: "image/png" });
-  return blob.arrayBuffer();
+  return emptyTile();
 }
 
 export function takeStaleFlag(): boolean {
@@ -85,15 +87,11 @@ export function registerGibsProtocol(addProtocol: (name: string, load: (params: 
     const layer = url.searchParams.get("layer") ?? "";
     const date = url.searchParams.get("date") ?? "";
     const look = url.searchParams.get("look") ?? "true-colour";
+    if (look === "radar") return { data: await loadRadarTile(layer, date, z, x, y) };
     const response = await fetch(`/api/tiles/gibs/${encodeURIComponent(layer)}/${encodeURIComponent(date)}/${z}/${x}/${y}`);
     if (response.headers.get("X-Bastion-Tile") === "stale") staleSeen = true;
-    if (!response.ok) {
-      if (look === "radar") return { data: emptyTile() };
-      throw new Error(`tile ${response.status}`);
-    }
-    const data = await response.arrayBuffer();
-    if (look === "radar") return { data: await recolorRadarTile(data) };
-    return { data };
+    if (!response.ok) throw new Error(`tile ${response.status}`);
+    return { data: await response.arrayBuffer() };
   });
 }
 
@@ -120,10 +118,22 @@ function removeGibs(map: MapLibreMap) {
 }
 
 export function syncGibsLayer(map: MapLibreMap, view: GibsMapView | null) {
-  if (!map.isStyleLoaded()) {
-    map.once("idle", () => syncGibsLayer(map, view));
+  pendingGibs.set(map, view);
+  // Tile loads keep isStyleLoaded() false. The layer list is enough to add or remove SAR.
+  if (!styleHasLayers(map)) {
+    if (!waitingGibs.has(map)) {
+      waitingGibs.add(map);
+      const resume = () => {
+        waitingGibs.delete(map);
+        syncGibsLayer(map, pendingGibs.get(map) ?? null);
+      };
+      map.once("idle", resume);
+      map.once("load", resume);
+    }
     return;
   }
+  const latest = pendingGibs.get(map) ?? null;
+  view = latest;
   const key = view ? `${view.layerId}|${view.date}|${view.maxZoom}|${view.look ?? "true-colour"}` : "";
   if (applied.get(map) === key && Boolean(map.getLayer(GIBS_LAYER)) === Boolean(view)) return;
   removeGibs(map);
@@ -151,99 +161,56 @@ export function syncGibsLayer(map: MapLibreMap, view: GibsMapView | null) {
   setLandVisible(map, true);
 }
 
-const savedPaint = new WeakMap<MapLibreMap, Map<string, unknown>>();
-
 function styleHasLayers(map: MapLibreMap): boolean {
   return (map.getStyle()?.layers?.length ?? 0) > 0;
 }
 
-/** Dark land and hidden simulation labels while Satellite mode is on. */
-export function syncSatelliteBasemap(map: MapLibreMap, on: boolean) {
+const OUTBREAK_LAYERS = [
+  "pp-region-heat",
+  "pp-supplies",
+  "pp-hospitals",
+  "pp-city-halo",
+  "pp-cities",
+  "pp-region-labels",
+  "pp-cluster-blockers",
+  "pp-city-blockers",
+  "pp-region-blockers",
+  "pp-hospital-blockers",
+  "pp-supply-blockers",
+  "pp-mobility-corridors",
+  "pp-mobility-hubs",
+  "pp-street-people",
+];
+
+const CLOSE_MAP_LAYERS = [
+  "pp-hologram-city",
+  "pp-city-labels",
+  "holo-bg",
+  "holo-park",
+  "holo-water",
+  "holo-waterway",
+  "holo-roads",
+  "holo-rail",
+];
+
+function setLayerVisible(map: MapLibreMap, id: string, visible: boolean) {
+  if (!map.getLayer(id)) return;
+  const next = visible ? "visible" : "none";
+  if (map.getLayoutProperty(id, "visibility") === next) return;
+  map.setLayoutProperty(id, "visibility", next);
+}
+
+/**
+ * Satellite mode keeps the Bastion map.
+ * Outbreak layers stay off. Close-map streets hide only while SAR is on.
+ */
+export function syncSatelliteBasemap(map: MapLibreMap, on: boolean, sar = false) {
   if (!styleHasLayers(map)) {
-    map.once("idle", () => syncSatelliteBasemap(map, on));
-    map.once("load", () => syncSatelliteBasemap(map, on));
+    map.once("idle", () => syncSatelliteBasemap(map, on, sar));
+    map.once("load", () => syncSatelliteBasemap(map, on, sar));
     return;
   }
-  const landIds = Object.values(GEO_LAND_LAYER);
-  let saved = savedPaint.get(map);
-  if (!saved) {
-    saved = new Map();
-    savedPaint.set(map, saved);
-  }
-  for (const id of landIds) {
-    if (!map.getLayer(id)) continue;
-    if (on) {
-      if (!saved.has(`${id}:color`)) saved.set(`${id}:color`, map.getPaintProperty(id, "fill-color"));
-      if (map.getPaintProperty(id, "fill-color") !== "#24302c") map.setPaintProperty(id, "fill-color", "#24302c");
-      if (map.getPaintProperty(id, "fill-opacity") !== 1) map.setPaintProperty(id, "fill-opacity", 1);
-    } else if (saved.has(`${id}:color`)) {
-      map.setPaintProperty(id, "fill-color", saved.get(`${id}:color`) as never);
-    }
-  }
-  for (const layer of map.getStyle()?.layers ?? []) {
-    if (layer.type !== "symbol") continue;
-    if (!layer.id.startsWith("pp-") && !layer.id.startsWith("holo-")) continue;
-    const next = on ? "none" : "visible";
-    if (map.getLayoutProperty(layer.id, "visibility") === next) continue;
-    map.setLayoutProperty(layer.id, "visibility", next);
-  }
-  const simulationLayers = [
-    "pp-region-heat",
-    "pp-supplies",
-    "pp-hospitals",
-    "pp-city-halo",
-    "pp-cities",
-    "pp-region-labels",
-    "pp-city-labels",
-    "pp-cluster-blockers",
-    "pp-city-blockers",
-    "pp-region-blockers",
-    "pp-hospital-blockers",
-    "pp-supply-blockers",
-    "pp-mobility-corridors",
-    "pp-mobility-hubs",
-    "pp-hologram-city",
-    "pp-street-people",
-    "holo-bg",
-    "holo-park",
-    "holo-water",
-    "holo-waterway",
-    "holo-roads",
-    "holo-rail",
-  ];
-  for (const id of simulationLayers) {
-    if (!map.getLayer(id)) continue;
-    const next = on ? "none" : "visible";
-    if (map.getLayoutProperty(id, "visibility") === next) continue;
-    map.setLayoutProperty(id, "visibility", next);
-  }
-  if (map.getLayer("background")) {
-    if (on) {
-      if (!saved.has("background:color")) saved.set("background:color", map.getPaintProperty("background", "background-color"));
-      map.setPaintProperty("background", "background-color", "#000000");
-    } else if (saved.has("background:color")) {
-      map.setPaintProperty("background", "background-color", saved.get("background:color") as never);
-    }
-  }
-  for (const res of ["110", "50", "10"]) {
-    const coast = `geo-coast-${res}`;
-    const glow = `geo-coast-glow-${res}`;
-    if (map.getLayer(coast)) {
-      if (on) {
-        if (!saved.has(`${coast}:color`)) saved.set(`${coast}:color`, map.getPaintProperty(coast, "line-color"));
-        map.setPaintProperty(coast, "line-color", "#7dba8e");
-      } else if (saved.has(`${coast}:color`)) {
-        map.setPaintProperty(coast, "line-color", saved.get(`${coast}:color`) as never);
-      }
-    }
-    if (map.getLayer(glow) && on) map.setPaintProperty(glow, "line-opacity", 0);
-  }
-  if (map.getLayer("holo-roads")) {
-    if (on) {
-      if (!saved.has("holo-roads:opacity")) saved.set("holo-roads:opacity", map.getPaintProperty("holo-roads", "line-opacity"));
-      map.setPaintProperty("holo-roads", "line-opacity", 0);
-    } else if (saved.has("holo-roads:opacity")) {
-      map.setPaintProperty("holo-roads", "line-opacity", saved.get("holo-roads:opacity") as never);
-    }
-  }
+  for (const id of OUTBREAK_LAYERS) setLayerVisible(map, id, !on);
+  for (const id of CLOSE_MAP_LAYERS) setLayerVisible(map, id, !on || !sar);
+  if (!on) setLandVisible(map, false);
 }
