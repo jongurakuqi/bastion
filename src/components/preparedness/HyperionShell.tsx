@@ -3,7 +3,7 @@
 import { memo, useMemo, useState } from "react";
 
 import { MODE_SAT_NAME } from "@/copy/brand";
-import { PLACES, searchPlaces, type Place } from "@/data/places";
+import { CHOKEPOINTS, PORTS, searchPlaces, type Place } from "@/data/places";
 
 type Props = {
   zoom: number;
@@ -17,12 +17,26 @@ function HyperionShell({ zoom, onFly }: Props) {
   const results = useMemo(() => searchPlaces(query).slice(0, 12), [query]);
   const overview = zoom < 8;
 
+  function choose(item: Place) {
+    setPlace(item);
+    setQuery(item.name);
+    setOpen(false);
+    onFly(item);
+  }
+
   return (
     <div className="hyp-shell" data-hyperion-shell="" data-ui-profile="hyperion">
+      <aside className="hyp-panel" aria-label="Places">
+        <header>
+          <p className="hyp-kicker">{MODE_SAT_NAME}</p>
+          <h2>Ports and chokepoints</h2>
+        </header>
+        <p className="hyp-note">Ship positions are not loaded yet. Choose a place to fly there.</p>
+        <PlaceGroup title="Chokepoints" places={CHOKEPOINTS} active={place?.id ?? null} onChoose={choose} />
+        <PlaceGroup title="Ports" places={PORTS} active={place?.id ?? null} onChoose={choose} />
+      </aside>
+
       <div className="hyp-search">
-        <label className="hyp-search-label" htmlFor="hyperion-place">
-          {place?.name ?? MODE_SAT_NAME}
-        </label>
         <input
           id="hyperion-place"
           value={query}
@@ -35,19 +49,11 @@ function HyperionShell({ zoom, onFly }: Props) {
             setOpen(true);
           }}
         />
-        {open && (
+        {open && query.trim() !== "" && (
           <ul className="hyp-results" role="listbox" aria-label="Places">
             {results.map((item) => (
               <li key={item.id}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPlace(item);
-                    setQuery(item.name);
-                    setOpen(false);
-                    onFly(item);
-                  }}
-                >
+                <button type="button" onClick={() => choose(item)}>
                   <span>{item.name}</span>
                   <em>{item.kind === "port" ? "Port" : "Chokepoint"}</em>
                 </button>
@@ -57,12 +63,39 @@ function HyperionShell({ zoom, onFly }: Props) {
           </ul>
         )}
       </div>
+
       <p className="hyp-footer">
         <span>{overview ? "Overview" : (place?.name ?? "Map")}</span>
-        <span>Ship positions arrive in the next phase.</span>
-        <span>{PLACES.length} places</span>
+        <span>No ship source loaded</span>
       </p>
     </div>
+  );
+}
+
+function PlaceGroup({
+  title,
+  places,
+  active,
+  onChoose,
+}: {
+  title: string;
+  places: Place[];
+  active: string | null;
+  onChoose: (place: Place) => void;
+}) {
+  return (
+    <section>
+      <h3>{title}</h3>
+      <ul>
+        {places.map((item) => (
+          <li key={item.id}>
+            <button type="button" className={item.id === active ? "is-on" : ""} onClick={() => onChoose(item)}>
+              {item.name}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

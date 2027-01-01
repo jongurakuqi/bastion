@@ -174,7 +174,7 @@ export function syncSatelliteBasemap(map: MapLibreMap, on: boolean) {
     if (!map.getLayer(id)) continue;
     if (on) {
       if (!saved.has(`${id}:color`)) saved.set(`${id}:color`, map.getPaintProperty(id, "fill-color"));
-      if (map.getPaintProperty(id, "fill-color") !== "#b7b7b7") map.setPaintProperty(id, "fill-color", "#b7b7b7");
+      if (map.getPaintProperty(id, "fill-color") !== "#1c2428") map.setPaintProperty(id, "fill-color", "#1c2428");
       if (map.getPaintProperty(id, "fill-opacity") !== 1) map.setPaintProperty(id, "fill-opacity", 1);
     } else if (saved.has(`${id}:color`)) {
       map.setPaintProperty(id, "fill-color", saved.get(`${id}:color`) as never);
@@ -227,7 +227,7 @@ export function syncSatelliteBasemap(map: MapLibreMap, on: boolean) {
     if (map.getLayer(coast)) {
       if (on) {
         if (!saved.has(`${coast}:color`)) saved.set(`${coast}:color`, map.getPaintProperty(coast, "line-color"));
-        map.setPaintProperty(coast, "line-color", "#d0d0d0");
+        map.setPaintProperty(coast, "line-color", "#3d4c52");
       } else if (saved.has(`${coast}:color`)) {
         map.setPaintProperty(coast, "line-color", saved.get(`${coast}:color`) as never);
       }
