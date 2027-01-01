@@ -19,6 +19,8 @@ jobs:
         run: npx tsc --noEmit
       - name: Lint
         run: npx eslint
+      - name: Licence check
+        run: node --import ./scripts/register-ts.mjs --experimental-strip-types tools/check-licences.ts
       - name: Check scripts
         run: |
           set -euo pipefail

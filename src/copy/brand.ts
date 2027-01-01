@@ -18,3 +18,10 @@ export const SUPPORT_EMAIL = "support@example.invalid";
 export const ATTRIBUTION_GIBS =
   "We acknowledge the use of imagery provided by services from NASA's Global Imagery Browse Services (GIBS), part of NASA's Earth Science Data and Information System (ESDIS).";
 export const ATTRIBUTION_SENTINEL = "Contains modified Copernicus Sentinel data";
+export const ATTRIBUTION_COASTLINE = "Made with Natural Earth.";
+export const ATTRIBUTION_OSM = "© OpenStreetMap contributors. Data available under the Open Database License.";
+export const ATTRIBUTION_OPENMAPTILES = "© OpenMapTiles";
+export const ATTRIBUTION_OPENFREEMAP = "OpenFreeMap © OpenMapTiles Data from OpenStreetMap";
+export const ATTRIBUTION_CAPELLA = "Capella Space open data, CC BY 4.0.";
+export const ATTRIBUTION_ICEYE = "ICEYE, CC BY 4.0.";
+export const ATTRIBUTION_UMBRA = "Umbra open data, CC BY 4.0.";

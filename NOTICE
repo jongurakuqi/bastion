@@ -1,0 +1,51 @@
+Seldon third-party notices
+
+This file lists credits that apply when the named source is shown.
+A credit here is not permission to use a blocked source.
+
+Copernicus Sentinel data
+Contains modified Copernicus Sentinel data [Year]
+Licence: free, full and open access, including commercial use, with the notice above.
+https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice
+
+Coastline
+Made with Natural Earth.
+Natural Earth raster and vector map data are in the public domain.
+https://www.naturalearthdata.com/about/terms-of-use/
+
+OpenStreetMap
+© OpenStreetMap contributors. Data available under the Open Database License.
+https://www.openstreetmap.org/copyright
+
+OpenMapTiles
+© OpenMapTiles
+https://openmaptiles.org/
+
+OpenFreeMap
+OpenFreeMap © OpenMapTiles Data from OpenStreetMap
+https://openfreemap.org/
+
+NASA GIBS
+We acknowledge the use of imagery provided by services from NASA's Global Imagery Browse Services (GIBS), part of NASA's Earth Science Data and Information System (ESDIS).
+
+Capella Space open data, when shown
+Capella Space open data, CC BY 4.0.
+https://creativecommons.org/licenses/by/4.0/
+
+ICEYE open data, when shown
+ICEYE, CC BY 4.0.
+https://creativecommons.org/licenses/by/4.0/
+
+Umbra open data, when shown
+Umbra open data, CC BY 4.0.
+https://creativecommons.org/licenses/by/4.0/
+
+@mapbox/jsonlint-lines-primitives
+MIT License
+Copyright (c) 2012 Zachary Carter
+The installed package omitted this notice. The upstream licence file was read at
+https://github.com/mapbox/jsonlint/blob/release-mapbox-scoped/LICENSE
+
+Blocked
+Vantor Open Data Program imagery is CC BY-NC 4.0. It is not served in a production build.
+https://vantor-opendata.s3.amazonaws.com/LICENSE.TXT

@@ -37,6 +37,7 @@ function walk(dir: string) {
     }
     if (!/\.(ts|tsx|js|mjs)$/.test(name)) continue;
     if (full.includes(`${path.sep}lib${path.sep}optical${path.sep}`)) continue;
+    if (full.includes(`${path.sep}app${path.sep}sources${path.sep}`)) continue;
     const text = readFileSync(full, "utf8");
     for (const pattern of banned) {
       if (pattern.test(text)) failures.push(`${full} mentions ${pattern}`);

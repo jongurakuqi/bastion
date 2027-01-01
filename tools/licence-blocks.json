@@ -1,0 +1,19 @@
+{
+  "blockedImports": [
+    "snap-engine",
+    "snap-desktop",
+    "snap-installer",
+    "s1tbx",
+    "microwave-toolbox",
+    "esa-snap",
+    "blocked/vantor-open-data",
+    "vantor-opendata",
+    "maxar-opendata",
+    "noncommercial-test-fixture"
+  ],
+  "blockedPathPrefixes": [
+    "worker/snap",
+    "vendor/snap",
+    "third_party/snap"
+  ]
+}

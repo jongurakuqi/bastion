@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "node --experimental-strip-types --import ./scripts/ts-ext.mjs scripts/optical-licence-build-check.ts && node --experimental-strip-types --import ./scripts/ts-ext.mjs scripts/gibs-capabilities-snapshot.ts && next build --webpack",
+    "build": "node --experimental-strip-types --import ./scripts/ts-ext.mjs tools/check-licences.ts && node --experimental-strip-types --import ./scripts/ts-ext.mjs scripts/optical-licence-build-check.ts && node --experimental-strip-types --import ./scripts/ts-ext.mjs scripts/gibs-capabilities-snapshot.ts && next build --webpack",
     "start": "next start",
     "lint": "eslint"
   },

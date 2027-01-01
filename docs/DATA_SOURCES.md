@@ -31,6 +31,6 @@ Checked 2026-12-31.
 - Access: the server searches `https://earth-search.aws.element84.com/v1/search` and reads the public COG. The browser calls only `/api/tiles/optical/sentinel-2/...`.
 - Checked: 2026-12-31. An Amsterdam tile at zoom 12 used scene `S2B_31UFU_20261227_0_L2A`, cloud cover about 32 percent, acquired 2026-12-27. A black strip on that tile is source nodata at the granule edge, not a filled gap.
 - Resolution: 10 m. The proxy rejects zoom above 14.
-- Licence: Copernicus Sentinel data are free and open, including commercial use, with the notice "Contains modified Copernicus Sentinel data [Year]".
-- Not enabled: NAIP, until licence and years are verified. The licensed slot stays empty. Vantor Open Data stays closed unless `LICENCE_MODE=noncommercial`.
+- Licence: Copernicus Sentinel data are free and open, including commercial use, with the notice "Contains modified Copernicus Sentinel data [Year]". The legal notice was read again on 2027-01-01.
+- Not enabled: NAIP, until licence and years are verified. The licensed slot stays empty. Vantor Open Data is CC BY-NC 4.0 and stays closed in production. See `docs/licence-audit.md`. Credits are on `/sources`.
 

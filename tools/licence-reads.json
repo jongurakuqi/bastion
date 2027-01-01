@@ -1,0 +1,9 @@
+{
+  "packages": {
+    "@mapbox/jsonlint-lines-primitives@2.0.2": {
+      "licence": "MIT",
+      "source": "https://github.com/mapbox/jsonlint/blob/release-mapbox-scoped/LICENSE",
+      "note": "The installed tarball has no licence field and no LICENSE file. The upstream LICENSE on the mapbox branch was read and is MIT, copyright 2012 Zachary Carter."
+    }
+  }
+}

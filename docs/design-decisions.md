@@ -1,5 +1,20 @@
 # Design decisions
 
+## 2027-01-01 Prompt 39 Phase 0
+
+- The licence audit is the first deliverable. No SNAP code and no Vantor imagery were added.
+- SNAP, snap-engine, snap-desktop, snap-installer, and the Sentinel-1 Toolbox licence files are GNU GPL v3. The app will not link or copy that code. Any later use is a separate program on our servers, and a lawyer confirms that before the first paid customer.
+- ICEYE microwave-toolbox is GNU GPL v3. It stays out of the app. Reference only.
+- The Maxar Python SDK and maxar-portal-java are MIT. That licence covers the SDK code only. It does not grant imagery rights. Neither SDK is installed in this phase.
+- maxar-geospatial-platform-java has no licence file. A licence name in pom.xml is not a licence file. That repository is blocked.
+- maxar-portal has no licence file. It is blocked.
+- Copernicus Sentinel data are free, full, and open, including commercial use, with the notice "Contains modified Copernicus Sentinel data".
+- Capella and ICEYE open data are CC BY 4.0. Umbra's AWS registry says CC BY 4.0. Each dataset is checked again before paid use.
+- Vantor Open Data is CC BY-NC 4.0 and blocked in production. Commercial Vantor imagery stays unavailable until a written contract exists.
+- `tools/check-licences.ts` fails CI and the production build on a GPL or AGPL production dependency, or on a blocked import under `src/`.
+- Credits live in `NOTICE` and on `/sources`. The console layout is unchanged.
+- The working branch is `cursor/snap-vantor-provider-e6cd`. The prompt asked for `feature/snap-vantor-provider`.
+
 ## 2027-01-01 Hyperion console reuse
 
 - Hyperion keeps the Bastion console: header, mode icons, search, tabs, left panels, legend, navigation, and status bar.
