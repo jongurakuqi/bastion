@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Bastion dot wall idea">
+  <rect width="512" height="512" fill="#04060a"/>
+  <g fill="#5eead4">
+    <circle cx="128" cy="168" r="10"/><circle cx="168" cy="168" r="10"/><circle cx="208" cy="168" r="10"/>
+    <circle cx="248" cy="168" r="10"/><circle cx="288" cy="168" r="10"/><circle cx="328" cy="168" r="10"/><circle cx="368" cy="168" r="10"/>
+    <circle cx="128" cy="208" r="10"/><circle cx="208" cy="208" r="10"/><circle cx="288" cy="208" r="10"/><circle cx="368" cy="208" r="10"/>
+    <circle cx="128" cy="248" r="10"/><circle cx="168" cy="248" r="10"/><circle cx="208" cy="248" r="10"/>
+    <circle cx="248" cy="248" r="10"/><circle cx="288" cy="248" r="10"/><circle cx="328" cy="248" r="10"/><circle cx="368" cy="248" r="10"/>
+    <circle cx="128" cy="288" r="10"/><circle cx="168" cy="288" r="10"/><circle cx="208" cy="288" r="10"/>
+    <circle cx="248" cy="288" r="10"/><circle cx="288" cy="288" r="10"/><circle cx="328" cy="288" r="10"/><circle cx="368" cy="288" r="10"/>
+    <circle cx="128" cy="328" r="10"/><circle cx="168" cy="328" r="10"/><circle cx="208" cy="328" r="10"/>
+    <circle cx="248" cy="328" r="10"/><circle cx="288" cy="328" r="10"/><circle cx="328" cy="328" r="10"/><circle cx="368" cy="328" r="10"/>
+  </g>
+</svg>

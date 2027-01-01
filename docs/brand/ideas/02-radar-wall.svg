@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Bastion radar wall idea">
+  <rect width="512" height="512" fill="#04060a"/>
+  <circle cx="256" cy="268" r="148" fill="none" stroke="#1e3a3a" stroke-width="8"/>
+  <circle cx="256" cy="268" r="96" fill="none" stroke="#2f5a52" stroke-width="8"/>
+  <path d="M256 268 L360 176" stroke="#5eead4" stroke-width="8" stroke-linecap="round"/>
+  <path fill="#5eead4" d="M148 360 V292 H188 V196 H228 V292 H256 V196 H296 V292 H324 V196 H364 V292 H380 V360 Z"/>
+</svg>

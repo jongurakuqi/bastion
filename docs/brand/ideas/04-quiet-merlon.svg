@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Bastion quiet merlon idea">
+  <rect width="512" height="512" fill="#04060a"/>
+  <rect x="96" y="96" width="320" height="320" rx="48" fill="none" stroke="#5eead4" stroke-width="12"/>
+  <path fill="#5eead4" d="M156 340 V268 H196 V188 H236 V268 H276 V188 H316 V268 H356 V340 Z"/>
+</svg>

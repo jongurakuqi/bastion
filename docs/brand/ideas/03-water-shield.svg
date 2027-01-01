@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Bastion water shield idea">
+  <rect width="512" height="512" fill="#04060a"/>
+  <path d="M256 72 L400 128 V268 C400 348 340 408 256 440 C172 408 112 348 112 268 V128 Z" fill="none" stroke="#5eead4" stroke-width="16"/>
+  <path d="M156 292 C196 268 228 316 256 292 C284 268 316 316 356 292" fill="none" stroke="#3ec6c0" stroke-width="12" stroke-linecap="round"/>
+  <path fill="#5eead4" d="M188 248 V196 H220 V168 H252 V196 H284 V168 H316 V196 H332 V248 Z"/>
+</svg>
