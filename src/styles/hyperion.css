@@ -1,0 +1,108 @@
+/* Hyperion vessel mode. Simulation rules stay in modes.css. */
+
+.bastion-console[data-console-mode="satellite"][data-ui-profile="hyperion"] .sim-only,
+.bastion-console[data-console-mode="satellite"][data-ui-profile="hyperion"] .bastion-ask,
+.bastion-console[data-console-mode="satellite"][data-ui-profile="hyperion"] .console-status-bar,
+.bastion-console[data-console-mode="satellite"][data-ui-profile="hyperion"] .mission-bar,
+.bastion-console[data-console-mode="satellite"][data-ui-profile="hyperion"] .bastion-tabs,
+.bastion-console[data-console-mode="satellite"][data-ui-profile="hyperion"] .sat-shell,
+.bastion-console[data-console-mode="satellite"][data-ui-profile="hyperion"] .ix-now,
+.bastion-console[data-console-mode="satellite"][data-ui-profile="hyperion"] .bastion-goto,
+.bastion-console[data-console-mode="satellite"][data-ui-profile="hyperion"] .bastion-tab-music,
+.bastion-console[data-console-mode="satellite"][data-ui-profile="hyperion"] .bastion-nav-mode,
+.bastion-console[data-console-mode="satellite"][data-ui-profile="hyperion"] .bastion-nav-readout,
+.bastion-console[data-console-mode="satellite"][data-ui-profile="hyperion"] .bastion-aerial-credit,
+.bastion-console[data-console-mode="satellite"][data-ui-profile="hyperion"] .phone-dock {
+  display: none;
+}
+
+.hyp-shell {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: var(--z-panels);
+}
+
+.hyp-search {
+  pointer-events: auto;
+  position: absolute;
+  top: 52px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(420px, calc(100% - 24px));
+}
+
+.hyp-search-label {
+  display: block;
+  margin-bottom: 4px;
+  color: #d7dee6;
+  font-size: 12px;
+  text-align: center;
+}
+
+.hyp-search input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid #1e2833;
+  border-radius: 6px;
+  background: #10161d;
+  color: #d7dee6;
+  font: inherit;
+}
+
+.hyp-results {
+  margin: 4px 0 0;
+  padding: 4px;
+  list-style: none;
+  max-height: 280px;
+  overflow: auto;
+  border: 1px solid #1e2833;
+  border-radius: 6px;
+  background: #10161d;
+}
+
+.hyp-results button {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  color: #d7dee6;
+  font: inherit;
+  text-align: left;
+}
+
+.hyp-results em,
+.hyp-empty,
+.hyp-footer {
+  color: #7c8a99;
+  font-style: normal;
+  font-size: 12px;
+}
+
+.hyp-footer {
+  pointer-events: none;
+  position: absolute;
+  left: 12px;
+  right: 84px;
+  bottom: 12px;
+  display: flex;
+  gap: 12px;
+  margin: 0;
+}
+
+@media (max-width: 599px) {
+  .hyp-search {
+    top: 56px;
+  }
+
+  .hyp-footer {
+    right: 12px;
+    bottom: 72px;
+    flex-wrap: wrap;
+  }
+}

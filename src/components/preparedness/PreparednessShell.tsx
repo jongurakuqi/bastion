@@ -45,6 +45,7 @@ import { infectionShare, setScorePressure } from "@/lib/audio/score";
 import { getSoundEngine } from "@/lib/dashboard/sound";
 import { getPrefs, setPref, unfoldPanel, usePrefs } from "@/lib/ui/prefs";
 import ModeSwitch from "./ModeSwitch";
+import HyperionShell from "./HyperionShell";
 import SatelliteShell, { type GibsCatalog } from "./SatelliteShell";
 import type { WaterLayerId } from "@/lib/satellite/water-layers";
 import { shiftDate, utcToday } from "@/lib/gibs/dates";
@@ -180,15 +181,8 @@ export default function PreparednessShell({ initialId = null, initialDay = 0, in
   const [gibsCached, setGibsCached] = useState(false);
   const [radarPicture, setRadarPicture] = useState(false);
   const gibsImagery = useMemo(() => {
-    if (consoleMode !== "satellite" || !gibsCatalog) return null;
-    if (waterLayer !== "true-colour" && gibsCatalog.radar) {
-      return { layerId: gibsCatalog.radar.id, date: gibsDate, maxZoom: gibsCatalog.radar.maxZoom, look: "radar" as const };
-    }
-    if (waterLayer !== "true-colour") return null;
-    const layer = gibsCatalog.layers.find((item) => item.role === gibsRole);
-    if (!layer) return null;
-    return { layerId: layer.id, date: layer.role === "blue-marble" ? "default" : gibsDate, maxZoom: layer.maxZoom, look: "true-colour" as const };
-  }, [consoleMode, gibsCatalog, gibsRole, gibsDate, waterLayer]);
+    return null;
+  }, []);
   const [modeFade, setModeFade] = useState(false);
   const [modeUser, setModeUser] = useState("local");
   const [modeUserReady, setModeUserReady] = useState(false);
@@ -822,6 +816,7 @@ export default function PreparednessShell({ initialId = null, initialDay = 0, in
           : ""
       }
       data-console-mode={consoleMode}
+      data-ui-profile={consoleMode === "satellite" ? "hyperion" : "simulation"}
       data-selected-region={selectedRegionId ?? ""}
       data-selected-city={selectedCityId ?? ""}
       data-sim-day={String(Math.floor(hudClock.simTimeSec / 86400))}
@@ -904,6 +899,13 @@ export default function PreparednessShell({ initialId = null, initialDay = 0, in
         }
       />
 
+      {consoleMode === "satellite" && (
+        <HyperionShell
+          zoom={camera?.view.zoom ?? 0}
+          onFly={(place) => mapHandleRef.current?.flyToRegion(place.lon, place.lat, place.zoom)}
+        />
+      )}
+      {consoleMode !== "satellite" && (
       <SatelliteShell
         regionLabel={
           scenario.regions.find((region) => region.id === selectedRegionId)?.name ?? "Illustrative region"
@@ -929,6 +931,7 @@ export default function PreparednessShell({ initialId = null, initialDay = 0, in
           setGibsDate(next);
         }}
       />
+      )}
 
       {phone && consoleMode === "simulation" && (
         <nav className="phone-dock" aria-label="Console tools">

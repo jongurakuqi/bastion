@@ -174,7 +174,7 @@ export function syncSatelliteBasemap(map: MapLibreMap, on: boolean) {
     if (!map.getLayer(id)) continue;
     if (on) {
       if (!saved.has(`${id}:color`)) saved.set(`${id}:color`, map.getPaintProperty(id, "fill-color"));
-      if (map.getPaintProperty(id, "fill-color") !== "#2a3036") map.setPaintProperty(id, "fill-color", "#2a3036");
+      if (map.getPaintProperty(id, "fill-color") !== "#b7b7b7") map.setPaintProperty(id, "fill-color", "#b7b7b7");
       if (map.getPaintProperty(id, "fill-opacity") !== 1) map.setPaintProperty(id, "fill-opacity", 1);
     } else if (saved.has(`${id}:color`)) {
       map.setPaintProperty(id, "fill-color", saved.get(`${id}:color`) as never);
@@ -213,10 +213,31 @@ export function syncSatelliteBasemap(map: MapLibreMap, on: boolean) {
       map.setLayoutProperty(id, "visibility", "none");
     }
   }
+  if (map.getLayer("background")) {
+    if (on) {
+      if (!saved.has("background:color")) saved.set("background:color", map.getPaintProperty("background", "background-color"));
+      map.setPaintProperty("background", "background-color", "#000000");
+    } else if (saved.has("background:color")) {
+      map.setPaintProperty("background", "background-color", saved.get("background:color") as never);
+    }
+  }
+  for (const res of ["110", "50", "10"]) {
+    const coast = `geo-coast-${res}`;
+    const glow = `geo-coast-glow-${res}`;
+    if (map.getLayer(coast)) {
+      if (on) {
+        if (!saved.has(`${coast}:color`)) saved.set(`${coast}:color`, map.getPaintProperty(coast, "line-color"));
+        map.setPaintProperty(coast, "line-color", "#d0d0d0");
+      } else if (saved.has(`${coast}:color`)) {
+        map.setPaintProperty(coast, "line-color", saved.get(`${coast}:color`) as never);
+      }
+    }
+    if (map.getLayer(glow) && on) map.setPaintProperty(glow, "line-opacity", 0);
+  }
   if (map.getLayer("holo-roads")) {
     if (on) {
       if (!saved.has("holo-roads:opacity")) saved.set("holo-roads:opacity", map.getPaintProperty("holo-roads", "line-opacity"));
-      map.setPaintProperty("holo-roads", "line-opacity", 0.28);
+      map.setPaintProperty("holo-roads", "line-opacity", 0);
     } else if (saved.has("holo-roads:opacity")) {
       map.setPaintProperty("holo-roads", "line-opacity", saved.get("holo-roads:opacity") as never);
     }

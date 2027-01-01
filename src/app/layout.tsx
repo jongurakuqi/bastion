@@ -7,6 +7,7 @@ import "@/styles/motion.css";
 import "@/styles/z-index.css";
 import "@/styles/modes.css";
 import "@/styles/satellite.css";
+import "@/styles/hyperion.css";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",

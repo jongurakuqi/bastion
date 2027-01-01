@@ -1,5 +1,16 @@
 # Design decisions
 
+## 2027-01-01 Prompt 37 Phase A
+
+- Satellite mode now uses the `hyperion` UI profile. The water shell stays in the tree and is not rendered.
+- GIBS imagery is not loaded in this mode. NASA does not publish vessel positions.
+- The map is black water, grey land, and a faint coastline. City roads stay hidden.
+- Places live in `src/data/places.ts`: 12 chokepoints and 20 ports. Search flies with the existing camera.
+- No ship positions are drawn in Phase A. The footer says they arrive in the next phase.
+- The attached contact sheet is an older maritime screen set, not a vessel radar reference. It was not saved as `docs/reference/vessel-look.png`.
+- The branch is `cursor/kal-el-hyperion-phase-a-e6cd`. The prompt asked for `feature/kal-el-hyperion`.
+
+
 ## 2026-12-31 Prompt 35 Phase A
 
 - Optical tiles are rendered on the BASTION server from public Sentinel-2 visual COGs. A third-party tiler was rejected because the browser and the proxy would then depend on a host outside the allow-list.

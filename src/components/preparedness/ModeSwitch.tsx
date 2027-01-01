@@ -2,6 +2,7 @@
 
 import { memo } from "react";
 
+import { MODE_SAT_NAME, MODE_SIM_NAME } from "@/copy/brand";
 import type { ConsoleMode } from "@/lib/modes/console-mode";
 
 type Props = {
@@ -18,7 +19,7 @@ function ModeSwitch({ mode, onChange }: Props) {
         className={mode === "satellite" ? "is-on" : ""}
         onClick={() => onChange("satellite")}
       >
-        Satellite
+        {MODE_SAT_NAME}
       </button>
       <button
         type="button"
@@ -26,7 +27,7 @@ function ModeSwitch({ mode, onChange }: Props) {
         className={mode === "simulation" ? "is-on" : ""}
         onClick={() => onChange("simulation")}
       >
-        Simulation
+        {MODE_SIM_NAME}
       </button>
     </div>
   );
