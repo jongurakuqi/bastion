@@ -2,10 +2,10 @@
    Satellite switches the accent to blue. Panel positions stay put. */
 
 .bastion-console[data-console-mode="satellite"] {
-  --accent: #6eb6ff;
-  --accent-dim: rgba(110, 182, 255, 0.62);
-  --border: rgba(110, 182, 255, 0.2);
-  --border-strong: rgba(110, 182, 255, 0.46);
+  --accent: #3dcf7a;
+  --accent-dim: rgba(61, 207, 122, 0.62);
+  --border: rgba(61, 207, 122, 0.22);
+  --border-strong: rgba(61, 207, 122, 0.5);
 }
 
 .bastion-console[data-console-mode="satellite"] .bastion-minimap {

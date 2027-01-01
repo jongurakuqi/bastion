@@ -62,6 +62,8 @@ import type { LayerId } from "./LayerRail";
 import type { MapViewMode } from "./ViewModeToggle";
 import GibsCompare from "./GibsCompare";
 import { registerGibsProtocol, syncGibsLayer, syncSatelliteBasemap, type GibsMapView } from "@/lib/gibs/map-layer";
+import { DEFAULT_HYPERION_LAYERS, type HyperionLayerId } from "@/lib/hyperion/catalog";
+import { syncHyperionLayers } from "@/lib/hyperion/map-layers";
 
 const SRC = {
   regions: "pp-regions",
@@ -208,6 +210,7 @@ type Props = {
   compareDate?: string | null;
   compareSplit?: number;
   satellite?: boolean;
+  hyperionLayers?: Record<HyperionLayerId, boolean>;
 };
 
 const DEFAULT_LAYERS: Record<LayerId, boolean> = {
@@ -252,8 +255,10 @@ function PreparednessMap({
   compareDate = null,
   compareSplit = 0.5,
   satellite = false,
+  hyperionLayers = DEFAULT_HYPERION_LAYERS,
 }: Props) {
   const satelliteRef = useRef(satellite);
+  const hyperionLayersRef = useRef(hyperionLayers);
   const imageryRef = useRef(imagery);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const creditRef = useRef<HTMLDivElement | null>(null);
@@ -267,8 +272,9 @@ function PreparednessMap({
   const viewModeRef = useRef(viewMode);
   useEffect(() => {
     satelliteRef.current = satellite;
+    hyperionLayersRef.current = hyperionLayers;
     imageryRef.current = imagery;
-  }, [satellite, imagery]);
+  }, [satellite, imagery, hyperionLayers]);
   const layersRef = useRef(layers);
   const focusedCityRef = useRef(focusedCityId);
   const onReadyRef = useRef(onReady);
@@ -403,6 +409,7 @@ function PreparednessMap({
         applyProjection(map, viewModeRef.current);
         syncGibsLayer(map, viewModeRef.current === "2d" ? imageryRef.current : null);
         syncSatelliteBasemap(map, satelliteRef.current);
+        syncHyperionLayers(map, satelliteRef.current, hyperionLayersRef.current);
         if (!homed) {
           homed = true;
           camera.settleHome();
@@ -637,7 +644,10 @@ function PreparednessMap({
         }
 
         applyLayerVisibility(map, layersRef.current, Boolean(focusedCityRef.current), cluster);
-        if (satelliteRef.current) syncSatelliteBasemap(map, true);
+        if (satelliteRef.current) {
+          syncSatelliteBasemap(map, true);
+          syncHyperionLayers(map, true, hyperionLayersRef.current);
+        }
         if (focusedCityRef.current) applyMobility(focusedCityRef.current);
         readyRef.current = true;
         try {
@@ -1174,6 +1184,7 @@ function PreparednessMap({
     if (viewMode === "2d") camera.levelOut();
     syncGibsLayer(map, viewMode === "2d" ? imageryRef.current : null);
     syncSatelliteBasemap(map, satelliteRef.current);
+    syncHyperionLayers(map, satelliteRef.current, hyperionLayersRef.current);
   }, [viewMode]);
 
   useEffect(() => {
@@ -1181,30 +1192,38 @@ function PreparednessMap({
     if (!map || !readyRef.current) return;
     syncGibsLayer(map, viewModeRef.current === "2d" ? imagery : null);
     syncSatelliteBasemap(map, satelliteRef.current);
+    syncHyperionLayers(map, satelliteRef.current, hyperionLayersRef.current);
   }, [imagery]);
 
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !readyRef.current) return;
     syncSatelliteBasemap(map, satellite);
+    syncHyperionLayers(map, satellite, hyperionLayersRef.current);
     if (map.getLayer("pp-hologram-city")) {
       map.setLayoutProperty("pp-hologram-city", "visibility", satellite ? "none" : "visible");
     }
     if (!satellite) return;
-    const reapply = () => syncSatelliteBasemap(map, satelliteRef.current);
+    const reapply = () => {
+      syncSatelliteBasemap(map, satelliteRef.current);
+      syncHyperionLayers(map, satelliteRef.current, hyperionLayersRef.current);
+    };
     map.on("styledata", reapply);
     map.on("idle", reapply);
     return () => {
       map.off("styledata", reapply);
       map.off("idle", reapply);
     };
-  }, [satellite]);
+  }, [satellite, hyperionLayers]);
 
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !readyRef.current) return;
     applyLayerVisibility(map, layers, Boolean(focusedCityId), clusterRef.current);
-    if (satelliteRef.current) syncSatelliteBasemap(map, true);
+    if (satelliteRef.current) {
+      syncSatelliteBasemap(map, true);
+      syncHyperionLayers(map, true, hyperionLayersRef.current);
+    }
   }, [layers, focusedCityId, satellite]);
 
   useEffect(() => {

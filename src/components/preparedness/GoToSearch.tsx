@@ -9,6 +9,7 @@ import { memo, useEffect, useMemo, useRef, useState } from "react";
 
 import { buildPlaceIndex, searchPlaces, type Place } from "@/lib/preparedness/camera-data";
 import type { Scenario } from "@/lib/preparedness/types";
+import type { Place as HyperionPlace } from "@/data/places";
 import type { MapCamera } from "./map-camera";
 
 type Props = {
@@ -16,9 +17,11 @@ type Props = {
   scenario: Scenario;
   onPickCity: (id: string) => void;
   onPickRegion: (id: string) => void;
+  maritimePlaces?: HyperionPlace[];
+  onPickMaritime?: (place: HyperionPlace) => void;
 };
 
-function GoToSearch({ camera, scenario, onPickCity, onPickRegion }: Props) {
+function GoToSearch({ camera, scenario, onPickCity, onPickRegion, maritimePlaces, onPickMaritime }: Props) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
@@ -34,7 +37,25 @@ function GoToSearch({ camera, scenario, onPickCity, onPickRegion }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [scenario, camera, seen]
   );
-  const results = useMemo(() => searchPlaces(index, query), [index, query]);
+  const results = useMemo(() => {
+    if (!maritimePlaces) return searchPlaces(index, query);
+    const needle = query.trim().toLowerCase();
+    return maritimePlaces
+      .filter((place) => !needle || place.name.toLowerCase().includes(needle) || place.id.includes(needle))
+      .slice(0, 8)
+      .map(
+        (place): Place => ({
+          kind: "city",
+          id: place.id,
+          label: place.name,
+          sub: place.kind === "port" ? "Port" : "Chokepoint",
+          lng: place.lon,
+          lat: place.lat,
+          zoom: place.zoom,
+          weight: 1,
+        }),
+      );
+  }, [index, maritimePlaces, query]);
   const refresh = () => {
     const n = camera?.countries.length ?? 0;
     if (n !== seen) setSeen(n);
@@ -67,6 +88,11 @@ function GoToSearch({ camera, scenario, onPickCity, onPickRegion }: Props) {
     setOpen(false);
     setQuery("");
     inputRef.current?.blur();
+    if (maritimePlaces && onPickMaritime) {
+      const place = maritimePlaces.find((item) => item.id === p.id);
+      if (place) onPickMaritime(place);
+      return;
+    }
     if (p.kind === "city") onPickCity(p.id);
     else if (p.kind === "region") onPickRegion(p.id);
     else camera?.fly({ lng: p.lng, lat: p.lat, zoom: p.zoom, pitch: 0, bearing: 0 });
@@ -88,8 +114,8 @@ function GoToSearch({ camera, scenario, onPickCity, onPickRegion }: Props) {
         autoComplete="off"
         spellCheck={false}
         value={query}
-        placeholder="Go to country or city"
-        aria-label="Go to country or city"
+        placeholder={maritimePlaces ? "Go to port or chokepoint" : "Go to country or city"}
+        aria-label={maritimePlaces ? "Go to port or chokepoint" : "Go to country or city"}
         onFocus={() => {
           refresh();
           setOpen(true);

@@ -16,20 +16,27 @@ export const SPEEDS: { value: TimeScale; label: string }[] = [
 type Props = {
   scenarioName: string;
   simTimeSec: number;
+  satellite?: boolean;
 };
 
 /** Header label only. Play, pause and speed live on the bottom bar so one control owns them. */
-function MissionBar({ scenarioName, simTimeSec }: Props) {
+function MissionBar({ scenarioName, simTimeSec, satellite = false }: Props) {
   return (
     <div className="mission-bar pointer-events-auto">
-      <span className="mission-name" title={scenarioName}>
-        <span className="mission-kicker">Scenario</span>
-        <span className="mission-name-text">{scenarioName}</span>
+      <span className="mission-name" title={satellite ? "Ships and ports" : scenarioName}>
+        <span className="mission-kicker">{satellite ? "Hyperion" : "Scenario"}</span>
+        <span className="mission-name-text">{satellite ? "Ships and ports" : scenarioName}</span>
       </span>
-      <span className="mission-clock" title="Simulation clock: days, hours, minutes, seconds since detection">
-        <span className="mission-clock-t">T+</span>
-        <span className="mission-clock-v">{formatSimTime(simTimeSec)}</span>
-      </span>
+      {satellite ? (
+        <span className="mission-clock" title="Hyperion shows reported positions. It does not run the outbreak clock.">
+          <span className="mission-clock-t">Near-live</span>
+        </span>
+      ) : (
+        <span className="mission-clock" title="Simulation clock: days, hours, minutes, seconds since detection">
+          <span className="mission-clock-t">T+</span>
+          <span className="mission-clock-v">{formatSimTime(simTimeSec)}</span>
+        </span>
+      )}
     </div>
   );
 }

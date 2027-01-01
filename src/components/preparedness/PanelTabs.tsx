@@ -20,6 +20,7 @@ type Props = {
   settingsOpen: boolean;
   onHelp: () => void;
   helpOpen: boolean;
+  satellite?: boolean;
 };
 
 const TABS: { id: Exclude<DesktopPanel, "layers" | "scenarios" | null>; label: string; tip: string; key: string }[] = [
@@ -27,6 +28,13 @@ const TABS: { id: Exclude<DesktopPanel, "layers" | "scenarios" | null>; label: s
   { id: "regions", label: "Regions", tip: "Regions ranked by infectious people", key: "R" },
   { id: "hospitals", label: "Hospitals", tip: "Drill hospitals ranked by bed stress", key: "K" },
   { id: "policy", label: "Policy", tip: "Distancing, travel and campaign levers", key: "P" },
+];
+
+const SAT_TABS: { id: Exclude<DesktopPanel, "layers" | "scenarios" | null>; label: string; tip: string; key: string }[] = [
+  { id: "map", label: "View", tip: "Fly to a port or chokepoint", key: "V" },
+  { id: "regions", label: "Chokepoints", tip: "Straits and canals", key: "R" },
+  { id: "hospitals", label: "Ports", tip: "Major harbours", key: "K" },
+  { id: "policy", label: "Vessels", tip: "Reported ships by class", key: "P" },
 ];
 
 function PanelTabs({
@@ -40,7 +48,9 @@ function PanelTabs({
   settingsOpen,
   onHelp,
   helpOpen,
+  satellite = false,
 }: Props) {
+  const tabs = satellite ? SAT_TABS : TABS;
   return (
     <nav className="bastion-tabs pointer-events-auto" aria-label="Console panels">
       <button
@@ -52,7 +62,7 @@ function PanelTabs({
       >
         Layers
       </button>
-      {TABS.map((tab) => {
+      {tabs.map((tab) => {
         const on = active === tab.id;
         return (
           <button
@@ -67,25 +77,29 @@ function PanelTabs({
           </button>
         );
       })}
-      <span className="bastion-tab-sep" aria-hidden="true" />
-      <button
-        type="button"
-        title="Reopen the scenario briefing (B)"
-        aria-pressed={briefingOpen}
-        onClick={onBriefing}
-        className={`bastion-tab bastion-tab-briefing ${briefingOpen ? "bastion-tab-on" : ""}`}
-      >
-        Briefing
-      </button>
-      <button
-        type="button"
-        title="Choose another scenario (S)"
-        aria-pressed={active === "scenarios"}
-        onClick={() => onSelect(active === "scenarios" ? null : "scenarios")}
-        className={`bastion-tab bastion-tab-briefing ${active === "scenarios" ? "bastion-tab-on" : ""}`}
-      >
-        Scenarios
-      </button>
+      {!satellite && (
+        <>
+          <span className="bastion-tab-sep" aria-hidden="true" />
+          <button
+            type="button"
+            title="Reopen the scenario briefing (B)"
+            aria-pressed={briefingOpen}
+            onClick={onBriefing}
+            className={`bastion-tab bastion-tab-briefing ${briefingOpen ? "bastion-tab-on" : ""}`}
+          >
+            Briefing
+          </button>
+          <button
+            type="button"
+            title="Choose another scenario (S)"
+            aria-pressed={active === "scenarios"}
+            onClick={() => onSelect(active === "scenarios" ? null : "scenarios")}
+            className={`bastion-tab bastion-tab-briefing ${active === "scenarios" ? "bastion-tab-on" : ""}`}
+          >
+            Scenarios
+          </button>
+        </>
+      )}
       <button
         type="button"
         title="Palette, city view and interface settings (,)"

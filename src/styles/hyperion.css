@@ -1,171 +1,46 @@
-/* Hyperion vessel mode. Simulation rules stay in modes.css. */
+/* Hyperion keeps the Bastion console. Only the accent, map, and table context change. */
 
-.bastion-console[data-console-mode="satellite"][data-ui-profile="hyperion"] .sim-only,
+.bastion-console[data-console-mode="satellite"][data-ui-profile="hyperion"] {
+  --accent: #3dcf7a;
+  --accent-dim: rgba(61, 207, 122, 0.62);
+  --border: rgba(61, 207, 122, 0.22);
+  --border-strong: rgba(61, 207, 122, 0.5);
+}
+
+.bastion-console[data-console-mode="satellite"][data-ui-profile="hyperion"] .bastion-aerial-credit,
 .bastion-console[data-console-mode="satellite"][data-ui-profile="hyperion"] .bastion-ask,
-.bastion-console[data-console-mode="satellite"][data-ui-profile="hyperion"] .console-status-bar,
-.bastion-console[data-console-mode="satellite"][data-ui-profile="hyperion"] .mission-bar,
-.bastion-console[data-console-mode="satellite"][data-ui-profile="hyperion"] .bastion-tabs,
 .bastion-console[data-console-mode="satellite"][data-ui-profile="hyperion"] .sat-shell,
 .bastion-console[data-console-mode="satellite"][data-ui-profile="hyperion"] .ix-now,
-.bastion-console[data-console-mode="satellite"][data-ui-profile="hyperion"] .bastion-goto,
-.bastion-console[data-console-mode="satellite"][data-ui-profile="hyperion"] .bastion-tab-music,
-.bastion-console[data-console-mode="satellite"][data-ui-profile="hyperion"] .bastion-nav-mode,
-.bastion-console[data-console-mode="satellite"][data-ui-profile="hyperion"] .bastion-nav-readout,
-.bastion-console[data-console-mode="satellite"][data-ui-profile="hyperion"] .bastion-aerial-credit,
-.bastion-console[data-console-mode="satellite"][data-ui-profile="hyperion"] .phone-dock {
+.bastion-console[data-console-mode="satellite"][data-ui-profile="hyperion"] .bastion-tele {
   display: none;
 }
 
-.hyp-shell {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: var(--z-panels);
+.bastion-console[data-console-mode="satellite"][data-ui-profile="hyperion"] .console-status-bar {
+  display: block;
 }
 
-.hyp-panel {
-  pointer-events: auto;
-  position: absolute;
-  top: 52px;
-  left: 10px;
-  bottom: 36px;
-  width: 280px;
-  overflow: auto;
-  padding: 12px;
-  border: 1px solid #1c2a30;
-  border-radius: 8px;
-  background: rgba(6, 12, 16, 0.92);
-  color: #d5dee3;
+.bastion-console[data-console-mode="satellite"][data-ui-profile="hyperion"] .bastion-minimap {
+  display: block;
 }
 
-.hyp-kicker {
-  margin: 0;
-  color: #7dcea0;
-  font-size: 11px;
-  letter-spacing: 0.08em;
+.bastion-console[data-console-mode="satellite"] .legend-dot {
+  box-shadow: none;
 }
 
-.hyp-panel h2,
-.hyp-panel h3 {
-  margin: 4px 0 8px;
-  font-size: 13px;
-  font-weight: 560;
-}
-
-.hyp-note {
-  margin: 0 0 12px;
-  color: #8aa0a8;
-  font-size: 12px;
-  line-height: 1.4;
-}
-
-.hyp-panel ul {
-  margin: 0 0 12px;
-  padding: 0;
-  list-style: none;
-}
-
-.hyp-panel li button {
-  width: 100%;
-  min-height: 36px;
-  padding: 0 8px;
-  border: 0;
-  border-radius: 4px;
-  background: transparent;
-  color: #d5dee3;
-  font: inherit;
-  font-size: 12px;
-  text-align: left;
-}
-
-.hyp-panel li button.is-on,
-.hyp-panel li button:hover {
-  background: rgba(61, 220, 151, 0.12);
-  color: #3ddc97;
-}
-
-.hyp-search {
-  pointer-events: auto;
-  position: absolute;
-  top: 52px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(420px, calc(100% - 320px));
-}
-
-.hyp-search input {
-  width: 100%;
-  min-height: 40px;
-  padding: 0 12px;
-  border: 1px solid #1c2a30;
-  border-radius: 6px;
-  background: rgba(6, 12, 16, 0.92);
-  color: #d5dee3;
-  font: inherit;
-}
-
-.hyp-results {
-  margin: 4px 0 0;
-  padding: 4px;
-  list-style: none;
-  max-height: 280px;
-  overflow: auto;
-  border: 1px solid #1c2a30;
-  border-radius: 6px;
-  background: #071016;
-}
-
-.hyp-results button {
-  width: 100%;
-  min-height: 40px;
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 0 8px;
-  border: 0;
-  background: transparent;
-  color: #d5dee3;
-  font: inherit;
-  text-align: left;
-}
-
-.hyp-results em,
-.hyp-empty,
-.hyp-footer {
-  color: #8aa0a8;
-  font-style: normal;
-  font-size: 12px;
-}
-
-.hyp-footer {
-  pointer-events: none;
-  position: absolute;
-  left: 302px;
-  right: 84px;
-  bottom: 12px;
-  display: flex;
-  gap: 12px;
-  margin: 0;
-}
-
-@media (max-width: 599px) {
-  .hyp-panel {
-    top: auto;
-    left: 8px;
-    right: 8px;
-    bottom: 64px;
-    width: auto;
-    max-height: 38vh;
+@media (max-width: 760px) {
+  .bastion-console[data-console-mode="satellite"][data-ui-profile="hyperion"] .console-status-bar {
+    display: none;
   }
 
-  .hyp-search {
-    top: 56px;
-    width: calc(100% - 16px);
-  }
-
-  .hyp-footer {
-    left: 12px;
-    right: 12px;
-    bottom: 8px;
+  .bastion-console[data-phone-sheet="people"] .holo-panel[aria-label="Ships"],
+  .bastion-console[data-phone-sheet="legend"] .holo-panel[aria-label="Legend"],
+  .bastion-console[data-phone-sheet="pathogens"] .holo-panel[aria-label="Vessels"],
+  .bastion-console[data-phone-sheet="map"] .holo-panel[aria-label="View"],
+  .bastion-console[data-phone-sheet="regions"] .holo-panel[aria-label="Chokepoints"],
+  .bastion-console[data-phone-sheet="hospitals"] .holo-panel[aria-label="Ports"],
+  .bastion-console[data-phone-sheet="policy"] .holo-panel[aria-label="Vessels"] {
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 560;
   }
 }

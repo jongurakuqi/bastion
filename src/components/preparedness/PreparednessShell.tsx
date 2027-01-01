@@ -45,8 +45,16 @@ import { infectionShare, setScorePressure } from "@/lib/audio/score";
 import { getSoundEngine } from "@/lib/dashboard/sound";
 import { getPrefs, setPref, unfoldPanel, usePrefs } from "@/lib/ui/prefs";
 import ModeSwitch from "./ModeSwitch";
-import HyperionShell from "./HyperionShell";
 import SatelliteShell, { type GibsCatalog } from "./SatelliteShell";
+import {
+  HyperionLayers,
+  HyperionLegendPanel,
+  HyperionPlaces,
+  HyperionShips,
+  HyperionVessels,
+} from "./HyperionPanels";
+import { CHOKEPOINTS, PLACES, PORTS, type Place as HyperionPlace } from "@/data/places";
+import { DEFAULT_HYPERION_LAYERS, type HyperionLayerId, type VesselRow } from "@/lib/hyperion/catalog";
 import type { WaterLayerId } from "@/lib/satellite/water-layers";
 import { shiftDate, utcToday } from "@/lib/gibs/dates";
 import type { GibsRole } from "@/lib/gibs/roles";
@@ -163,6 +171,9 @@ export default function PreparednessShell({ initialId = null, initialDay = 0, in
   const toasts = useMemo(() => createToasts(browserClock), []);
   const [toast, setToast] = useState<ToastView | null>(null);
   const [layers, setLayers] = useState<Record<LayerId, boolean>>(DEFAULT_LAYERS);
+  const [hyperionLayers, setHyperionLayers] = useState(DEFAULT_HYPERION_LAYERS);
+  const [hyperionPlaceId, setHyperionPlaceId] = useState<string | null>(null);
+  const vessels: VesselRow[] = [];
   const [layersRailOpen, setLayersRailOpen] = useState(true);
   const [desktopSlideout, setDesktopSlideout] = useState<DesktopPanel>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -270,6 +281,9 @@ export default function PreparednessShell({ initialId = null, initialDay = 0, in
         return mode;
       });
       persistMode(mode, scenarioRef.current.id);
+      setDesktopSlideout(null);
+      setPhoneAux(null);
+      setLayersRailOpen(!window.matchMedia("(max-width: 760px)").matches);
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (!reduce) {
         setModeFade(true);
@@ -852,15 +866,19 @@ export default function PreparednessShell({ initialId = null, initialDay = 0, in
           getHotspots={getHotspots}
           imagery={gibsImagery}
           satellite={consoleMode === "satellite"}
+          hyperionLayers={hyperionLayers}
           compareDate={consoleMode === "satellite" ? compareDate : null}
           compareSplit={compareSplit}
         />
       </div>
 
       <AskMap camera={camera} scenario={scenario} snap={snap} />
+      {consoleMode !== "satellite" && (
       <div className="sim-only">
         {(!phone || phoneAux === "people") && <PeoplePanel />}
       </div>
+      )}
+      {consoleMode === "satellite" && (!phone || phoneAux === "people") && <HyperionShips vessels={vessels} phone={phone} />}
 
       <ConsoleChrome
         left={
@@ -868,6 +886,7 @@ export default function PreparednessShell({ initialId = null, initialDay = 0, in
             <MissionBar
               scenarioName={briefingDoc?.codename ?? scenario.name}
               simTimeSec={hudClock.simTimeSec}
+              satellite={consoleMode === "satellite"}
             />
             <ModeSwitch mode={consoleMode} onChange={switchMode} />
           </>
@@ -878,6 +897,15 @@ export default function PreparednessShell({ initialId = null, initialDay = 0, in
             scenario={scenario}
             onPickCity={focusCity}
             onPickRegion={onMapRegionPick}
+            maritimePlaces={consoleMode === "satellite" ? PLACES : undefined}
+            onPickMaritime={
+              consoleMode === "satellite"
+                ? (place: HyperionPlace) => {
+                    setHyperionPlaceId(place.id);
+                    mapHandleRef.current?.flyToRegion(place.lon, place.lat, place.zoom);
+                  }
+                : undefined
+            }
           />
         }
         right={
@@ -894,17 +922,12 @@ export default function PreparednessShell({ initialId = null, initialDay = 0, in
             settingsOpen={settingsOpen}
             onHelp={toggleHelp}
             helpOpen={helpOpen}
+            satellite={consoleMode === "satellite"}
           />
           </>
         }
       />
 
-      {consoleMode === "satellite" && (
-        <HyperionShell
-          zoom={camera?.view.zoom ?? 0}
-          onFly={(place) => mapHandleRef.current?.flyToRegion(place.lon, place.lat, place.zoom)}
-        />
-      )}
       {consoleMode !== "satellite" && (
       <SatelliteShell
         regionLabel={
@@ -933,6 +956,18 @@ export default function PreparednessShell({ initialId = null, initialDay = 0, in
       />
       )}
 
+      {phone && consoleMode === "satellite" && (
+        <nav className="phone-dock" aria-label="Console tools">
+          <button type="button" onClick={() => { setPhoneAux(null); setDesktopSlideout(null); toggleLayersRail(); }}>Layers</button>
+          <button type="button" onClick={() => { setLayersRailOpen(false); setDesktopSlideout(null); setPhoneAux((value) => (value === "people" ? null : "people")); }}>Ships</button>
+          <button type="button" onClick={() => { setLayersRailOpen(false); setDesktopSlideout(null); setPhoneAux((value) => (value === "legend" ? null : "legend")); }}>Legend</button>
+          <button type="button" onClick={() => { setLayersRailOpen(false); setDesktopSlideout(null); setPhoneAux((value) => (value === "pathogens" ? null : "pathogens")); }}>Vessels</button>
+          <button type="button" onClick={() => { setPhoneAux(null); setLayersRailOpen(false); handleDesktopSelect(desktopSlideout === "map" ? null : "map"); }}>View</button>
+          <button type="button" onClick={() => { setPhoneAux(null); setLayersRailOpen(false); handleDesktopSelect(desktopSlideout === "regions" ? null : "regions"); }}>Chokepoints</button>
+          <button type="button" onClick={() => { setPhoneAux(null); setLayersRailOpen(false); handleDesktopSelect(desktopSlideout === "hospitals" ? null : "hospitals"); }}>Ports</button>
+        </nav>
+      )}
+
       {phone && consoleMode === "simulation" && (
         <nav className="phone-dock" aria-label="Console tools">
           <button type="button" onClick={() => { setPhoneAux(null); setDesktopSlideout(null); toggleLayersRail(); }}>Layers</button>
@@ -947,7 +982,21 @@ export default function PreparednessShell({ initialId = null, initialDay = 0, in
         </nav>
       )}
 
-      {phone && phoneAux === "pathogens" && (
+      {phone && consoleMode === "satellite" && phoneAux === "pathogens" && (
+        <HoloPanel
+          id="hyperion-vessels-phone"
+          title="Vessels"
+          badge={`${vessels.length} ships`}
+          width={270}
+          summonKey="phone-vessels"
+          defaultPos={() => ({ x: 10, y: 270 })}
+        >
+          <HyperionVessels vessels={vessels} />
+        </HoloPanel>
+      )}
+      {phone && consoleMode === "satellite" && phoneAux === "legend" && <HyperionLegendPanel phone />}
+
+      {phone && consoleMode !== "satellite" && phoneAux === "pathogens" && (
         <div className="sim-only">
           <HoloPanel
             id="pathogens"
@@ -968,7 +1017,40 @@ export default function PreparednessShell({ initialId = null, initialDay = 0, in
         </div>
       )}
 
-      {layersRailOpen && (
+      {layersRailOpen && consoleMode === "satellite" && (
+        <>
+          <HoloPanel
+            id="hyperion-layers"
+            title="Map layers"
+            kind="chrome"
+            width={270}
+            summonKey={phone ? "phone-layers" : undefined}
+            defaultPos={() => ({ x: 10, y: 54 })}
+          >
+            <HyperionLayers
+              layers={hyperionLayers}
+              onToggle={(id: HyperionLayerId) =>
+                setHyperionLayers((current) => ({ ...current, [id]: !current[id] }))
+              }
+            />
+          </HoloPanel>
+          {!phone && (
+            <HoloPanel
+              id="hyperion-vessels"
+              title="Vessels"
+              badge={`${vessels.length} ships`}
+              width={270}
+              defaultCollapsed
+              defaultPos={() => ({ x: 10, y: 270 })}
+              maxBody={(_vw, vh) => vh - 270 - 30 - 230}
+            >
+              <HyperionVessels vessels={vessels} />
+            </HoloPanel>
+          )}
+        </>
+      )}
+
+      {layersRailOpen && consoleMode !== "satellite" && (
         <div className="sim-only">
           <HoloPanel
             id="layers"
@@ -1002,9 +1084,12 @@ export default function PreparednessShell({ initialId = null, initialDay = 0, in
         </div>
       )}
 
+      {consoleMode !== "satellite" && (
       <div className="sim-only">
         {(!phone || phoneAux === "legend") && <Legend camera={camera} />}
       </div>
+      )}
+      {consoleMode === "satellite" && !phone && <HyperionLegendPanel />}
       <NavWidget camera={camera} mode={viewMode} onModeChange={setViewMode} />
       <MiniMap camera={camera} />
       {prefs.telemetry && (
@@ -1041,7 +1126,7 @@ export default function PreparednessShell({ initialId = null, initialDay = 0, in
         />
       )}
 
-      {cityMetrics && (
+      {cityMetrics && consoleMode !== "satellite" && (
         <div className="sim-only">
         <HoloPanel
           id="city-dock"
@@ -1064,6 +1149,7 @@ export default function PreparednessShell({ initialId = null, initialDay = 0, in
         </div>
       )}
 
+      {consoleMode !== "satellite" && (
       <div className="sim-only">
       {countryIso && <CountryCard iso={countryIso} onClose={clearCountry} onFly={flyToCountry} />}
       {building && <BuildingCard b={building} onClose={closeBuilding} />}
@@ -1075,11 +1161,48 @@ export default function PreparednessShell({ initialId = null, initialDay = 0, in
         />
       )}
       </div>
+      )}
 
       {settingsOpen && <SettingsPanel onClose={closeSettings} />}
       {helpOpen && <ShortcutsOverlay onClose={closeHelp} />}
 
-      {slideoutTab && (
+      {slideoutTab && consoleMode === "satellite" && slideoutTab !== "scenarios" && (
+        <HoloPanel
+          key={`hyperion-${slideoutTab}`}
+          id="hyperion-slideout"
+          title={
+            slideoutTab === "map"
+              ? "View"
+              : slideoutTab === "regions"
+                ? "Chokepoints"
+                : slideoutTab === "hospitals"
+                  ? "Ports"
+                  : "Vessels"
+          }
+          kind="work"
+          summonKey={slideoutTab}
+          width={320}
+          onClose={() => setDesktopSlideout(null)}
+          defaultPos={(vw) => ({ x: vw - 320 - 92, y: 84 })}
+        >
+          <div className="osiris-slideout-body">
+            {slideoutTab === "policy" ? (
+              <HyperionVessels vessels={vessels} />
+            ) : (
+              <HyperionPlaces
+                places={slideoutTab === "hospitals" ? PORTS : slideoutTab === "regions" ? CHOKEPOINTS : PLACES}
+                activeId={hyperionPlaceId}
+                onPick={(place) => {
+                  setHyperionPlaceId(place.id);
+                  mapHandleRef.current?.flyToRegion(place.lon, place.lat, place.zoom);
+                }}
+              />
+            )}
+          </div>
+        </HoloPanel>
+      )}
+
+      {slideoutTab && consoleMode !== "satellite" && (
         <div className="sim-only">
         <HoloPanel
           key={slideoutTab}
@@ -1263,11 +1386,16 @@ export default function PreparednessShell({ initialId = null, initialDay = 0, in
         infectious={snap.totals.infectious}
         hospitalized={snap.totals.hospitalized}
         deaths={snap.totals.deaths}
-        dayLabel={dayLabel}
+        dayLabel={consoleMode === "satellite" ? "Ships and ports" : dayLabel}
         statusLabel={consoleMode === "satellite" ? "Near-live" : "LIVE"}
+        metrics={
+          consoleMode === "satellite"
+            ? [`${vessels.length} ships`, `${PORTS.length} ports`, `${CHOKEPOINTS.length} chokepoints`]
+            : undefined
+        }
       />
 
-      {briefing.open && commandMeta && commandDoc && (
+      {briefing.open && consoleMode !== "satellite" && commandMeta && commandDoc && (
         <CommandBriefing
           meta={commandMeta}
           doc={commandDoc}
@@ -1277,7 +1405,7 @@ export default function PreparednessShell({ initialId = null, initialDay = 0, in
           onClose={closeBriefing}
         />
       )}
-      {briefing.open && !commandMeta && briefingDoc && (
+      {briefing.open && consoleMode !== "satellite" && !commandMeta && briefingDoc && (
         <BriefingOverlay
           doc={briefingDoc}
           mode={briefing.mode}

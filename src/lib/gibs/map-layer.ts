@@ -174,7 +174,7 @@ export function syncSatelliteBasemap(map: MapLibreMap, on: boolean) {
     if (!map.getLayer(id)) continue;
     if (on) {
       if (!saved.has(`${id}:color`)) saved.set(`${id}:color`, map.getPaintProperty(id, "fill-color"));
-      if (map.getPaintProperty(id, "fill-color") !== "#1c2428") map.setPaintProperty(id, "fill-color", "#1c2428");
+      if (map.getPaintProperty(id, "fill-color") !== "#24302c") map.setPaintProperty(id, "fill-color", "#24302c");
       if (map.getPaintProperty(id, "fill-opacity") !== 1) map.setPaintProperty(id, "fill-opacity", 1);
     } else if (saved.has(`${id}:color`)) {
       map.setPaintProperty(id, "fill-color", saved.get(`${id}:color`) as never);
@@ -182,6 +182,7 @@ export function syncSatelliteBasemap(map: MapLibreMap, on: boolean) {
   }
   for (const layer of map.getStyle()?.layers ?? []) {
     if (layer.type !== "symbol") continue;
+    if (!layer.id.startsWith("pp-") && !layer.id.startsWith("holo-")) continue;
     const next = on ? "none" : "visible";
     if (map.getLayoutProperty(layer.id, "visibility") === next) continue;
     map.setLayoutProperty(layer.id, "visibility", next);
@@ -205,13 +206,16 @@ export function syncSatelliteBasemap(map: MapLibreMap, on: boolean) {
     "pp-street-people",
     "holo-bg",
     "holo-park",
+    "holo-water",
+    "holo-waterway",
+    "holo-roads",
+    "holo-rail",
   ];
-  if (on) {
-    for (const id of simulationLayers) {
-      if (!map.getLayer(id)) continue;
-      if (map.getLayoutProperty(id, "visibility") === "none") continue;
-      map.setLayoutProperty(id, "visibility", "none");
-    }
+  for (const id of simulationLayers) {
+    if (!map.getLayer(id)) continue;
+    const next = on ? "none" : "visible";
+    if (map.getLayoutProperty(id, "visibility") === next) continue;
+    map.setLayoutProperty(id, "visibility", next);
   }
   if (map.getLayer("background")) {
     if (on) {
@@ -227,7 +231,7 @@ export function syncSatelliteBasemap(map: MapLibreMap, on: boolean) {
     if (map.getLayer(coast)) {
       if (on) {
         if (!saved.has(`${coast}:color`)) saved.set(`${coast}:color`, map.getPaintProperty(coast, "line-color"));
-        map.setPaintProperty(coast, "line-color", "#3d4c52");
+        map.setPaintProperty(coast, "line-color", "#7dba8e");
       } else if (saved.has(`${coast}:color`)) {
         map.setPaintProperty(coast, "line-color", saved.get(`${coast}:color`) as never);
       }

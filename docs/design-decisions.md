@@ -1,13 +1,18 @@
 # Design decisions
 
+## 2027-01-01 Hyperion console reuse
+
+- Hyperion keeps the Bastion console: header, mode icons, search, tabs, left panels, legend, navigation, and status bar.
+- Tables and tabs change context. People becomes Ships, Pathogens becomes Vessels, Regions becomes Chokepoints, Hospitals becomes Ports.
+- The accent shifts to maritime green. Simulation keeps the mint accent and the outbreak tables.
+- Ports and chokepoints are drawn from `src/data/places.ts`.
+- Ship rows stay empty. Axiom Overwatch now refuses raw positions, and this build has no AIS key. No vessel position is invented.
+
 ## 2027-01-01 Prompt 37 Phase A
 
 - Satellite mode now uses the `hyperion` UI profile. The water shell stays in the tree and is not rendered.
 - GIBS imagery is not loaded in this mode. NASA does not publish vessel positions.
-- The map is black water, grey land, and a faint coastline. City roads stay hidden.
-- Places live in `src/data/places.ts`: 12 chokepoints and 20 ports. Search flies with the existing camera.
-- No ship positions are drawn in Phase A. The footer says they arrive in the next phase.
-- The attached contact sheet is an older maritime screen set, not a vessel radar reference. It was not saved as `docs/reference/vessel-look.png`.
+- Places live in `src/data/places.ts`: 12 chokepoints and 20 ports.
 - The branch is `cursor/kal-el-hyperion-phase-a-e6cd`. The prompt asked for `feature/kal-el-hyperion`.
 
 
