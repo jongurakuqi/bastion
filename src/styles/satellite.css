@@ -394,7 +394,7 @@
   }
 }
 
-@media (max-width: 599px) {
+@media (max-width: 599px) and (orientation: portrait) {
   .bastion-console[data-console-mode="satellite"] {
     --console-chrome-h: 52px;
     --sat-timeline: 64px;

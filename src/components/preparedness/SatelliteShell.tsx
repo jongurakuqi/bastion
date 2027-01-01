@@ -7,6 +7,7 @@ import { shiftDate, utcToday } from "@/lib/gibs/dates";
 import { detectionLabelBox, placeLabels, type MapLabel } from "@/lib/satellite/labels";
 import { mergeAcquisitions, type Acquisition } from "@/lib/satellite/timeline";
 import { WATER_CHIPS, type WaterLayerId } from "@/lib/satellite/water-layers";
+import { PHONE_LAYOUT_QUERY, TABLET_LAYOUT_QUERY } from "@/lib/ui/viewport-layout";
 
 export type SatelliteTool = "scenes" | "layers" | "measure" | "aoi" | "compare";
 
@@ -89,22 +90,31 @@ function SatelliteShell({
   const [tool, setTool] = useState<SatelliteTool>("layers");
   const [panelOpen, setPanelOpen] = useState(true);
   const [snap, setSnap] = useState<"peek" | "half" | "full">("peek");
-  const [width, setWidth] = useState(1440);
+  const [phone, setPhone] = useState(false);
+  const [tablet, setTablet] = useState(false);
   const [places, setPlaces] = useState<Place[]>([]);
   const [labelTick, setLabelTick] = useState(0);
   const mapRef = useRef<HTMLDivElement | null>(null);
-  const phone = width < 600;
-  const tablet = width >= 600 && width < 1024;
   const radarOn = waterLayer !== "true-colour";
   const badge = radarOn ? (radarPicture ? "Radar view" : "SAR-style display") : "True colour";
   const age = dailyAgeBadge(date, new Date(), cached, Boolean(warning));
   const overzoom = radarOn && flat && zoom > 12.05;
 
   useEffect(() => {
-    const sync = () => setWidth(window.innerWidth);
+    const phoneMedia = window.matchMedia(PHONE_LAYOUT_QUERY);
+    const tabletMedia = window.matchMedia(TABLET_LAYOUT_QUERY);
+    const sync = () => {
+      const nextPhone = phoneMedia.matches;
+      setPhone(nextPhone);
+      setTablet(!nextPhone && tabletMedia.matches);
+    };
     sync();
-    window.addEventListener("resize", sync);
-    return () => window.removeEventListener("resize", sync);
+    phoneMedia.addEventListener("change", sync);
+    tabletMedia.addEventListener("change", sync);
+    return () => {
+      phoneMedia.removeEventListener("change", sync);
+      tabletMedia.removeEventListener("change", sync);
+    };
   }, []);
 
   useEffect(() => {

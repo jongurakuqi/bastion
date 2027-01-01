@@ -27,7 +27,7 @@
   box-shadow: none;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 760px) and (orientation: portrait) {
   .bastion-console[data-console-mode="satellite"][data-ui-profile="hyperion"] .console-status-bar {
     display: none;
   }

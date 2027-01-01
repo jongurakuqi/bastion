@@ -1,5 +1,12 @@
 # Design decisions
 
+## 2027-01-01 Phone, tablet, and desktop layout
+
+- Phone layout opens only on a narrow portrait screen.
+- Turning the phone sideways uses the tablet layout: the console panels and tabs stay, and the phone dock stays closed.
+- Desktop keeps the existing console. The phone dock does not open there.
+- The shared rule lives in `src/lib/ui/viewport-layout.ts`.
+
 ## 2027-01-01 Prompt 39 Phase 0
 
 - The licence audit is the first deliverable. No SNAP code and no Vantor imagery were added.

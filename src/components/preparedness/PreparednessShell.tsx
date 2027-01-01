@@ -38,6 +38,7 @@ import type { CountryMeta } from "@/lib/geo/geo-runtime";
 import SettingsPanel from "./SettingsPanel";
 import ShortcutsOverlay from "./ShortcutsOverlay";
 import MusicToggle from "@/components/audio/MusicToggle";
+import { PHONE_LAYOUT_QUERY, TABLET_LAYOUT_QUERY, viewportLayout } from "@/lib/ui/viewport-layout";
 import NowBar from "@/components/ui/NowBar";
 import { haptic } from "@/lib/ui/press";
 import { browserClock, createToasts, type ToastView } from "@/lib/ui/toast";
@@ -198,6 +199,7 @@ export default function PreparednessShell({ initialId = null, initialDay = 0, in
   const [modeUser, setModeUser] = useState("local");
   const [modeUserReady, setModeUserReady] = useState(false);
   const [phone, setPhone] = useState(false);
+  const [tablet, setTablet] = useState(false);
   const [phoneAux, setPhoneAux] = useState<"people" | "legend" | "pathogens" | null>(null);
   const modeReadyRef = useRef(false);
   const fadeTimerRef = useRef<number>(0);
@@ -225,15 +227,22 @@ export default function PreparednessShell({ initialId = null, initialDay = 0, in
   }, [scenario, pushSnapshot]);
 
   useEffect(() => {
-    const media = window.matchMedia("(max-width: 760px)");
+    const phoneMedia = window.matchMedia(PHONE_LAYOUT_QUERY);
+    const tabletMedia = window.matchMedia(TABLET_LAYOUT_QUERY);
     const sync = () => {
-      const next = media.matches;
-      setPhone(next);
-      if (next) setLayersRailOpen(false);
+      const nextPhone = phoneMedia.matches;
+      setPhone(nextPhone);
+      setTablet(!nextPhone && tabletMedia.matches);
+      if (nextPhone) setLayersRailOpen(false);
+      else setLayersRailOpen(true);
     };
     sync();
-    media.addEventListener("change", sync);
-    return () => media.removeEventListener("change", sync);
+    phoneMedia.addEventListener("change", sync);
+    tabletMedia.addEventListener("change", sync);
+    return () => {
+      phoneMedia.removeEventListener("change", sync);
+      tabletMedia.removeEventListener("change", sync);
+    };
   }, []);
 
   useEffect(() => {
@@ -283,7 +292,7 @@ export default function PreparednessShell({ initialId = null, initialDay = 0, in
       persistMode(mode, scenarioRef.current.id);
       setDesktopSlideout(null);
       setPhoneAux(null);
-      setLayersRailOpen(!window.matchMedia("(max-width: 760px)").matches);
+      setLayersRailOpen(!window.matchMedia(PHONE_LAYOUT_QUERY).matches);
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (!reduce) {
         setModeFade(true);
@@ -823,6 +832,7 @@ export default function PreparednessShell({ initialId = null, initialDay = 0, in
 
   return (
     <main
+      data-viewport={viewportLayout(phone, tablet)}
       className={`bastion-console relative h-[100dvh] w-screen overflow-hidden bg-[#04060a] ${modeFade ? "is-mode-fade" : ""} ${camera?.view.band === "GLOBE" ? "is-globe" : ""} ${phone && (desktopSlideout || layersRailOpen || phoneAux) ? "phone-sheet-open" : ""}`}
       data-phone-sheet={
         phone
