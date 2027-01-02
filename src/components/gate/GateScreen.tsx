@@ -12,6 +12,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent, type ReactNode } from "react";
 
 import { call } from "@/components/account/client";
+import { PRODUCT_WORDMARK } from "@/copy/brand";
 
 import { GateFooter } from "./GateFooter";
 import s from "./gate.module.css";
@@ -355,7 +356,7 @@ export default function GateScreen({ verified, deleted, notice, alarm, mfa }: Pr
     <div className={s.page}>
       <main className={s.main}>
         <div className={s.copy}>
-          <p className={s.mark}>BASTION</p>
+          <p className={s.mark}>{PRODUCT_WORDMARK}</p>
           <h1 className={s.h1}>
             Rehearse
             <br />

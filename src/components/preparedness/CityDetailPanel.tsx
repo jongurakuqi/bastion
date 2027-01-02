@@ -7,6 +7,7 @@
 
 import { memo } from "react";
 
+import type { Place } from "@/data/places";
 import type { CityLocalMetrics } from "@/lib/preparedness/map-features";
 import { crowdHeadcount, residentsPerPerson } from "@/lib/preparedness/street-crowd";
 
@@ -16,6 +17,8 @@ type Props = {
   onRefocus: () => void;
   /** Nudge left when Map/Regions slideout is open. */
   shifted?: boolean;
+  nearbyPort?: Place | null;
+  onOpenHyperion?: (port: Place) => void;
 };
 
 function fmt(n: number): string {
@@ -32,7 +35,7 @@ function stressLabel(s: number): { text: string; color: string } {
   return { text: "Stable", color: "#14b8a6" };
 }
 
-function CityDetailPanel({ metrics, onClose, onRefocus, shifted }: Props) {
+function CityDetailPanel({ metrics, onClose, onRefocus, shifted, nearbyPort = null, onOpenHyperion }: Props) {
   const stress = stressLabel(metrics.hospitalStress);
   const bedPct =
     metrics.hospitalBeds > 0
@@ -119,6 +122,30 @@ function CityDetailPanel({ metrics, onClose, onRefocus, shifted }: Props) {
         <button type="button" className="bastion-city-refocus" onClick={onRefocus}>
           Re-fly to city
         </button>
+        {nearbyPort && onOpenHyperion && (
+          <div className="bastion-city-block">
+            <div className="osiris-map-panel-label">Port</div>
+            <p className="bastion-city-pathogen-name">{nearbyPort.name}</p>
+            <dl className="bastion-city-stats">
+              <div>
+                <dt>People in the city</dt>
+                <dd>{fmt(metrics.population)}</dd>
+              </div>
+              <div>
+                <dt>Ships in port now</dt>
+                <dd>0</dd>
+              </div>
+              <div>
+                <dt>Waiting at anchor</dt>
+                <dd>—</dd>
+              </div>
+            </dl>
+            <p className="bastion-city-footnote">AIS is not loaded, so no ship count is invented.</p>
+            <button type="button" className="bastion-city-refocus" onClick={() => onOpenHyperion(nearbyPort)}>
+              Open in Hyperion
+            </button>
+          </div>
+        )}
       </div>
     </aside>
   );

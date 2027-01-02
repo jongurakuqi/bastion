@@ -54,12 +54,25 @@ import {
   HyperionShips,
   HyperionVessels,
 } from "./HyperionPanels";
+import {
+  HyperionBanner,
+  HyperionDevBadge,
+  HyperionFilters,
+  HyperionGapNotice,
+  HyperionHow,
+  HyperionIntro,
+  HyperionPlaceSummary,
+  HyperionRadarNotice,
+  HyperionRequest,
+  HyperionShipSummary,
+} from "./HyperionSummary";
+import { hyperionCrumb } from "@/lib/hyperion/view-label";
 import { CHOKEPOINTS, PLACES, PORTS, type Place as HyperionPlace } from "@/data/places";
 import { DEFAULT_HYPERION_LAYERS, type HyperionLayerId, type VesselRow } from "@/lib/hyperion/catalog";
 import type { WaterLayerId } from "@/lib/satellite/water-layers";
 import { shiftDate, utcToday } from "@/lib/gibs/dates";
-import type { GibsRole } from "@/lib/gibs/roles";
 import { takeRadarPictureCount, takeStaleFlag } from "@/lib/gibs/map-layer";
+import { radarDateForView } from "@/lib/gibs/radar-view";
 import { sarZoomActive } from "@/lib/satellite/sar-zoom";
 import {
   MODE_FADE_MS,
@@ -94,7 +107,7 @@ import {
 } from "@/lib/preparedness/pathogens";
 import { getWhoContext, WHO_ATTRIBUTION } from "@/lib/preparedness/who-context";
 import { snapshotAt, withPolicy } from "@/lib/preparedness/world-state";
-import { MAJOR_CITIES, formatCityPop, getMajorCity } from "@/lib/preparedness/major-cities";
+import { MAJOR_CITIES, cityCenter, formatCityPop, getMajorCity } from "@/lib/preparedness/major-cities";
 import { computeCityMetrics } from "@/lib/preparedness/map-features";
 import { rankHotspots } from "@/lib/preparedness/camera-data";
 import { buildBriefing, scorecard } from "@/lib/preparedness/briefing";
@@ -175,17 +188,42 @@ export default function PreparednessShell({ initialId = null, initialDay = 0, in
   const [layers, setLayers] = useState<Record<LayerId, boolean>>(DEFAULT_LAYERS);
   const [hyperionLayers, setHyperionLayers] = useState(DEFAULT_HYPERION_LAYERS);
   const [hyperionPlaceId, setHyperionPlaceId] = useState<string | null>(null);
+  const [hyperionVesselId, setHyperionVesselId] = useState<string | null>(null);
+  const [howOpen, setHowOpen] = useState(false);
+  const [requestOpen, setRequestOpen] = useState(false);
+  const [introDismissed, setIntroDismissed] = useState(false);
+  const introSeen = useSyncExternalStore(
+    () => () => {},
+    () => {
+      try {
+        return window.localStorage.getItem("bastion.hyperion-intro.v1") === "1";
+      } catch {
+        return false;
+      }
+    },
+    () => true,
+  );
+  const [opticalOn, setOpticalOn] = useState(false);
+  const [radarSceneDate, setRadarSceneDate] = useState<string | null>(null);
+  const [radarSceneReady, setRadarSceneReady] = useState(false);
+  const [rawRadar, setRawRadar] = useState(false);
+  const devView = useSyncExternalStore(
+    () => () => {},
+    () => process.env.NODE_ENV !== "production" && new URLSearchParams(window.location.search).get("dev") === "1",
+    () => false,
+  );
   const vessels: VesselRow[] = [];
-  const [layersRailOpen, setLayersRailOpen] = useState(true);
+  const hyperionVessel = vessels.find((vessel) => vessel.id === hyperionVesselId) ?? null;
+  const [layersRailPref, setLayersRailPref] = useState<boolean | null>(null);
   const [desktopSlideout, setDesktopSlideout] = useState<DesktopPanel>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [consoleMode, setConsoleMode] = useState<ConsoleMode>(() =>
     resolveMode({ urlMode: initialMode, remembered: null }),
   );
+  const introOpen = consoleMode === "satellite" && !introSeen && !introDismissed;
   const [gibsCatalog, setGibsCatalog] = useState<GibsCatalog | null>(null);
   const [gibsError, setGibsError] = useState<string | null>(null);
-  const [gibsRole, setGibsRole] = useState<GibsRole>("viirs");
   const [waterLayer, setWaterLayer] = useState<WaterLayerId>("radar");
   const [gibsDate, setGibsDate] = useState<string>(utcToday());
   const [compareDate] = useState<string | null>(null);
@@ -202,16 +240,24 @@ export default function PreparednessShell({ initialId = null, initialDay = 0, in
     () => false,
   );
   const gibsImagery = useMemo(() => {
-    if (!sarOn) return null;
+    if (!sarOn || opticalOn) return null;
     const radar = gibsCatalog?.radar;
-    if (!radar) return null;
+    if (!radar || !radarSceneDate) return null;
     return {
       layerId: radar.id,
-      date: radar.date,
+      date: radarSceneDate,
       maxZoom: radar.maxZoom,
-      look: "radar" as const,
+      look: rawRadar ? ("radar-raw" as const) : ("radar" as const),
     };
-  }, [sarOn, gibsCatalog]);
+  }, [sarOn, gibsCatalog, opticalOn, radarSceneDate, rawRadar]);
+  const opticalImagery = useMemo(() => {
+    if (!opticalOn || consoleMode !== "satellite" || !sarOn) return null;
+    return { date: utcToday(), maxZoom: 14 };
+  }, [opticalOn, consoleMode, sarOn]);
+  useEffect(() => {
+    if (!sarOn || consoleMode !== "satellite") setOpticalOn(false);
+  }, [sarOn, consoleMode]);
+  const hyperionPlace = PLACES.find((place) => place.id === hyperionPlaceId) ?? null;
   const [modeFade, setModeFade] = useState(false);
   const [modeUser, setModeUser] = useState("local");
   const [modeUserReady, setModeUserReady] = useState(false);
@@ -250,8 +296,8 @@ export default function PreparednessShell({ initialId = null, initialDay = 0, in
       const nextPhone = phoneMedia.matches;
       setPhone(nextPhone);
       setTablet(!nextPhone && tabletMedia.matches);
-      if (nextPhone) setLayersRailOpen(false);
-      else setLayersRailOpen(true);
+      if (nextPhone) setLayersRailPref(false);
+      else setLayersRailPref((current) => current ?? consoleMode !== "satellite");
     };
     sync();
     phoneMedia.addEventListener("change", sync);
@@ -260,7 +306,7 @@ export default function PreparednessShell({ initialId = null, initialDay = 0, in
       phoneMedia.removeEventListener("change", sync);
       tabletMedia.removeEventListener("change", sync);
     };
-  }, []);
+  }, [consoleMode]);
 
   useEffect(() => {
     let cancelled = false;
@@ -309,7 +355,7 @@ export default function PreparednessShell({ initialId = null, initialDay = 0, in
       persistMode(mode, scenarioRef.current.id);
       setDesktopSlideout(null);
       setPhoneAux(null);
-      setLayersRailOpen(!window.matchMedia(PHONE_LAYOUT_QUERY).matches);
+      setLayersRailPref(mode === "satellite" ? false : !window.matchMedia(PHONE_LAYOUT_QUERY).matches);
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (!reduce) {
         setModeFade(true);
@@ -688,7 +734,10 @@ export default function PreparednessShell({ initialId = null, initialDay = 0, in
     if (selectedCityIdRef.current) clearCity();
   }, [clearCity]);
 
-  const toggleLayersRail = useCallback(() => setLayersRailOpen((v) => !v), []);
+  const layersRailOpen = layersRailPref ?? consoleMode !== "satellite";
+  const toggleLayersRail = useCallback(() => {
+    setLayersRailPref((current) => !(current ?? consoleMode !== "satellite"));
+  }, [consoleMode]);
   const toggleSettings = useCallback(() => setSettingsOpen((v) => !v), []);
   const toggleHelp = useCallback(() => setHelpOpen((v) => !v), []);
   const closeHelp = useCallback(() => setHelpOpen(false), []);
@@ -760,7 +809,7 @@ export default function PreparednessShell({ initialId = null, initialDay = 0, in
           return;
         case "l":
         case "L":
-          setLayersRailOpen((v) => !v);
+          toggleLayersRail();
           return;
         case "v":
         case "V":
@@ -807,7 +856,7 @@ export default function PreparednessShell({ initialId = null, initialDay = 0, in
       window.removeEventListener("keydown", onKey);
       document.removeEventListener("click", onClick);
     };
-  }, [onPlayToggle, onScaleChange, openBriefing, switchMode, consoleMode]);
+  }, [onPlayToggle, onScaleChange, openBriefing, switchMode, consoleMode, toggleLayersRail]);
 
   useEffect(() => {
     if (consoleMode !== "satellite" || gibsCatalog) return;
@@ -820,7 +869,6 @@ export default function PreparednessShell({ initialId = null, initialDay = 0, in
         setGibsCatalog(body);
         setGibsError(null);
         const first = body.layers.find((layer) => layer.role === "viirs") ?? body.layers[0];
-        if (first) setGibsRole(first.role);
         if (body.radar?.date) {
           setRadarPicture(false);
           setGibsDate(body.radar.date);
@@ -834,6 +882,34 @@ export default function PreparednessShell({ initialId = null, initialDay = 0, in
       stop = true;
     };
   }, [consoleMode, gibsCatalog]);
+
+  useEffect(() => {
+    if (!sarOn || opticalOn || consoleMode !== "satellite" || !camera || !gibsCatalog?.radar) {
+      return;
+    }
+    let stop = false;
+    let timer = 0;
+    const radar = gibsCatalog.radar;
+    const pick = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        const view = camera.view;
+        setRadarSceneReady(false);
+        void radarDateForView(radar.id, radar.date, view.lng, view.lat, view.zoom).then((date) => {
+          if (stop) return;
+          setRadarSceneDate(date);
+          setRadarSceneReady(true);
+        });
+      }, 180);
+    };
+    pick();
+    const unsub = camera.subscribe(pick);
+    return () => {
+      stop = true;
+      window.clearTimeout(timer);
+      unsub();
+    };
+  }, [sarOn, opticalOn, consoleMode, camera, gibsCatalog]);
 
   useEffect(() => {
     if (consoleMode !== "satellite") return;
@@ -892,8 +968,20 @@ export default function PreparednessShell({ initialId = null, initialDay = 0, in
           }}
           getHotspots={getHotspots}
           imagery={gibsImagery}
+          optical={opticalImagery}
           satellite={consoleMode === "satellite"}
           hyperionLayers={hyperionLayers}
+          vessels={vessels}
+          onPlacePick={(id) => {
+            const place = PLACES.find((item) => item.id === id);
+            if (!place) return;
+            setHyperionVesselId(null);
+            setHyperionPlaceId(place.id);
+            mapHandleRef.current?.flyToRegion(place.lon, place.lat, place.zoom);
+          }}
+          onVesselPick={(id) => {
+            setHyperionVesselId(id);
+          }}
           compareDate={consoleMode === "satellite" ? compareDate : null}
           compareSplit={compareSplit}
         />
@@ -905,18 +993,44 @@ export default function PreparednessShell({ initialId = null, initialDay = 0, in
         {(!phone || phoneAux === "people") && <PeoplePanel />}
       </div>
       )}
-      {consoleMode === "satellite" && (!phone || phoneAux === "people") && <HyperionShips vessels={vessels} phone={phone} />}
+      {consoleMode === "satellite" && !introOpen && !hyperionVessel && !devView && (
+        <HyperionPlaceSummary
+          place={hyperionPlace}
+          vessels={vessels}
+          radarDate={radarSceneDate}
+          sarOn={sarOn}
+          phone={phone}
+          onHow={() => setHowOpen(true)}
+          onRequest={() => setRequestOpen(true)}
+          onClose={() => setHyperionPlaceId(null)}
+        />
+      )}
+      {consoleMode === "satellite" && !introOpen && devView && (
+        <HyperionFilters raw={rawRadar} onRaw={() => setRawRadar(true)} onClean={() => setRawRadar(false)} />
+      )}
+      {consoleMode === "satellite" && hyperionVessel && (
+        <HyperionShipSummary
+          vessel={hyperionVessel}
+          phone={phone}
+          onTrack={() => setHowOpen(true)}
+          onClose={() => setHyperionVesselId(null)}
+        />
+      )}
+      {phone && consoleMode === "satellite" && phoneAux === "people" && <HyperionShips vessels={vessels} phone />}
 
       <ConsoleChrome
         left={
-          <>
-            <MissionBar
-              scenarioName={briefingDoc?.codename ?? scenario.name}
-              simTimeSec={hudClock.simTimeSec}
-              satellite={consoleMode === "satellite"}
-            />
+          consoleMode === "satellite" ? (
             <ModeSwitch mode={consoleMode} onChange={switchMode} />
-          </>
+          ) : (
+            <>
+              <MissionBar
+                scenarioName={briefingDoc?.codename ?? scenario.name}
+                simTimeSec={hudClock.simTimeSec}
+              />
+              <ModeSwitch mode={consoleMode} onChange={switchMode} />
+            </>
+          )
         }
         center={
           <GoToSearch
@@ -925,9 +1039,15 @@ export default function PreparednessShell({ initialId = null, initialDay = 0, in
             onPickCity={focusCity}
             onPickRegion={onMapRegionPick}
             maritimePlaces={consoleMode === "satellite" ? PLACES : undefined}
+            crumb={
+              consoleMode === "satellite"
+                ? hyperionCrumb(hyperionPlace?.name ?? null, camera?.view.zoom ?? 0, camera?.view.band === "GLOBE")
+                : undefined
+            }
             onPickMaritime={
               consoleMode === "satellite"
                 ? (place: HyperionPlace) => {
+                    setHyperionVesselId(null);
                     setHyperionPlaceId(place.id);
                     mapHandleRef.current?.flyToRegion(place.lon, place.lat, place.zoom);
                   }
@@ -936,22 +1056,23 @@ export default function PreparednessShell({ initialId = null, initialDay = 0, in
           />
         }
         right={
-          <>
-          <MusicToggle compact />
-          <PanelTabs
-            active={desktopSlideout}
-            onSelect={handleDesktopSelect}
-            layersVisible={layersRailOpen}
-            onToggleLayersRail={toggleLayersRail}
-            onBriefing={openBriefing}
-            briefingOpen={briefing.open}
-            onSettings={toggleSettings}
-            settingsOpen={settingsOpen}
-            onHelp={toggleHelp}
-            helpOpen={helpOpen}
-            satellite={consoleMode === "satellite"}
-          />
-          </>
+          consoleMode === "satellite" ? null : (
+            <>
+              <MusicToggle compact />
+              <PanelTabs
+                active={desktopSlideout}
+                onSelect={handleDesktopSelect}
+                layersVisible={layersRailOpen}
+                onToggleLayersRail={toggleLayersRail}
+                onBriefing={openBriefing}
+                briefingOpen={briefing.open}
+                onSettings={toggleSettings}
+                settingsOpen={settingsOpen}
+                onHelp={toggleHelp}
+                helpOpen={helpOpen}
+              />
+            </>
+          )
         }
       />
 
@@ -983,29 +1104,18 @@ export default function PreparednessShell({ initialId = null, initialDay = 0, in
       />
       )}
 
-      {phone && consoleMode === "satellite" && (
-        <nav className="phone-dock" aria-label="Console tools">
-          <button type="button" onClick={() => { setPhoneAux(null); setDesktopSlideout(null); toggleLayersRail(); }}>Layers</button>
-          <button type="button" onClick={() => { setLayersRailOpen(false); setDesktopSlideout(null); setPhoneAux((value) => (value === "people" ? null : "people")); }}>Ships</button>
-          <button type="button" onClick={() => { setLayersRailOpen(false); setDesktopSlideout(null); setPhoneAux((value) => (value === "legend" ? null : "legend")); }}>Legend</button>
-          <button type="button" onClick={() => { setLayersRailOpen(false); setDesktopSlideout(null); setPhoneAux((value) => (value === "pathogens" ? null : "pathogens")); }}>Vessels</button>
-          <button type="button" onClick={() => { setPhoneAux(null); setLayersRailOpen(false); handleDesktopSelect(desktopSlideout === "map" ? null : "map"); }}>View</button>
-          <button type="button" onClick={() => { setPhoneAux(null); setLayersRailOpen(false); handleDesktopSelect(desktopSlideout === "regions" ? null : "regions"); }}>Chokepoints</button>
-          <button type="button" onClick={() => { setPhoneAux(null); setLayersRailOpen(false); handleDesktopSelect(desktopSlideout === "hospitals" ? null : "hospitals"); }}>Ports</button>
-        </nav>
-      )}
 
       {phone && consoleMode === "simulation" && (
         <nav className="phone-dock" aria-label="Console tools">
           <button type="button" onClick={() => { setPhoneAux(null); setDesktopSlideout(null); toggleLayersRail(); }}>Layers</button>
-          <button type="button" onClick={() => { setLayersRailOpen(false); setDesktopSlideout(null); setPhoneAux((value) => (value === "people" ? null : "people")); }}>People</button>
-          <button type="button" onClick={() => { setLayersRailOpen(false); setDesktopSlideout(null); setPhoneAux((value) => (value === "legend" ? null : "legend")); }}>Legend</button>
-          <button type="button" onClick={() => { setLayersRailOpen(false); setDesktopSlideout(null); setPhoneAux((value) => (value === "pathogens" ? null : "pathogens")); }}>Pathogens</button>
-          <button type="button" onClick={() => { setPhoneAux(null); setLayersRailOpen(false); handleDesktopSelect(desktopSlideout === "map" ? null : "map"); }}>View</button>
-          <button type="button" onClick={() => { setPhoneAux(null); setLayersRailOpen(false); handleDesktopSelect(desktopSlideout === "regions" ? null : "regions"); }}>Regions</button>
-          <button type="button" onClick={() => { setPhoneAux(null); setLayersRailOpen(false); handleDesktopSelect(desktopSlideout === "hospitals" ? null : "hospitals"); }}>Hospitals</button>
-          <button type="button" onClick={() => { setPhoneAux(null); setLayersRailOpen(false); handleDesktopSelect(desktopSlideout === "policy" ? null : "policy"); }}>Policy</button>
-          <button type="button" onClick={() => { setPhoneAux(null); setLayersRailOpen(false); handleDesktopSelect(desktopSlideout === "scenarios" ? null : "scenarios"); }}>Scenarios</button>
+          <button type="button" onClick={() => { setLayersRailPref(false); setDesktopSlideout(null); setPhoneAux((value) => (value === "people" ? null : "people")); }}>People</button>
+          <button type="button" onClick={() => { setLayersRailPref(false); setDesktopSlideout(null); setPhoneAux((value) => (value === "legend" ? null : "legend")); }}>Legend</button>
+          <button type="button" onClick={() => { setLayersRailPref(false); setDesktopSlideout(null); setPhoneAux((value) => (value === "pathogens" ? null : "pathogens")); }}>Pathogens</button>
+          <button type="button" onClick={() => { setPhoneAux(null); setLayersRailPref(false); handleDesktopSelect(desktopSlideout === "map" ? null : "map"); }}>View</button>
+          <button type="button" onClick={() => { setPhoneAux(null); setLayersRailPref(false); handleDesktopSelect(desktopSlideout === "regions" ? null : "regions"); }}>Regions</button>
+          <button type="button" onClick={() => { setPhoneAux(null); setLayersRailPref(false); handleDesktopSelect(desktopSlideout === "hospitals" ? null : "hospitals"); }}>Hospitals</button>
+          <button type="button" onClick={() => { setPhoneAux(null); setLayersRailPref(false); handleDesktopSelect(desktopSlideout === "policy" ? null : "policy"); }}>Policy</button>
+          <button type="button" onClick={() => { setPhoneAux(null); setLayersRailPref(false); handleDesktopSelect(desktopSlideout === "scenarios" ? null : "scenarios"); }}>Scenarios</button>
         </nav>
       )}
 
@@ -1116,9 +1226,18 @@ export default function PreparednessShell({ initialId = null, initialDay = 0, in
         {(!phone || phoneAux === "legend") && <Legend camera={camera} />}
       </div>
       )}
-      {consoleMode === "satellite" && !phone && <HyperionLegendPanel />}
-      <NavWidget camera={camera} mode={viewMode} onModeChange={setViewMode} />
-      <MiniMap camera={camera} />
+      {consoleMode !== "satellite" && <NavWidget camera={camera} mode={viewMode} onModeChange={setViewMode} />}
+      {consoleMode !== "satellite" && <MiniMap camera={camera} />}
+      {consoleMode === "satellite" && (
+        <div className="hyperion-projection pointer-events-auto" role="group" aria-label="Map projection">
+          <button type="button" className={viewMode === "3d" ? "is-on" : ""} aria-pressed={viewMode === "3d"} onClick={() => setViewMode("3d")}>
+            3D
+          </button>
+          <button type="button" className={viewMode === "2d" ? "is-on" : ""} aria-pressed={viewMode === "2d"} onClick={() => setViewMode("2d")}>
+            2D
+          </button>
+        </div>
+      )}
       {prefs.telemetry && (
         <TelemetryBar
           camera={camera}
@@ -1171,6 +1290,28 @@ export default function PreparednessShell({ initialId = null, initialDay = 0, in
             onClose={clearCity}
             onRefocus={() => focusCity(cityMetrics.cityId)}
             shifted={false}
+            nearbyPort={(() => {
+              const city = getMajorCity(cityMetrics.cityId);
+              if (!city) return null;
+              const center = cityCenter(city);
+              let best: HyperionPlace | null = null;
+              let bestKm = 40;
+              for (const port of PORTS) {
+                const dLat = ((port.lat - center.lat) * Math.PI) / 180;
+                const dLng = ((port.lon - center.lng) * Math.PI) / 180;
+                const km = Math.hypot(dLat, dLng * Math.cos((center.lat * Math.PI) / 180)) * 6371;
+                if (km < bestKm) {
+                  bestKm = km;
+                  best = port;
+                }
+              }
+              return best;
+            })()}
+            onOpenHyperion={(port) => {
+              setHyperionPlaceId(port.id);
+              switchMode("satellite");
+              mapHandleRef.current?.flyToRegion(port.lon, port.lat, Math.max(port.zoom, 10));
+            }}
           />
         </HoloPanel>
         </div>
@@ -1409,15 +1550,96 @@ export default function PreparednessShell({ initialId = null, initialDay = 0, in
         </div>
       )}
 
+      {consoleMode === "satellite" && (
+        <HyperionBanner
+          text={
+            sarOn && radarSceneReady && !radarSceneDate
+              ? "No radar scene for this place yet. The Simulation map stays until a Sentinel-1 pass is available."
+              : "AIS is not connected. No last-known ship positions are stored, so no vessel is drawn."
+          }
+        />
+      )}
+      {consoleMode === "satellite" && !introOpen && !devView && <HyperionGapNotice />}
+      {consoleMode === "satellite" && devView && <HyperionDevBadge />}
+      {consoleMode === "satellite" && sarOn && radarSceneReady && !radarSceneDate && (
+        <HyperionRadarNotice place={hyperionPlace?.name ?? "this view"} />
+      )}
+      {howOpen && consoleMode === "satellite" && <HyperionHow place={hyperionPlace} onClose={() => setHowOpen(false)} />}
+      {requestOpen && consoleMode === "satellite" && (
+        <HyperionRequest
+          placeLabel={hyperionPlace?.name ?? "Current view"}
+          lng={camera?.view.lng ?? 0}
+          lat={camera?.view.lat ?? 0}
+          zoom={camera?.view.zoom ?? 0}
+          onRadar={() => {
+            setOpticalOn(false);
+            const place = hyperionPlace;
+            if (place) mapHandleRef.current?.flyToRegion(place.lon, place.lat, Math.max(place.zoom, 10));
+            else if ((camera?.view.zoom ?? 0) < 10) {
+              mapHandleRef.current?.flyToRegion(camera?.view.lng ?? 0, camera?.view.lat ?? 0, 10);
+            }
+          }}
+          onOptical={() => {
+            setOpticalOn(true);
+            const place = hyperionPlace;
+            if (place) mapHandleRef.current?.flyToRegion(place.lon, place.lat, Math.max(place.zoom, 11));
+            else {
+              mapHandleRef.current?.flyToRegion(
+                camera?.view.lng ?? 0,
+                camera?.view.lat ?? 0,
+                Math.max(camera?.view.zoom ?? 0, 11),
+              );
+            }
+          }}
+          onSaveView={() => {
+            const image = mapHandleRef.current?.captureView();
+            if (!image) return;
+            const link = document.createElement("a");
+            link.href = image;
+            link.download = `hyperion-view-${hyperionPlace?.id ?? "map"}.png`;
+            link.click();
+          }}
+          onClose={() => setRequestOpen(false)}
+        />
+      )}
+      {introOpen && consoleMode === "satellite" && (
+        <HyperionIntro
+          onClose={() => {
+            setIntroDismissed(true);
+            try {
+              window.localStorage.setItem("bastion.hyperion-intro.v1", "1");
+            } catch {
+              /* ignore */
+            }
+          }}
+        />
+      )}
+
       <ConsoleStatusBar
         infectious={snap.totals.infectious}
         hospitalized={snap.totals.hospitalized}
         deaths={snap.totals.deaths}
-        dayLabel={consoleMode === "satellite" ? "Ships and ports" : dayLabel}
-        statusLabel={consoleMode === "satellite" ? "Near-live" : "LIVE"}
+        dayLabel={consoleMode === "satellite" ? undefined : dayLabel}
+        statusLabel={consoleMode === "satellite" ? "AIS not loaded" : "LIVE"}
+        legend={consoleMode === "satellite"}
         metrics={
           consoleMode === "satellite"
-            ? [`${vessels.length} ships`, `${PORTS.length} ports`, `${CHOKEPOINTS.length} chokepoints`]
+            ? [
+                sarOn
+                  ? radarSceneDate
+                    ? `Radar ${radarSceneDate}`
+                    : radarSceneReady
+                      ? "Radar: none in the last 12 days"
+                      : "Radar looking"
+                  : "Overview is styled from coastline data. Radar from zoom 9.",
+                opticalOn && sarOn
+                  ? "Detail Sentinel-2 10 m"
+                  : sarOn
+                    ? rawRadar
+                      ? "Raw radar, interference visible"
+                      : "Clean radar, about 10 m"
+                    : "Zoom in for SAR",
+              ]
             : undefined
         }
       />

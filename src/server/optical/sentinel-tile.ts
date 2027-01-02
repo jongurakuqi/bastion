@@ -1,9 +1,9 @@
 /** Render one Web Mercator tile from a Sentinel-2 visual COG. Nearest source pixel, no sharpening. */
 
-import jpeg from "jpeg-js";
 import { fromUrl } from "geotiff";
 
 import { tileBounds } from "../../lib/optical/mercator";
+import { encodePngRgba } from "../../lib/optical/png";
 import { epsgToUtm, lonLatToUtm } from "../../lib/optical/utm";
 
 import { searchSentinelScene, type SentinelScene } from "./sentinel-search";
@@ -66,14 +66,21 @@ export async function renderSentinelTile(date: string, z: number, x: number, y: 
         continue;
       }
       const src = py * windowWidth + px;
-      rgba[out] = red[src] ?? 0;
-      rgba[out + 1] = green[src] ?? 0;
-      rgba[out + 2] = blue[src] ?? 0;
+      const r = red[src] ?? 0;
+      const g = green[src] ?? 0;
+      const b = blue[src] ?? 0;
+      if (r === 0 && g === 0 && b === 0) {
+        rgba[out + 3] = 0;
+        continue;
+      }
+      rgba[out] = r;
+      rgba[out + 1] = g;
+      rgba[out + 2] = b;
       rgba[out + 3] = 255;
     }
   }
 
-  return { bytes: Buffer.from(jpeg.encode({ data: rgba, width: TILE, height: TILE }, 85).data), acquired: scene.date };
+  return { bytes: encodePngRgba(rgba, TILE, TILE), acquired: scene.date };
 }
 
 async function sceneFor(date: string, bounds: { west: number; south: number; east: number; north: number }) {

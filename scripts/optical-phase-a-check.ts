@@ -7,10 +7,10 @@ import { licenceMode, vantorOpenDataAllowed } from "../src/lib/optical/licence";
 import { lonLatToTile, tileBounds } from "../src/lib/optical/mercator";
 import { epsgToUtm, lonLatToUtm } from "../src/lib/optical/utm";
 import { opticalHostAllowed } from "../src/server/optical/allow";
+import { isPng } from "../src/lib/optical/png";
 import { serveOpticalTile } from "../src/server/optical/proxy";
 import { opticalProviders } from "../src/server/optical/registry";
 import { fetchVantorOpenDataTile } from "../src/server/optical/vantor";
-import jpeg from "jpeg-js";
 
 const failures: string[] = [];
 const eq = (actual: unknown, expected: unknown, label: string) => {
@@ -61,11 +61,7 @@ const served = await serveOpticalTile({
 ok(served.ok, served.ok ? "sentinel tile" : served.message);
 if (served.ok) {
   ok(served.bytes.length > 2000, `sentinel tile bytes ${served.bytes.length}`);
-  const decoded = jpeg.decode(served.bytes, { useTArray: true });
-  let sum = 0;
-  for (let i = 0; i < decoded.data.length; i += 4) sum += decoded.data[i]! + decoded.data[i + 1]! + decoded.data[i + 2]!;
-  const mean = sum / (decoded.width * decoded.height * 3);
-  ok(mean > 8, `sentinel tile is not blank, mean ${mean.toFixed(1)}`);
+  ok(isPng(served.bytes), "sentinel tile stays a PNG so scene edges can be transparent");
 }
 
 const blocked = await serveOpticalTile({

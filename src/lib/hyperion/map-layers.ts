@@ -1,16 +1,24 @@
-/** Port and chokepoint markers for Hyperion. Vessel layers stay empty until a source reports positions. */
+/** Port, chokepoint, and vessel-hull layers for Hyperion. Vessel layers stay empty until a source reports positions. */
 
 import type { Map as MapLibreMap } from "maplibre-gl";
 
 import { CHOKEPOINTS, PORTS } from "@/data/places";
-import type { HyperionLayerId } from "@/lib/hyperion/catalog";
+import type { HyperionLayerId, VesselRow } from "@/lib/hyperion/catalog";
+import { vesselHullCollection } from "@/lib/hyperion/vessel-hull";
 
 const PORT_SOURCE = "hyp-ports";
 const CHOKE_SOURCE = "hyp-chokepoints";
+const SHIP_SOURCE = "hyp-ships";
 const PORT_LAYER = "hyp-ports";
 const PORT_LABEL = "hyp-port-labels";
 const CHOKE_LAYER = "hyp-chokepoints";
 const CHOKE_LABEL = "hyp-chokepoint-labels";
+const SHIP_FILL = "hyp-ship-hulls";
+const SHIP_LINE = "hyp-ship-outlines";
+const SHIP_LABEL = "hyp-ship-labels";
+
+export const HYPERION_PLACE_LAYERS = [PORT_LAYER, CHOKE_LAYER] as const;
+export const HYPERION_SHIP_LAYERS = [SHIP_FILL, SHIP_LINE] as const;
 
 function collection(places: { id: string; name: string; lon: number; lat: number }[]) {
   return {
@@ -29,6 +37,9 @@ function ensure(map: MapLibreMap) {
   }
   if (!map.getSource(CHOKE_SOURCE)) {
     map.addSource(CHOKE_SOURCE, { type: "geojson", data: collection(CHOKEPOINTS) });
+  }
+  if (!map.getSource(SHIP_SOURCE)) {
+    map.addSource(SHIP_SOURCE, { type: "geojson", data: vesselHullCollection([]) });
   }
   if (!map.getLayer(PORT_LAYER)) {
     map.addLayer({
@@ -94,6 +105,47 @@ function ensure(map: MapLibreMap) {
       },
     });
   }
+  if (!map.getLayer(SHIP_FILL)) {
+    map.addLayer({
+      id: SHIP_FILL,
+      type: "fill",
+      source: SHIP_SOURCE,
+      paint: {
+        "fill-color": "#3dcf7a",
+        "fill-opacity": 0.28,
+      },
+    });
+  }
+  if (!map.getLayer(SHIP_LINE)) {
+    map.addLayer({
+      id: SHIP_LINE,
+      type: "line",
+      source: SHIP_SOURCE,
+      paint: {
+        "line-color": "#3dcf7a",
+        "line-width": 1.4,
+      },
+    });
+  }
+  if (!map.getLayer(SHIP_LABEL)) {
+    map.addLayer({
+      id: SHIP_LABEL,
+      type: "symbol",
+      source: SHIP_SOURCE,
+      minzoom: 10,
+      layout: {
+        "text-field": ["get", "name"],
+        "text-size": 11,
+        "text-offset": [0, 1.2],
+        "text-anchor": "top",
+      },
+      paint: {
+        "text-color": "#d7f5e4",
+        "text-halo-color": "#020806",
+        "text-halo-width": 1.2,
+      },
+    });
+  }
 }
 
 function setVisible(map: MapLibreMap, id: string, on: boolean) {
@@ -103,22 +155,34 @@ function setVisible(map: MapLibreMap, id: string, on: boolean) {
   map.setLayoutProperty(id, "visibility", next);
 }
 
+function setShipData(map: MapLibreMap, vessels: VesselRow[]) {
+  const source = map.getSource(SHIP_SOURCE) as { setData?: (data: unknown) => void } | undefined;
+  source?.setData?.(vesselHullCollection(vessels));
+}
+
 export function syncHyperionLayers(
   map: MapLibreMap,
   on: boolean,
   layers: Record<HyperionLayerId, boolean>,
+  vessels: VesselRow[] = [],
 ) {
   if (!map.isStyleLoaded() && !map.getStyle()?.layers?.length) {
-    map.once("idle", () => syncHyperionLayers(map, on, layers));
+    map.once("idle", () => syncHyperionLayers(map, on, layers, vessels));
     return;
   }
   if (!on) {
-    for (const id of [PORT_LAYER, PORT_LABEL, CHOKE_LAYER, CHOKE_LABEL]) setVisible(map, id, false);
+    for (const id of [PORT_LAYER, PORT_LABEL, CHOKE_LAYER, CHOKE_LABEL, SHIP_FILL, SHIP_LINE, SHIP_LABEL]) {
+      setVisible(map, id, false);
+    }
     return;
   }
   ensure(map);
+  setShipData(map, vessels);
   setVisible(map, PORT_LAYER, layers.ports);
   setVisible(map, PORT_LABEL, layers.ports);
   setVisible(map, CHOKE_LAYER, layers.chokepoints);
   setVisible(map, CHOKE_LABEL, layers.chokepoints);
+  setVisible(map, SHIP_FILL, layers.ships);
+  setVisible(map, SHIP_LINE, layers.ships);
+  setVisible(map, SHIP_LABEL, layers.ships);
 }

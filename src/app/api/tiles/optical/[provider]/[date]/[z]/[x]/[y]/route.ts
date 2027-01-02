@@ -26,7 +26,7 @@ export async function GET(
   return new Response(new Uint8Array(result.bytes), {
     status: 200,
     headers: {
-      "Content-Type": "image/jpeg",
+      "Content-Type": "image/png",
       "Cache-Control": "private, max-age=60",
       "X-Bastion-Tile": result.cache,
       ...(result.acquired ? { "X-Bastion-Acquired": result.acquired } : {}),

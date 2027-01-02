@@ -3,8 +3,7 @@
 import type { Map as MapLibreMap } from "maplibre-gl";
 
 import { GEO_LAND_LAYER } from "@/lib/geo/geo-style";
-import { fallbackDates } from "@/lib/gibs/dates";
-import { radarTileHasPicture } from "@/lib/satellite/radar-look";
+import { radarLookFromMap, restyleRadarPixels } from "@/lib/satellite/radar-look";
 
 export const GIBS_SOURCE = "gibs-imagery";
 export const GIBS_LAYER = "gibs-imagery";
@@ -13,7 +12,7 @@ export type GibsMapView = {
   layerId: string;
   date: string;
   maxZoom: number;
-  look?: "radar" | "true-colour";
+  look?: "radar" | "radar-raw" | "true-colour";
 };
 
 const landOpacity = new Map<string, unknown>();
@@ -23,7 +22,11 @@ const waitingGibs = new WeakSet<MapLibreMap>();
 
 let staleSeen = false;
 
-export function gibsTileUrl(layerId: string, date: string, look: "radar" | "true-colour" = "true-colour"): string {
+export function gibsTileUrl(
+  layerId: string,
+  date: string,
+  look: "radar" | "radar-raw" | "true-colour" = "true-colour",
+): string {
   return `bastiongibs://tile/{z}/{x}/{y}?layer=${encodeURIComponent(layerId)}&date=${encodeURIComponent(date)}&look=${look}`;
 }
 
@@ -43,30 +46,41 @@ export function takeRadarPictureCount(): number {
   return count;
 }
 
-async function radarTileHasVisiblePicture(buffer: ArrayBuffer): Promise<boolean> {
-  if (buffer.byteLength < 2000) return false;
-  try {
-    const bitmap = await createImageBitmap(new Blob([buffer]));
-    const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return false;
-    ctx.drawImage(bitmap, 0, 0);
-    return radarTileHasPicture(ctx.getImageData(0, 0, canvas.width, canvas.height).data);
-  } catch {
-    return false;
-  }
+function radarTileHasBytes(buffer: ArrayBuffer): boolean {
+  return buffer.byteLength >= 2000;
 }
 
-async function loadRadarTile(layer: string, date: string, z: string, x: string, y: string): Promise<ArrayBuffer> {
-  for (const day of fallbackDates(date, 12)) {
-    const response = await fetch(`/api/tiles/gibs/${encodeURIComponent(layer)}/${encodeURIComponent(day)}/${z}/${x}/${y}`);
-    if (response.headers.get("X-Bastion-Tile") === "stale") staleSeen = true;
-    if (!response.ok) continue;
-    const data = await response.arrayBuffer();
-    if (await radarTileHasVisiblePicture(data)) {
-      radarPictureTiles += 1;
-      return data;
-    }
+async function restyleRadarTile(buffer: ArrayBuffer, look: "radar" | "radar-raw"): Promise<ArrayBuffer> {
+  // Developer raw keeps the source tile so speckle and interference stay visible.
+  if (radarLookFromMap(look) === "raw") return buffer;
+  const bitmap = await createImageBitmap(new Blob([buffer]));
+  const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return buffer;
+  ctx.drawImage(bitmap, 0, 0);
+  const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  restyleRadarPixels(image.data, canvas.width, canvas.height, "clean");
+  ctx.putImageData(image, 0, 0);
+  const blob = await canvas.convertToBlob({ type: "image/png" });
+  return blob.arrayBuffer();
+}
+
+async function loadRadarTile(
+  layer: string,
+  date: string,
+  z: string,
+  x: string,
+  y: string,
+  look: "radar" | "radar-raw",
+): Promise<ArrayBuffer> {
+  const response = await fetch(`/api/tiles/gibs/${encodeURIComponent(layer)}/${encodeURIComponent(date)}/${z}/${x}/${y}`);
+  if (response.headers.get("X-Bastion-Tile") === "stale") staleSeen = true;
+  if (!response.ok) return emptyTile();
+  const data = await response.arrayBuffer();
+  // Keep every real Sentinel-1 tile. Dark water still belongs in the SAR picture.
+  if (radarTileHasBytes(data)) {
+    radarPictureTiles += 1;
+    return restyleRadarTile(data, look);
   }
   return emptyTile();
 }
@@ -87,7 +101,7 @@ export function registerGibsProtocol(addProtocol: (name: string, load: (params: 
     const layer = url.searchParams.get("layer") ?? "";
     const date = url.searchParams.get("date") ?? "";
     const look = url.searchParams.get("look") ?? "true-colour";
-    if (look === "radar") return { data: await loadRadarTile(layer, date, z, x, y) };
+    if (look === "radar" || look === "radar-raw") return { data: await loadRadarTile(layer, date, z, x, y, look) };
     const response = await fetch(`/api/tiles/gibs/${encodeURIComponent(layer)}/${encodeURIComponent(date)}/${z}/${x}/${y}`);
     if (response.headers.get("X-Bastion-Tile") === "stale") staleSeen = true;
     if (!response.ok) throw new Error(`tile ${response.status}`);
@@ -100,12 +114,19 @@ function firstLabelId(map: MapLibreMap): string | undefined {
   return layers.find((layer) => layer.type === "symbol")?.id;
 }
 
+/** Keep Simulation coasts, borders, streets, and labels above the SAR picture. */
+function sarBeforeId(map: MapLibreMap): string | undefined {
+  const layers = map.getStyle()?.layers ?? [];
+  const coast = layers.find((layer) => layer.id.startsWith("geo-coast-") && !layer.id.includes("glow"));
+  return coast?.id ?? firstLabelId(map);
+}
+
 function setLandVisible(map: MapLibreMap, imageryOn: boolean) {
   for (const id of Object.values(GEO_LAND_LAYER)) {
     if (!map.getLayer(id)) continue;
     if (imageryOn) {
       if (!landOpacity.has(id)) landOpacity.set(id, map.getPaintProperty(id, "fill-opacity"));
-      map.setPaintProperty(id, "fill-opacity", 0.04);
+      map.setPaintProperty(id, "fill-opacity", 0.18);
     } else if (landOpacity.has(id)) {
       map.setPaintProperty(id, "fill-opacity", landOpacity.get(id) as never);
     }
@@ -154,9 +175,12 @@ export function syncGibsLayer(map: MapLibreMap, view: GibsMapView | null) {
       id: GIBS_LAYER,
       type: "raster",
       source: GIBS_SOURCE,
-      paint: { "raster-opacity": 1, "raster-fade-duration": 0 },
+      paint: {
+        "raster-opacity": ["interpolate", ["linear"], ["zoom"], 9, 0.18, 9.7, 0.86],
+        "raster-fade-duration": 120,
+      },
     },
-    firstLabelId(map),
+    sarBeforeId(map),
   );
   setLandVisible(map, true);
 }
@@ -202,7 +226,7 @@ function setLayerVisible(map: MapLibreMap, id: string, visible: boolean) {
 
 /**
  * Satellite mode keeps the Bastion map.
- * Outbreak layers stay off. Close-map streets hide only while SAR is on.
+ * Outbreak layers stay off. Streets, coasts, and labels stay on while SAR is showing.
  */
 export function syncSatelliteBasemap(map: MapLibreMap, on: boolean, sar = false) {
   if (!styleHasLayers(map)) {
@@ -211,6 +235,10 @@ export function syncSatelliteBasemap(map: MapLibreMap, on: boolean, sar = false)
     return;
   }
   for (const id of OUTBREAK_LAYERS) setLayerVisible(map, id, !on);
-  for (const id of CLOSE_MAP_LAYERS) setLayerVisible(map, id, !on || !sar);
+  // Page 3: zoom in and out keep Simulation detail. Only the SAR picture changes.
+  for (const id of CLOSE_MAP_LAYERS) setLayerVisible(map, id, true);
+  // Land fills sit above the radar raster. Fade them while SAR is showing.
+  // Optical sits above the land fill, so the Bastion land stays visible in scene gaps.
   if (!on) setLandVisible(map, false);
+  else setLandVisible(map, sar);
 }

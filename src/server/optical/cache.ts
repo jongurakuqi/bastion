@@ -48,7 +48,7 @@ export async function writeOpticalTile(
 function fileFor(provider: string, date: string, z: number, x: number, y: number): string {
   if (!SAFE.test(provider) || !DATE.test(date)) throw new Error("bad optical cache key");
   if (![z, x, y].every((n) => Number.isInteger(n) && n >= 0)) throw new Error("bad optical cache key");
-  const full = path.join(ROOT, provider, date, String(z), String(x), `${y}.jpg`);
+  const full = path.join(ROOT, provider, date, String(z), String(x), `${y}.png`);
   if (!full.startsWith(ROOT)) throw new Error("bad optical cache path");
   return full;
 }

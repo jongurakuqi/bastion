@@ -46,6 +46,10 @@ export type VesselRow = {
   lat: number;
   lon: number;
   seenAt: string | null;
+  lengthM?: number | null;
+  beamM?: number | null;
+  cameFrom?: string | null;
+  nextStop?: string | null;
 };
 
 export const VESSEL_SOURCE_NOTE =

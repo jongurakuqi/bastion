@@ -1,6 +1,8 @@
 "use client";
 
-/** Bastion wordmark — text only (no mark). Maritime-chrome parity. */
+import { PRODUCT_WORDMARK } from "@/copy/brand";
+
+/** Console wordmark: the product name only, with no mark beside it. */
 export default function BastionLogo({
   size = 22,
   className = "",
@@ -18,7 +20,7 @@ export default function BastionLogo({
       viewBox="0 0 168 40"
       className={`block shrink-0 leading-none ${className}`}
       role="img"
-      aria-label="Bastion"
+      aria-label={PRODUCT_WORDMARK}
     >
       <text
         x={0}
@@ -29,7 +31,7 @@ export default function BastionLogo({
         fontFamily='var(--font-geist-sans), system-ui, "Helvetica Neue", Helvetica, Arial, sans-serif'
         letterSpacing="0.14em"
       >
-        BASTION
+        {PRODUCT_WORDMARK}
       </text>
     </svg>
   );

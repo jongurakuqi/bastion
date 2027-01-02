@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import GateScreen from "@/components/gate/GateScreen";
+import LandingPage from "@/components/landing/LandingPage";
 import { currentSession } from "@/server/http";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: { absolute: "Bastion" },
-  description: "Create an account to rehearse an outbreak response. The command dashboard opens after you sign in.",
+  title: { absolute: "Seldon" },
+  description: "Rehearse outbreak response in Simulation, and watch the world’s shipping with Hyperion.",
 };
 
 type Search = { verified?: string; deleted?: string; auth?: string; mfa?: string };
@@ -38,5 +39,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const sp = await searchParams;
   const verified = sp.verified === "1" ? "yes" : sp.verified === "0" ? "no" : null;
   const { notice, alarm } = providerNotice(sp.auth);
-  return <GateScreen verified={verified} deleted={sp.deleted === "1"} notice={notice} alarm={alarm} mfa={sp.mfa === "1"} />;
+  if (verified || sp.deleted === "1" || notice || sp.mfa === "1") {
+    return <GateScreen verified={verified} deleted={sp.deleted === "1"} notice={notice} alarm={alarm} mfa={sp.mfa === "1"} />;
+  }
+  return <LandingPage />;
 }

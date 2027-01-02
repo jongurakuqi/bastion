@@ -9,6 +9,7 @@ type Props = {
   dayLabel?: string;
   statusLabel?: string;
   metrics?: string[];
+  legend?: boolean;
 };
 
 /** Wall-clock Zulu time. Isolated so the one-second tick never re-renders the whole bar. */
@@ -37,6 +38,7 @@ function ConsoleStatusBar({
   dayLabel,
   statusLabel = "LIVE",
   metrics,
+  legend = false,
 }: Props) {
   return (
     <footer className="console-status-bar pointer-events-none">
@@ -45,7 +47,7 @@ function ConsoleStatusBar({
           <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
           {statusLabel}
         </span>
-        <Zulu />
+        {!legend && <Zulu />}
         {dayLabel && <span className="console-status-zoom">{dayLabel}</span>}
         {metrics ? (
           metrics.map((metric) => (
@@ -63,6 +65,12 @@ function ConsoleStatusBar({
             </span>
             <span className="console-status-entities">{Math.round(deaths).toLocaleString()} deaths</span>
           </>
+        )}
+        {legend && (
+          <span className="hyperion-status-legend">
+            <span className="is-matched">AIS matched</span>
+            <span className="is-unmatched">No AIS match</span>
+          </span>
         )}
       </div>
     </footer>

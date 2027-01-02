@@ -1,0 +1,170 @@
+.page {
+  min-height: 100vh;
+  padding: 28px 48px 40px;
+  background: #05070b;
+  color: #e7eef6;
+  font-family: var(--font-geist-sans), "Geist", "Helvetica Neue", sans-serif;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.mark {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+}
+
+.links {
+  display: flex;
+  gap: 22px;
+  font-size: 14px;
+}
+
+.links a {
+  color: #c5d0dc;
+  text-decoration: none;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(280px, 1.1fr) minmax(280px, 0.9fr);
+  gap: 48px;
+  align-items: center;
+  min-height: calc(100vh - 160px);
+}
+
+.hero h1 {
+  margin: 0 0 18px;
+  max-width: 12ch;
+  font-size: clamp(40px, 6vw, 68px);
+  line-height: 0.96;
+  font-weight: 560;
+}
+
+.hero p {
+  max-width: 42ch;
+  margin: 0 0 28px;
+  color: #b7c3d0;
+  line-height: 1.5;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 0 16px;
+  border-radius: 10px;
+  text-decoration: none;
+}
+
+.primary {
+  background: #7dcea0;
+  color: #062016;
+  font-weight: 650;
+}
+
+.secondary {
+  border: 1px solid rgba(180, 200, 210, 0.28);
+  color: #e7eef6;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.simCard,
+.satCard {
+  min-height: 280px;
+  padding: 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(180, 200, 210, 0.12);
+}
+
+.simCard {
+  background: #0b1420;
+}
+
+.satCard {
+  background: #120e0a;
+}
+
+.simCard p,
+.satCard p {
+  margin: 0 0 12px;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #8fb8c8;
+}
+
+.dots {
+  height: 220px;
+  background-image: radial-gradient(#7aa0b8 1.1px, transparent 1.2px);
+  background-size: 14px 14px;
+  opacity: 0.7;
+}
+
+.hulls {
+  display: grid;
+  gap: 18px;
+  padding: 18px 8px;
+}
+
+.hulls span {
+  display: block;
+  height: 18px;
+  border: 1.5px solid #3dcf7a;
+  border-radius: 10px 14px 4px 4px;
+  background: rgba(61, 207, 122, 0.12);
+}
+
+.hulls span:nth-child(2),
+.hulls span:nth-child(5) {
+  width: 78%;
+}
+
+.hulls span:nth-child(3) {
+  width: 64%;
+  margin-left: 18%;
+}
+
+.foot {
+  margin: 0;
+  color: #8b98a6;
+  font-size: 13px;
+}
+
+@media (max-width: 860px) {
+  .page {
+    padding: 22px 20px 32px;
+  }
+
+  .nav,
+  .hero,
+  .cards {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .hero {
+    min-height: 0;
+    gap: 28px;
+    padding: 36px 0;
+  }
+}

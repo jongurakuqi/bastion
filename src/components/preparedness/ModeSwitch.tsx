@@ -10,11 +10,12 @@ type Props = {
   onChange: (mode: ConsoleMode) => void;
 };
 
-function PlanetIcon() {
+function TargetIcon() {
   return (
     <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-      <circle cx="12" cy="12" r="5.2" fill="none" stroke="currentColor" strokeWidth="1.6" />
-      <ellipse cx="12" cy="12" rx="9" ry="3.4" fill="none" stroke="currentColor" strokeWidth="1.4" transform="rotate(-24 12 12)" />
+      <circle cx="12" cy="12" r="7.2" fill="none" stroke="currentColor" strokeWidth="1.6" />
+      <circle cx="12" cy="12" r="2.2" fill="currentColor" />
+      <path d="M12 2.8v3.2M12 18v3.2M2.8 12h3.2M18 12h3.2" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
     </svg>
   );
 }
@@ -38,7 +39,7 @@ function ModeSwitch({ mode, onChange }: Props) {
         className={mode === "satellite" ? "is-on" : ""}
         onClick={() => onChange("satellite")}
       >
-        <PlanetIcon />
+        <TargetIcon />
       </button>
       <button
         type="button"

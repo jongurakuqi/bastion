@@ -62,8 +62,9 @@ import type { LayerId } from "./LayerRail";
 import type { MapViewMode } from "./ViewModeToggle";
 import GibsCompare from "./GibsCompare";
 import { registerGibsProtocol, syncGibsLayer, syncSatelliteBasemap, type GibsMapView } from "@/lib/gibs/map-layer";
-import { DEFAULT_HYPERION_LAYERS, type HyperionLayerId } from "@/lib/hyperion/catalog";
-import { syncHyperionLayers } from "@/lib/hyperion/map-layers";
+import { DEFAULT_HYPERION_LAYERS, type HyperionLayerId, type VesselRow } from "@/lib/hyperion/catalog";
+import { HYPERION_PLACE_LAYERS, HYPERION_SHIP_LAYERS, syncHyperionLayers } from "@/lib/hyperion/map-layers";
+import { syncOpticalLayer, type OpticalMapView } from "@/lib/satellite/optical-map";
 
 const SRC = {
   regions: "pp-regions",
@@ -118,6 +119,7 @@ export type PreparednessMapHandle = {
   followPerson(id: string | null): void;
   camera(): MapCamera | null;
   project(lng: number, lat: number): { x: number; y: number } | null;
+  captureView(): string | null;
 };
 
 function applyProjection(map: MapLibreMap, mode: MapViewMode) {
@@ -211,6 +213,10 @@ type Props = {
   compareSplit?: number;
   satellite?: boolean;
   hyperionLayers?: Record<HyperionLayerId, boolean>;
+  vessels?: VesselRow[];
+  optical?: OpticalMapView | null;
+  onPlacePick?: (id: string) => void;
+  onVesselPick?: (id: string) => void;
 };
 
 const DEFAULT_LAYERS: Record<LayerId, boolean> = {
@@ -256,10 +262,18 @@ function PreparednessMap({
   compareSplit = 0.5,
   satellite = false,
   hyperionLayers = DEFAULT_HYPERION_LAYERS,
+  vessels = [],
+  optical = null,
+  onPlacePick,
+  onVesselPick,
 }: Props) {
   const satelliteRef = useRef(satellite);
   const hyperionLayersRef = useRef(hyperionLayers);
+  const vesselsRef = useRef(vessels);
+  const opticalRef = useRef(optical);
   const imageryRef = useRef(imagery);
+  const onPlacePickRef = useRef(onPlacePick);
+  const onVesselPickRef = useRef(onVesselPick);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const creditRef = useRef<HTMLDivElement | null>(null);
   const tipRef = useRef<HTMLDivElement | null>(null);
@@ -273,8 +287,12 @@ function PreparednessMap({
   useEffect(() => {
     satelliteRef.current = satellite;
     hyperionLayersRef.current = hyperionLayers;
+    vesselsRef.current = vessels;
+    opticalRef.current = optical;
     imageryRef.current = imagery;
-  }, [satellite, imagery, hyperionLayers]);
+    onPlacePickRef.current = onPlacePick;
+    onVesselPickRef.current = onVesselPick;
+  }, [satellite, imagery, hyperionLayers, vessels, optical, onPlacePick, onVesselPick]);
   const layersRef = useRef(layers);
   const focusedCityRef = useRef(focusedCityId);
   const onReadyRef = useRef(onReady);
@@ -367,6 +385,7 @@ function PreparednessMap({
         maxPitch: MAX_PITCH,
         pitch: 0,
         attributionControl: { compact: true },
+        canvasContextAttributes: { preserveDrawingBuffer: true },
         renderWorldCopies: false,
         // Keep parent tiles while the next zoom level streams in, so a fast
         // zoom never shows a hole or a frozen frame at the centre.
@@ -409,7 +428,8 @@ function PreparednessMap({
         applyProjection(map, viewModeRef.current);
         syncGibsLayer(map, imageryRef.current);
         syncSatelliteBasemap(map, satelliteRef.current, Boolean(imageryRef.current));
-        syncHyperionLayers(map, satelliteRef.current, hyperionLayersRef.current);
+        syncHyperionLayers(map, satelliteRef.current, hyperionLayersRef.current, vesselsRef.current);
+        syncOpticalLayer(map, opticalRef.current);
         if (!homed) {
           homed = true;
           camera.settleHome();
@@ -646,7 +666,8 @@ function PreparednessMap({
         applyLayerVisibility(map, layersRef.current, Boolean(focusedCityRef.current), cluster);
         if (satelliteRef.current) {
           syncSatelliteBasemap(map, true, Boolean(imageryRef.current));
-          syncHyperionLayers(map, true, hyperionLayersRef.current);
+          syncHyperionLayers(map, true, hyperionLayersRef.current, vesselsRef.current);
+          syncOpticalLayer(map, opticalRef.current);
         }
         if (focusedCityRef.current) applyMobility(focusedCityRef.current);
         readyRef.current = true;
@@ -1063,6 +1084,22 @@ function PreparednessMap({
 
       // ------------------------------------------------------------------ click
       const onClick = (e: MapLayerMouseEvent) => {
+        if (satelliteRef.current) {
+          const shipHits = map.queryRenderedFeatures(e.point, { layers: [...HYPERION_SHIP_LAYERS] });
+          const shipId = shipHits[0]?.properties?.id;
+          if (typeof shipId === "string") {
+            camera.clickConsumedAt = performance.now();
+            onVesselPickRef.current?.(shipId);
+            return;
+          }
+          const hits = map.queryRenderedFeatures(e.point, { layers: [...HYPERION_PLACE_LAYERS] });
+          const id = hits[0]?.properties?.id;
+          if (typeof id === "string") {
+            camera.clickConsumedAt = performance.now();
+            onPlacePickRef.current?.(id);
+            return;
+          }
+        }
         const p = pick(e.point);
         if (!p) return;
         camera.clickConsumedAt = performance.now();
@@ -1184,7 +1221,8 @@ function PreparednessMap({
     if (viewMode === "2d") camera.levelOut();
     syncGibsLayer(map, imageryRef.current);
     syncSatelliteBasemap(map, satelliteRef.current, Boolean(imageryRef.current));
-    syncHyperionLayers(map, satelliteRef.current, hyperionLayersRef.current);
+    syncHyperionLayers(map, satelliteRef.current, hyperionLayersRef.current, vesselsRef.current);
+    syncOpticalLayer(map, opticalRef.current);
   }, [viewMode]);
 
   useEffect(() => {
@@ -1192,18 +1230,21 @@ function PreparednessMap({
     if (!map || !readyRef.current) return;
     syncGibsLayer(map, imagery);
     syncSatelliteBasemap(map, satelliteRef.current, Boolean(imagery));
-    syncHyperionLayers(map, satelliteRef.current, hyperionLayersRef.current);
+    syncHyperionLayers(map, satelliteRef.current, hyperionLayersRef.current, vesselsRef.current);
+    syncOpticalLayer(map, opticalRef.current);
   }, [imagery]);
 
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !readyRef.current) return;
     syncSatelliteBasemap(map, satellite, Boolean(imageryRef.current));
-    syncHyperionLayers(map, satellite, hyperionLayersRef.current);
+    syncHyperionLayers(map, satellite, hyperionLayersRef.current, vesselsRef.current);
+    syncOpticalLayer(map, opticalRef.current);
     if (!satellite) return;
     const reapply = () => {
       syncSatelliteBasemap(map, satelliteRef.current, Boolean(imageryRef.current));
-      syncHyperionLayers(map, satelliteRef.current, hyperionLayersRef.current);
+      syncHyperionLayers(map, satelliteRef.current, hyperionLayersRef.current, vesselsRef.current);
+      syncOpticalLayer(map, opticalRef.current);
     };
     map.on("styledata", reapply);
     map.on("idle", reapply);
@@ -1211,7 +1252,7 @@ function PreparednessMap({
       map.off("styledata", reapply);
       map.off("idle", reapply);
     };
-  }, [satellite, hyperionLayers]);
+  }, [satellite, hyperionLayers, vessels, optical]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -1219,7 +1260,7 @@ function PreparednessMap({
     applyLayerVisibility(map, layers, Boolean(focusedCityId), clusterRef.current);
     if (satelliteRef.current) {
       syncSatelliteBasemap(map, true, Boolean(imageryRef.current));
-      syncHyperionLayers(map, true, hyperionLayersRef.current);
+      syncHyperionLayers(map, true, hyperionLayersRef.current, vesselsRef.current);
     }
   }, [layers, focusedCityId, satellite]);
 
@@ -1315,6 +1356,15 @@ function PreparednessMap({
         if (!map) return null;
         const point = map.project([lng, lat]);
         return { x: point.x, y: point.y };
+      },
+      captureView: () => {
+        const map = mapRef.current;
+        if (!map) return null;
+        try {
+          return map.getCanvas().toDataURL("image/png");
+        } catch {
+          return null;
+        }
       },
     }),
     [renderSnapshot, flyToRegion, flyToCity, flyTo, clearCityFocus, clearSelection]

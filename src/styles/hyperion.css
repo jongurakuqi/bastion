@@ -1,5 +1,29 @@
 /* Hyperion keeps the Bastion console and map. Table context changes. SAR appears only when zoomed in. */
 
+.bastion-console[data-console-mode="satellite"][data-ui-profile="hyperion"] .stellar-console-header {
+  background: #05080e;
+  color: #e8eef4;
+}
+
+.bastion-console[data-console-mode="satellite"][data-ui-profile="hyperion"] .stellar-console-brand,
+.bastion-console[data-console-mode="satellite"][data-ui-profile="hyperion"] .stellar-console-brand svg {
+  color: #e8eef4;
+}
+
+.bastion-console[data-console-mode="satellite"] .cc-note,
+.bastion-console[data-console-mode="satellite"] .hyperion-how,
+.bastion-console[data-console-mode="satellite"] .hyperion-request {
+  color: #d5dee8;
+}
+
+.bastion-console[data-console-mode="satellite"] .hyperion-how .cc-note,
+.bastion-console[data-console-mode="satellite"] .hyperion-request .cc-note,
+.bastion-console[data-console-mode="satellite"] .holo-panel[aria-label="Filter results"] .cc-note {
+  font-size: 12px;
+  line-height: 1.45;
+  color: #d5dee8;
+}
+
 .bastion-console[data-console-mode="satellite"][data-ui-profile="hyperion"] .bastion-aerial-credit,
 .bastion-console[data-console-mode="satellite"][data-ui-profile="hyperion"] .bastion-ask,
 .bastion-console[data-console-mode="satellite"][data-ui-profile="hyperion"] .sat-shell,
@@ -10,21 +34,364 @@
 
 .bastion-console[data-console-mode="satellite"][data-ui-profile="hyperion"] .console-status-bar {
   display: block;
+  top: auto;
+  right: 0;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  max-width: none;
+  padding: 0 12px 8px;
 }
 
-.bastion-console[data-console-mode="satellite"][data-ui-profile="hyperion"] .bastion-minimap {
-  display: block;
+.bastion-console[data-console-mode="satellite"][data-ui-profile="hyperion"] .console-status-inner {
+  width: 100%;
+  max-width: none;
+  justify-content: flex-start;
+  border-radius: 0;
+  background: rgba(5, 8, 12, 0.92);
+}
+
+.bastion-console[data-console-mode="satellite"][data-ui-profile="hyperion"] .bastion-minimap,
+.bastion-console[data-console-mode="satellite"][data-ui-profile="hyperion"] .bastion-nav,
+.bastion-console[data-console-mode="satellite"][data-ui-profile="hyperion"] .phone-dock {
+  display: none;
+}
+
+.bastion-console[data-console-mode="satellite"] .bastion-goto.is-hyperion {
+  min-width: min(420px, 46vw);
+}
+
+.bastion-console[data-console-mode="satellite"] .bastion-goto.is-hyperion input {
+  letter-spacing: 0.01em;
+}
+
+.hyperion-projection {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  z-index: 430;
+  display: grid;
+  gap: 6px;
+  transform: translateY(-50%);
+}
+
+.hyperion-projection button {
+  min-width: 44px;
+  min-height: 36px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: rgba(6, 12, 20, 0.88);
+  color: var(--accent-dim);
+  cursor: pointer;
+}
+
+.hyperion-projection button.is-on {
+  color: var(--foreground);
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+.hyperion-status-legend {
+  display: inline-flex;
+  gap: 10px;
+  margin-left: 8px;
+}
+
+.hyperion-status-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hyperion-status-legend span::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid currentColor;
+}
+
+.hyperion-status-legend .is-matched {
+  color: #3dcf7a;
+}
+
+.hyperion-status-legend .is-unmatched {
+  color: #e07a6a;
+}
+
+.hyperion-intro-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 0 0 8px;
+}
+
+.hyperion-intro-icon {
+  flex: 0 0 22px;
+  color: var(--accent);
+}
+
+.hyperion-gap-note {
+  color: #e6c23a;
+}
+
+.hyperion-coverage-gap {
+  position: absolute;
+  z-index: 530;
+  right: 72px;
+  top: 72px;
+  width: min(300px, calc(100vw - 32px));
+  padding: 14px 16px 16px;
+}
+
+.hyperion-dev-badge {
+  position: absolute;
+  right: 16px;
+  bottom: 42px;
+  z-index: 520;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: rgba(6, 12, 20, 0.88);
+  color: var(--accent-dim);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .bastion-console[data-console-mode="satellite"] .legend-dot {
   box-shadow: none;
 }
 
-@media (max-width: 760px) and (orientation: portrait) {
-  .bastion-console[data-console-mode="satellite"][data-ui-profile="hyperion"] .console-status-bar {
+.legend-hull {
+  flex: 0 0 auto;
+}
+
+.hyperion-summary-kicker {
+  margin: 0 0 4px;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent-dim);
+}
+
+.hyperion-summary-title,
+.hyperion-how h2,
+.hyperion-request h2,
+.hyperion-intro h2 {
+  margin: 0 0 10px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.hyperion-text-btn,
+.hyperion-request-btn,
+.hyperion-request-actions button {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  min-height: 36px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--foreground);
+  cursor: pointer;
+}
+
+.hyperion-request-btn,
+.hyperion-request-actions button {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+.hyperion-how,
+.hyperion-request,
+.hyperion-intro,
+.hyperion-radar-gap {
+  position: absolute;
+  z-index: 540;
+  width: min(320px, calc(100vw - 32px));
+  padding: 14px 16px 16px;
+}
+
+.hyperion-how {
+  left: 330px;
+  top: 120px;
+}
+
+.hyperion-request {
+  left: 50%;
+  top: 96px;
+  transform: translateX(-50%);
+}
+
+.hyperion-intro {
+  left: 16px;
+  top: 64px;
+}
+
+.hyperion-radar-gap {
+  right: 88px;
+  top: 72px;
+}
+
+.hyperion-radar-gap h2 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+
+.hyperion-compare {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.hyperion-compare p {
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.hyperion-ship-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.hyperion-how a.hyperion-text-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.hyperion-notice {
+  position: absolute;
+  left: 50%;
+  bottom: 42px;
+  z-index: 520;
+  transform: translateX(-50%);
+  max-width: min(640px, calc(100vw - 32px));
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(230, 194, 58, 0.45);
+  background: rgba(18, 16, 8, 0.88);
+  color: #f3e6b0;
+  font-size: 12px;
+  text-align: center;
+}
+
+.bastion-goto-browse {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  z-index: 300;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  width: min(560px, 86vw);
+  padding: 14px 16px 12px;
+  transform: translateX(-50%);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.bastion-goto-browse-head {
+  margin: 0 0 6px;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-dim);
+}
+
+.bastion-goto-browse button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  width: 100%;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px 4px;
+  border: 0;
+  background: transparent;
+  color: var(--foreground);
+  text-align: left;
+  cursor: pointer;
+}
+
+.bastion-goto-browse .bastion-goto-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bastion-goto-browse .bastion-goto-sub {
+  color: var(--accent-dim);
+  font-size: 11px;
+}
+
+.bastion-goto-browse .bastion-goto-empty {
+  grid-column: 1 / -1;
+}
+
+.bastion-console[data-viewport="tablet"][data-console-mode="satellite"] .holo-panel[aria-label="Network summary"],
+.bastion-console[data-viewport="tablet"][data-console-mode="satellite"] .holo-panel[aria-label="Place summary"],
+.bastion-console[data-viewport="tablet"][data-console-mode="satellite"] .holo-panel[aria-label="Chokepoint summary"],
+.bastion-console[data-viewport="tablet"][data-console-mode="satellite"] .holo-panel[aria-label="Ship summary"],
+.bastion-console[data-viewport="tablet"][data-console-mode="satellite"] .holo-panel[aria-label="Filter results"] {
+  max-height: calc(100dvh - 96px);
+}
+
+@media (max-height: 520px) {
+  .bastion-console[data-console-mode="satellite"] .hyperion-notice,
+  .bastion-console[data-console-mode="satellite"] .hyperion-coverage-gap {
     display: none;
   }
 
+  .bastion-console[data-console-mode="satellite"] .holo-panel[aria-label="Network summary"],
+  .bastion-console[data-console-mode="satellite"] .holo-panel[aria-label="Place summary"],
+  .bastion-console[data-console-mode="satellite"] .holo-panel[aria-label="Chokepoint summary"],
+  .bastion-console[data-console-mode="satellite"] .holo-panel[aria-label="Ship summary"],
+  .bastion-console[data-console-mode="satellite"] .holo-panel[aria-label="Filter results"] {
+    max-height: calc(100dvh - 88px);
+  }
+}
+
+@media (max-width: 760px) and (orientation: portrait) {
+  .bastion-console[data-console-mode="satellite"][data-ui-profile="hyperion"] .console-status-bar {
+    display: block;
+    bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .bastion-console[data-console-mode="satellite"] .holo-panel[aria-label="Network summary"],
+  .bastion-console[data-console-mode="satellite"] .holo-panel[aria-label="Place summary"],
+  .bastion-console[data-console-mode="satellite"] .holo-panel[aria-label="Chokepoint summary"],
+  .bastion-console[data-console-mode="satellite"] .holo-panel[aria-label="Ship summary"] {
+    left: 10px !important;
+    right: 10px;
+    top: auto !important;
+    bottom: calc(42px + env(safe-area-inset-bottom, 0px));
+    width: auto !important;
+  }
+
+  .hyperion-coverage-gap,
+  .hyperion-radar-gap,
+  .hyperion-projection,
+  .hyperion-dev-badge,
+  .bastion-console[data-console-mode="satellite"] .hyperion-notice {
+    display: none;
+  }
+
+  .bastion-console[data-console-mode="satellite"] .holo-panel[aria-label="Filter results"] {
+    left: 10px !important;
+    right: 10px;
+    top: auto !important;
+    bottom: calc(42px + env(safe-area-inset-bottom, 0px));
+    width: auto !important;
+  }
+
+  .bastion-console[data-console-mode="satellite"][data-phone-sheet=""] .holo-panel[aria-label="Network summary"],
+  .bastion-console[data-console-mode="satellite"][data-phone-sheet=""] .holo-panel[aria-label="Place summary"],
+  .bastion-console[data-console-mode="satellite"][data-phone-sheet=""] .holo-panel[aria-label="Chokepoint summary"],
+  .bastion-console[data-console-mode="satellite"][data-phone-sheet=""] .holo-panel[aria-label="Ship summary"],
   .bastion-console[data-phone-sheet="people"] .holo-panel[aria-label="Ships"],
   .bastion-console[data-phone-sheet="legend"] .holo-panel[aria-label="Legend"],
   .bastion-console[data-phone-sheet="pathogens"] .holo-panel[aria-label="Vessels"],

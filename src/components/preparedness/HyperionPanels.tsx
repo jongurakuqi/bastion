@@ -10,6 +10,7 @@ import {
   type HyperionLayerId,
   type VesselRow,
 } from "@/lib/hyperion/catalog";
+import { hullPath } from "@/lib/hyperion/vessel-hull";
 import HoloPanel from "./HoloPanel";
 
 function HyperionShipsPanel({ vessels, phone = false }: { vessels: VesselRow[]; phone?: boolean }) {
@@ -167,7 +168,9 @@ function HyperionLegend({ phone = false }: { phone?: boolean }) {
         <ul className="legend-list">
           {SHIP_CATEGORIES.map((category) => (
             <li key={category.id}>
-              <span className="legend-dot" style={{ background: category.color }} aria-hidden="true" />
+              <svg className="legend-hull" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                <path d={hullPath()} fill="none" stroke={category.color} strokeWidth="1.6" />
+              </svg>
               <span className="legend-name">{category.label}</span>
             </li>
           ))}
@@ -180,7 +183,7 @@ function HyperionLegend({ phone = false }: { phone?: boolean }) {
             <span className="legend-name">Chokepoint</span>
           </li>
         </ul>
-        <p className="legend-note">Ship colours appear on the map only when a position source reports a vessel.</p>
+        <p className="legend-note">Each reported ship is drawn as a hull, pointed at its heading. None are drawn until a source reports a vessel.</p>
       </div>
     </HoloPanel>
   );

@@ -1,5 +1,20 @@
 # Design decisions
 
+## 2027-01-01 Hyperion follows the Seldon PDF notes
+
+- The console wordmark is the name only: SELDON.
+- Zoomed-out Hyperion keeps the Simulation map. SAR appears from zoom 9, restyled to a clean grey picture, with coasts, streets, and labels still drawn.
+- A reported ship is drawn as an oriented hull. No ship is drawn while AIS is unloaded.
+- Request view or image can save the current view, open Sentinel-1 radar, open Sentinel-2 optical, or record a closer-image request. Licensed 0.5 m imagery stays closed.
+- Zoomed-in SAR uses one scene date for the whole view. Empty tiles stay transparent so the Simulation map remains, and zooming out removes the radar and optical layers. Zooming back in returns to clean radar. Optical stays only for the current close view.
+- Sentinel-2 tiles are PNG. Black nodata and pixels outside the scene stay transparent. Optical sits above the land fill, so those gaps show the Bastion map.
+- Phone portrait keeps the place summary on the map. Turning the phone sideways uses the tablet console.
+- The public home page is the Seldon landing page. Sign-in stays at `/sign-in`.
+- Network, place, and chokepoint summaries follow the PDF labels. Counts stay at zero or blank while AIS is unloaded.
+- `/sources` lists what Hyperion can show. `/dev/hyperion` opens the developer view on the map.
+- The operator radar picture is cleaned: speckle is quieted, water stays dark, and Bastion streets stay on top. Raw radar, with interference visible, is only in the developer view.
+- Filter-gate counts stay empty. This build does not run a ship detector, and no clutter candidate is invented.
+
 ## 2027-01-01 Satellite map matches Bastion
 
 - Satellite mode uses the Bastion map, accent, and console.
